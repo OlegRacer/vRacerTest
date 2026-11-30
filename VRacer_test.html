@@ -1217,12 +1217,12 @@ html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map):not(.col
   border-radius:22px;
   /* матове скло: майже прозоре тіло + світло, що «пройшло крізь скло» і виходить через нижній ТОРЕЦЬ — яскравий край унизу, швидко гасне вгору */
   background:
-    linear-gradient(to top,rgba(150,172,96,.34) 0%,rgba(150,172,96,.12) 12%,rgba(150,172,96,0) 34%),
+    linear-gradient(to top,rgba(150,172,96,.34) 0%,rgba(150,172,96,.20) 16%,rgba(150,172,96,.09) 38%,rgba(150,172,96,.025) 58%,rgba(150,172,96,0) 76%),
     linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.03) 100%);
   -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
   box-shadow:
-    inset 0 -1px 0 rgba(205,228,140,.55),
-    inset 0 -16px 22px -14px rgba(170,196,104,.38),
+    inset 0 -1px 0 rgba(205,228,140,.45),
+    inset 0 -28px 40px -22px rgba(170,196,104,.30),
     inset 0 1px 0 rgba(255,255,255,.20),
     inset 0 0 0 1px rgba(255,255,255,.06),
     0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40);}
@@ -1294,7 +1294,7 @@ html.th-glass2 #camMarkFab,html.th-glass2 .map-fab,html.th-glass2 .nav-fab{
 html.th-glass #pip-video,html.th-glass2 #pip-video{background:#16181c !important;}
 html.th-glass #videoCover,html.th-glass2 #videoCover{border-radius:22px;background:#0a0b0e;}
 html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:calc(50% - 2.5px);border-radius:22px;overflow:hidden;}
-html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(150,172,96,.46) 0%,rgba(150,172,96,.17) 12%,rgba(150,172,96,0) 34%),#16181c;box-shadow:inset 0 -1px 0 rgba(205,228,140,.55);}
+html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(150,172,96,.40) 0%,rgba(150,172,96,.23) 16%,rgba(150,172,96,.10) 38%,rgba(150,172,96,.03) 58%,rgba(150,172,96,0) 76%),#16181c;box-shadow:inset 0 -1px 0 rgba(205,228,140,.45);}
 html.th-glass2 #videoCover .vc-col{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
 html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(50% - 2.5px);width:5px;background:#0a0b0e;}
 </style>
@@ -1346,7 +1346,7 @@ html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(5
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.11.2026 14:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.11.2026 20:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2550,8 +2550,8 @@ class vRacerAudioPlayer{
   _wireAudioEvents(){
     this.audio.addEventListener('timeupdate',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('loadedmetadata',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
-    this.audio.addEventListener('play',()=>{ updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
-    this.audio.addEventListener('pause',()=>{ updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
+    this.audio.addEventListener('play',()=>{ setAudioSess('playback'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
+    this.audio.addEventListener('pause',()=>{ setAudioSess('transient'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
     this.audio.addEventListener('ended',()=>{ this.next(); });
     this.audio.addEventListener('error',()=>{ if(this.audio.error) console.error('[vRacerAudio] Помилка відтворення:',this.audio.error); });
   }
@@ -2879,6 +2879,11 @@ const TPS_CAL_BUFFER_SIZE = 8;
 let _tpsLiveTimer=null;
 
 let audioCtx=null;
+// 30.11.2026: оголошення/сигнали мають лише ПРИГЛУШУВАТИ чужу музику (Apple Music), а не ставити її на паузу.
+// iOS за замовчуванням ('auto') вважає AudioContext/відео «playback» і перебиває чуже аудіо. 'transient' = короткий звук поверх іншого з приглушенням.
+// Лише коли грає ВЛАСНИЙ плеєр додатка — 'playback'.
+function setAudioSess(t){ try{ if(navigator.audioSession && navigator.audioSession.type!==t) navigator.audioSession.type=t; }catch(e){} }
+setAudioSess('transient');
 function gac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
 // Примітка: тут раніше було дві спроби зробити звук чутним і в PiP-режимі:
 // 1) тихий зациклений <audio> "keep-alive" — iOS сприйняв це як конкуруюче
@@ -20888,7 +20893,7 @@ function drawPipFrame(){
       if(_glass2){ const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(x0,0,w,H); }
       else {
         pctx.fillStyle='#16181c'; pctx.fillRect(x0,0,w,H);
-        const eg=pctx.createLinearGradient(0,H,0,0); eg.addColorStop(0,'rgba(150,172,96,0.46)'); eg.addColorStop(0.12,'rgba(150,172,96,0.17)'); eg.addColorStop(0.34,'rgba(150,172,96,0)');
+        const eg=pctx.createLinearGradient(0,H,0,0); eg.addColorStop(0,'rgba(150,172,96,0.40)'); eg.addColorStop(0.16,'rgba(150,172,96,0.23)'); eg.addColorStop(0.38,'rgba(150,172,96,0.10)'); eg.addColorStop(0.58,'rgba(150,172,96,0.03)'); eg.addColorStop(0.76,'rgba(150,172,96,0)');
         pctx.fillStyle=eg; pctx.fillRect(x0,0,w,H);
         pctx.fillStyle='rgba(205,228,140,0.55)'; pctx.fillRect(x0,H-Math.max(1,Math.round(_k)),w,Math.max(1,Math.round(_k)));
       }
