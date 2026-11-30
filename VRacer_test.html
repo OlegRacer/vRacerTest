@@ -1292,11 +1292,11 @@ html.th-glass2 #camMarkFab,html.th-glass2 .map-fab,html.th-glass2 .nav-fab{
 
 /* 30.11.2026: заглушка відео (#videoCover) і сам <video> під скляні теми — ті ж full-bleed картки, що малює canvas (drawPipFrame), без чорного фону й проміжку */
 html.th-glass #pip-video,html.th-glass2 #pip-video{background:#16181c !important;}
-html.th-glass #videoCover,html.th-glass2 #videoCover{border-radius:22px;}
-html.th-glass #videoCover{background:linear-gradient(to top,rgba(150,172,96,.46) 0%,rgba(150,172,96,.17) 12%,rgba(150,172,96,0) 34%),#16181c;box-shadow:inset 0 -1px 0 rgba(205,228,140,.55);}
-html.th-glass2 #videoCover{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
-html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:50%;border-radius:0;background:transparent;}
-html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:50%;width:1px;background:rgba(255,255,255,.07);}
+html.th-glass #videoCover,html.th-glass2 #videoCover{border-radius:22px;background:#0a0b0e;}
+html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:calc(50% - 5px);border-radius:22px;overflow:hidden;}
+html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(150,172,96,.46) 0%,rgba(150,172,96,.17) 12%,rgba(150,172,96,0) 34%),#16181c;box-shadow:inset 0 -1px 0 rgba(205,228,140,.55);}
+html.th-glass2 #videoCover .vc-col{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
+html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(50% - 5px);width:10px;background:#0a0b0e;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1346,7 +1346,7 @@ html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:50%;wi
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.11.2026 14:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.11.2026 14:25)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -20871,11 +20871,11 @@ function drawPipFrame(){
   const _k=(_vt && _vt.clientWidth>0) ? (W/_vt.clientWidth) : 1;           // масштаб css-px → px канвасу
   const _glass2=document.documentElement.classList.contains('th-glass2'); const _glass=_glass2||document.documentElement.classList.contains('th-glass'); // 30.11.2026: теми «Скло» / «Скло 2»
   const R=Math.max(4, Math.round((_glass?22:9)*_k));
-  const gap = Math.max(3, Math.round(6*_k));
+  const gap = Math.max(3, Math.round((_glass?10:6)*_k));
   const cardW = (W - gap) / 2;
   function _rr(x,y,w,h,r){ pctx.beginPath(); pctx.moveTo(x+r,y); pctx.lineTo(x+w-r,y); pctx.arcTo(x+w,y,x+w,y+r,r); pctx.lineTo(x+w,y+h-r); pctx.arcTo(x+w,y+h,x+w-r,y+h,r); pctx.lineTo(x+r,y+h); pctx.arcTo(x,y+h,x,y+h-r,r); pctx.lineTo(x,y+r); pctx.arcTo(x,y,x+r,y,r); pctx.closePath(); }
 
-  pctx.fillStyle=_glass?'#07090d':'#000000';
+  pctx.fillStyle=_glass?'#0a0b0e':'#000000';   // у скляних темах колір проміжку/кутів ≈ колір фону сторінки
   pctx.fillRect(0,0,W,H);
 
   const tEngState = videoAlertState.T_Eng;
@@ -20883,16 +20883,16 @@ function drawPipFrame(){
 
   [[0,           cardW, tEngState],
    [cardW+gap,   cardW, gpsState ]].forEach(([x0,w,state])=>{
-    if(_glass){ // 30.11.2026: у скляних темах картки йдуть впритул на весь канвас (кути обрізає контейнер .video-tile з тим самим радіусом) — без темних країв
-      const fx=(x0===0)?0:x0-gap/2, fw=(x0===0)?cardW+gap/2:W-fx;
-      pctx.fillStyle=_glass2?'#1c1e23':'#16181c'; pctx.fillRect(fx,0,fw,H);
-      if(_glass2){ const g2=pctx.createLinearGradient(fx,0,fx+fw*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(fx,0,fw,H); }
-      else { // світло з нижнього торця
+    if(_glass){ // 30.11.2026: у скляних темах — дві окремі заокруглені плитки з проміжком (кути = радіус контейнера 22)
+      pctx.save(); _rr(x0,0,w,H,R); pctx.clip();
+      if(_glass2){ const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(x0,0,w,H); }
+      else {
+        pctx.fillStyle='#16181c'; pctx.fillRect(x0,0,w,H);
         const eg=pctx.createLinearGradient(0,H,0,0); eg.addColorStop(0,'rgba(150,172,96,0.46)'); eg.addColorStop(0.12,'rgba(150,172,96,0.17)'); eg.addColorStop(0.34,'rgba(150,172,96,0)');
-        pctx.fillStyle=eg; pctx.fillRect(fx,0,fw,H);
-        pctx.fillStyle='rgba(205,228,140,0.55)'; pctx.fillRect(fx,H-Math.max(1,Math.round(_k)),fw,Math.max(1,Math.round(_k)));
+        pctx.fillStyle=eg; pctx.fillRect(x0,0,w,H);
+        pctx.fillStyle='rgba(205,228,140,0.55)'; pctx.fillRect(x0,H-Math.max(1,Math.round(_k)),w,Math.max(1,Math.round(_k)));
       }
-      if(x0>0){ pctx.fillStyle='rgba(255,255,255,0.07)'; pctx.fillRect(Math.round(fx),0,Math.max(1,Math.round(_k)),H); }
+      pctx.restore();
     } else if(false){ // (стара гілка)
       const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#252830'); g2.addColorStop(0.55,'#1b1d22'); g2.addColorStop(1,'#16181c');
       pctx.fillStyle=g2; _rr(x0,0,w,H,R); pctx.fill();
