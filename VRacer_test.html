@@ -1074,7 +1074,8 @@ html.ar-landscape .tile.s21 .at-times{font-size:8px;margin-top:-2px;}
   justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0;}
 .mh h3{margin:0;font-size:14px;letter-spacing:1px;font-weight:600;}
 .mc2{border:none;background:rgba(255,255,255,0.05);color:var(--text);
-  width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;}
+  width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;position:relative;touch-action:manipulation;}
+.mc2::after{content:'';position:absolute;inset:-12px;} /* 02.12.2026: хрестик 26px було важко влучити — зона дотику тепер ~50px */
 
 /* ── Власна консоль у застосунку ──
    Bluefy не завжди зручно показує свою нативну консоль (треба лізти в
@@ -1297,6 +1298,34 @@ html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:calc(
 html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(150,172,96,.40) 0%,rgba(150,172,96,.23) 16%,rgba(150,172,96,.10) 38%,rgba(150,172,96,.03) 58%,rgba(150,172,96,0) 76%),#16181c;box-shadow:inset 0 -1px 0 rgba(205,228,140,.45);}
 html.th-glass2 #videoCover .vc-col{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
 html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(50% - 2.5px);width:5px;background:#0a0b0e;}
+
+/* 02.12.2026: у скляних темах .pill мав вищу специфічність, ніж .pill.rec — червоне мерехтіння запису не показувалось */
+html.th-glass .pill.rec,html.th-glass2 .pill.rec,html.th-glass .pill.rain-active,html.th-glass2 .pill.rain-active{color:#ff6b6b;background:linear-gradient(180deg,rgba(255,77,77,.34),rgba(255,77,77,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 14px rgba(255,77,77,.35);animation:recPulse 1.2s ease-in-out infinite;}
+/* 02.12.2026: скляні теми — стани через ГРАДІЄНТ знизу (як зелене світло плитки), а не заливка всієї плитки.
+   Двигун: холодний — синій, тепла — жовтий, критичний (alrt) — уся плитка червона (як було). Швидкість: жовтий / червоний — теж градієнтом. */
+html.th-glass .tile.cold[data-k="T_Eng"],html.th-glass2 .tile.cold[data-k="T_Eng"]{--gc:59,130,246;}
+html.th-glass .tile.warn[data-k="T_Eng"],html.th-glass2 .tile.warn[data-k="T_Eng"],
+html.th-glass .tile.warn[data-k="GPS"],html.th-glass2 .tile.warn[data-k="GPS"]{--gc:255,211,63;}
+html.th-glass .tile.alrt[data-k="GPS"],html.th-glass2 .tile.alrt[data-k="GPS"],
+html.th-glass .tile.alrt[data-k="T_Eng"],html.th-glass2 .tile.alrt[data-k="T_Eng"]{--gc:255,77,77;}
+html.th-glass .tile.cold[data-k="T_Eng"],html.th-glass2 .tile.cold[data-k="T_Eng"],
+html.th-glass .tile.warn[data-k="T_Eng"],html.th-glass2 .tile.warn[data-k="T_Eng"],
+html.th-glass .tile.warn[data-k="GPS"],html.th-glass2 .tile.warn[data-k="GPS"],
+html.th-glass .tile.alrt[data-k="GPS"],html.th-glass2 .tile.alrt[data-k="GPS"],
+html.th-glass .tile.alrt[data-k="T_Eng"],html.th-glass2 .tile.alrt[data-k="T_Eng"]{
+  background:
+    linear-gradient(to top,rgba(var(--gc),.62) 0%,rgba(var(--gc),.40) 18%,rgba(var(--gc),.19) 40%,rgba(var(--gc),.06) 62%,rgba(var(--gc),0) 82%),
+    linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.03) 100%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 -1px 0 rgba(var(--gc),.85),inset 0 -30px 42px -22px rgba(var(--gc),.55),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06),0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40)!important;
+  animation:none;}
+html.th-glass .tile.alrt[data-k="GPS"],html.th-glass2 .tile.alrt[data-k="GPS"],
+html.th-glass .tile.alrt[data-k="T_Eng"],html.th-glass2 .tile.alrt[data-k="T_Eng"]{animation:gAlrt .6s ease-in-out infinite;}
+html.th-glass .tile.alrt[data-k="GPS"],html.th-glass2 .tile.alrt[data-k="GPS"],html.th-glass .tile.alrt[data-k="T_Eng"],html.th-glass2 .tile.alrt[data-k="T_Eng"]{background:linear-gradient(to top,rgba(255,77,77,.85) 0%,rgba(255,77,77,.58) 22%,rgba(255,77,77,.30) 48%,rgba(255,77,77,.10) 72%,rgba(255,77,77,0) 95%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;}
+@keyframes gAlrt{0%,100%{opacity:1}50%{opacity:.72}}
+html.th-glass .tile.cold[data-k="T_Eng"] .tl,html.th-glass2 .tile.cold[data-k="T_Eng"] .tl{color:rgb(var(--gc))!important;}
+html.th-glass .tile.cold[data-k="T_Eng"] .tun,html.th-glass2 .tile.cold[data-k="T_Eng"] .tun{background:rgba(var(--gc),.6)!important;}
+
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1346,7 +1375,7 @@ html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(5
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.11.2026 20:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 02.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2551,7 +2580,7 @@ class vRacerAudioPlayer{
     this.audio.addEventListener('timeupdate',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('loadedmetadata',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('play',()=>{ setAudioSess('playback'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
-    this.audio.addEventListener('pause',()=>{ setAudioSess('transient'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
+    this.audio.addEventListener('pause',()=>{ audSessApply('пауза плеєра'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
     this.audio.addEventListener('ended',()=>{ this.next(); });
     this.audio.addEventListener('error',()=>{ if(this.audio.error) console.error('[vRacerAudio] Помилка відтворення:',this.audio.error); });
   }
@@ -2882,8 +2911,25 @@ let audioCtx=null;
 // 30.11.2026: оголошення/сигнали мають лише ПРИГЛУШУВАТИ чужу музику (Apple Music), а не ставити її на паузу.
 // iOS за замовчуванням ('auto') вважає AudioContext/відео «playback» і перебиває чуже аудіо. 'transient' = короткий звук поверх іншого з приглушенням.
 // Лише коли грає ВЛАСНИЙ плеєр додатка — 'playback'.
+function audMixHtml(){
+  const m=audMode(), bs='flex:1;margin:0;', on=function(k){ return m===k?'background:var(--cyan);color:#000;':''; };
+  setTimeout(audMixRefresh,50);
+  return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:14px;">🎧 ЗВУК І ЧУЖА МУЗИКА</div>'
+   +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Як оголошення й сигнали поводяться з Apple Music: приглушити, просто змішати або як вирішить iOS.</div>'
+   +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+on('transient')+'" onclick="audMixSet(\'transient\')">Приглушити</button><button type="button" class="ab" style="'+bs+on('ambient')+'" onclick="audMixSet(\'ambient\')">Змішати</button><button type="button" class="ab" style="'+bs+on('auto')+'" onclick="audMixSet(\'auto\')">Авто (iOS)</button><button type="button" class="ab" style="'+bs+'" onclick="audMixTest()">Тест 5 с</button></div>'
+   +'<pre id="audOut" style="white-space:pre-wrap;font-size:11px;line-height:1.45;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#ddd;"></pre>';
+}
+function audMixSet(k){ try{ ls('aud_mix',k); }catch(e){} audSessApply('вибір '+k); if(typeof bmain==='function') bmain(); }
+function audMixTest(){ try{ sht('Увімкніть музику — через 5 с прозвучить тест'); }catch(e){} setTimeout(function(){ audSessApply('тест'); try{ speak('Тест оголошення. Камера швидкості через двісті метрів.',{phase:'cam'}); }catch(e){} try{ beepAlert(); }catch(e){} },5000); }
+function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent='Режим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-6).join('\n'); }
 function setAudioSess(t){ try{ if(navigator.audioSession && navigator.audioSession.type!==t) navigator.audioSession.type=t; }catch(e){} }
-setAudioSess('transient');
+// 02.12.2026: режим змішування вибирається в Сигналах: 'transient' (приглушити чужу музику), 'ambient' (просто змішати, без приглушення), 'auto' (як вирішить iOS).
+// Застосовуємо ПЕРЕД кожним сигналом/озвученням і при поверненні в додаток — WebKit сам перемикає тип, коли стартує відео/PiP, і вони скидали наш вибір.
+var AUDLOG=[];
+function audMode(){ return lg('aud_mix')||'transient'; }
+function audSessApply(why){ try{ const m=audMode(); if(m!=='auto') setAudioSess(m); else if(navigator.audioSession && navigator.audioSession.type!=='auto') navigator.audioSession.type='auto'; AUDLOG.push(new Date().toTimeString().slice(0,8)+' '+(why||'')+' → type='+(navigator.audioSession?navigator.audioSession.type:'нема API')); if(AUDLOG.length>12) AUDLOG.shift(); }catch(e){} }
+audSessApply('старт');
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) audSessApply('повернення'); });
 function gac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
 // Примітка: тут раніше було дві спроби зробити звук чутним і в PiP-режимі:
 // 1) тихий зациклений <audio> "keep-alive" — iOS сприйняв це як конкуруюче
@@ -2898,6 +2944,7 @@ function gac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudio
 
 let alrtSnd=false,alrtInt=null;
 async function beepAlert(){
+  audSessApply('сигнал');
   // AL.Sound_enabled — загальний "мьют" (кнопка в топбарі), AL.Sound_temp_enabled —
   // окремий вибір у Налаштуваннях, чи взагалі потрібен звук саме на температуру.
   if(AL.Sound_enabled===false || AL.Sound_temp_enabled===false) return; // лишається тільки візуальне попередження
@@ -4627,6 +4674,7 @@ function _spPlay(it){
   const tok=++_spToken;
   const done=function(){ if(tok!==_spToken) return; _spToken++; _spNext(); };
   try{
+    audSessApply('голос');
     const u=new SpeechSynthesisUtterance(it.text);
     u.lang='uk-UA'; u.rate=1.0; u.pitch=1.0; u.volume=1.0; // volume=1.0 — це стеля Web Speech API, вище підняти неможливо (просили голосніше — підняли тони-біпи нижче, тут запасу нема)
     u.onend=done; u.onerror=done;
@@ -7462,7 +7510,7 @@ function mkTile(tile){
   const p=P[tile.k];
   const el=document.createElement('div');
   el.className='tile '+tile.sz+(editMode?' ed':'');
-  el.dataset.id=tile.id;el.style.setProperty('--pc',p.c);
+  el.dataset.id=tile.id;el.dataset.k=tile.k;el.style.setProperty('--pc',p.c);
   // Висота — повністю автоматична (applyBottomRowAutoHeight у render()),
   // ручного tile.customH більше не існує.
 
@@ -20766,7 +20814,8 @@ function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
   // Назва тайла синім по синьому фону (cold) зливалась і ставала нечитабельною —
   // так само, як і в CSS-версії (.tile.cold .tl), тут для стану cold підпис
   // малюємо чорним замість кольору стану. warn/alrt лишаються без змін.
-  const labelColor = (state==='cold') ? '#000' : color;
+  const _gl=document.documentElement.classList.contains('th-glass')||document.documentElement.classList.contains('th-glass2');
+  const labelColor = (state==='cold' && !_gl) ? '#000' : color;
   pctx.fillStyle = labelColor;
   pctx.font = `700 ${labelFont}px 'Rajdhani','Segoe UI',sans-serif`;
   pctx.textBaseline = 'middle';
@@ -20785,7 +20834,7 @@ function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
 
   // Риска під підписом теж зливалась із синім фоном у cold — та ж логіка,
   // що й для підпису вище: в cold малюємо її чорною.
-  pctx.strokeStyle = (state==='cold') ? '#000' : color;
+  pctx.strokeStyle = (state==='cold' && !_gl) ? '#000' : color;
   pctx.globalAlpha = 0.45;
   pctx.lineWidth = 1;
   pctx.beginPath();
@@ -20887,7 +20936,7 @@ function drawPipFrame(){
   const gpsState  = videoAlertState.GPS;
 
   [[0,           cardW, tEngState],
-   [cardW+gap,   cardW, gpsState ]].forEach(([x0,w,state])=>{
+   [cardW+gap,   cardW, gpsState ]].forEach(([x0,w,state],_ci)=>{
     if(_glass){ // 30.11.2026: у скляних темах — дві окремі заокруглені плитки з проміжком (кути = радіус контейнера 22)
       pctx.save(); _rr(x0,0,w,H,R); pctx.clip();
       if(_glass2){ const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(x0,0,w,H); }
@@ -20910,6 +20959,17 @@ function drawPipFrame(){
     } else { pctx.fillStyle='#151517'; _rr(x0,0,w,H,R); pctx.fill(); }           // картка
     const sc = STATE_COLORS[state];
     if(!sc) return;                                                     // тінт стану (cold/warn/alrt) — у межах картки
+    if(_glass){ // 02.12.2026: скло — стан градієнтом знизу (двигун: cold/warn; швидкість: warn/alrt); alrt двигуна — уся плитка
+      const rgb={cold:'59,130,246',warn:'255,211,63',alrt:'255,77,77'}[state];
+      const pa = state==='alrt' ? 1.3*(0.8+0.2*Math.sin(Date.now()/175)) : 1;
+      pctx.save(); _rr(x0,0,w,H,R); pctx.clip();
+      const sg=pctx.createLinearGradient(0,H,0,0);
+      sg.addColorStop(0,'rgba('+rgb+','+(0.62*pa)+')'); sg.addColorStop(0.18,'rgba('+rgb+','+(0.40*pa)+')'); sg.addColorStop(0.40,'rgba('+rgb+','+(0.19*pa)+')'); sg.addColorStop(0.62,'rgba('+rgb+','+(0.06*pa)+')'); sg.addColorStop(state==='alrt'?0.95:0.82,'rgba('+rgb+',0)');
+      pctx.fillStyle=sg; pctx.fillRect(x0,0,w,H);
+      pctx.fillStyle='rgba('+rgb+','+Math.min(1,0.85*pa)+')'; pctx.fillRect(x0,H-Math.max(1,Math.round(_k)),w,Math.max(1,Math.round(_k)));
+      pctx.restore();
+      return;
+    }
     pctx.globalAlpha = state==='alrt' ? pulseAlpha() : 1;
     pctx.fillStyle = sc.bg; _rr(x0,0,w,H,R); pctx.fill();
     pctx.globalAlpha = 1;
@@ -21398,6 +21458,7 @@ function bmain(){
       <div style="display:flex;align-items:center;gap:10px;padding:5px;">
         <label><input type="checkbox" id="ai_snd_cam" ${AL.Sound_cam_enabled!==false?'checked':''}> Радар камер (перевищення ліміту)</label>
       </div>
+      ${audMixHtml()}
       ${spdHtml()}
       <div class="gt">Температура мотора (°C)</div>
       <div class="triple-row" style="display:flex;gap:5px;padding:3px 5px;">
