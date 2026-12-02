@@ -1375,7 +1375,7 @@ html.th-glass .tile.cold[data-k="T_Eng"] .tun,html.th-glass2 .tile.cold[data-k="
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 02.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 00:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2917,11 +2917,42 @@ function audMixHtml(){
   return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:14px;">🎧 ЗВУК І ЧУЖА МУЗИКА</div>'
    +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Як оголошення й сигнали поводяться з Apple Music: приглушити, просто змішати або як вирішить iOS.</div>'
    +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+on('transient')+'" onclick="audMixSet(\'transient\')">Приглушити</button><button type="button" class="ab" style="'+bs+on('ambient')+'" onclick="audMixSet(\'ambient\')">Змішати</button><button type="button" class="ab" style="'+bs+on('auto')+'" onclick="audMixSet(\'auto\')">Авто (iOS)</button><button type="button" class="ab" style="'+bs+'" onclick="audMixTest()">Тест 5 с</button></div>'
+   +'<div style="font-size:11px;color:var(--muted);padding:6px 5px 4px;line-height:1.4;">Розбір по джерелах (кожен через 5 с, музика має грати): що саме ставить на паузу?</div>'
+   +'<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'speech\')">1 · лише голос</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'beepNew\')">2 · лише біп (новий)</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'beepShared\')">3 · біп (наш контекст)</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'speechNoPip\')">4 · голос, відео на паузі</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'tag\')">5 · звук &lt;audio&gt;</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'closeCtx\')">6 · закрити наш контекст</button></div>'
    +'<pre id="audOut" style="white-space:pre-wrap;font-size:11px;line-height:1.45;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#ddd;"></pre>';
 }
 function audMixSet(k){ try{ ls('aud_mix',k); }catch(e){} audSessApply('вибір '+k); if(typeof bmain==='function') bmain(); }
 function audMixTest(){ try{ sht('Увімкніть музику — через 5 с прозвучить тест'); }catch(e){} setTimeout(function(){ audSessApply('тест'); try{ speak('Тест оголошення. Камера швидкості через двісті метрів.',{phase:'cam'}); }catch(e){} try{ beepAlert(); }catch(e){} },5000); }
-function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent='Режим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-6).join('\n'); }
+function audIso(kind){
+  try{ sht('Тест «'+kind+'» через 5 с — музика має грати'); }catch(e){}
+  setTimeout(function(){
+    const pv=document.getElementById('pip-video');
+    function st(){ return 'type='+(navigator.audioSession?navigator.audioSession.type:'нема API')+' ctx='+(audioCtx?audioCtx.state:'—')+' pipPaused='+(pv?pv.paused:'?')+' hidden='+document.hidden; }
+    AUDLOG.push(new Date().toTimeString().slice(0,8)+' ТЕСТ '+kind+' | '+st()); audMixRefresh();
+    try{
+      if(kind==='speech'||kind==='speechNoPip'){
+        if(kind==='speechNoPip' && pv){ try{ pv.pause(); }catch(e){} }
+        const u=new SpeechSynthesisUtterance('Тест голосу. Камера швидкості через двісті метрів.'); u.lang='uk-UA';
+        u.onend=function(){ if(kind==='speechNoPip' && pv){ try{ pv.play().catch(function(){}); }catch(e){} } AUDLOG.push('  голос завершився'); audMixRefresh(); };
+        window.speechSynthesis.speak(u);
+      } else if(kind==='beepNew'){
+        const ac=new(window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(), g=ac.createGain(); g.gain.value=.3; o.connect(g); g.connect(ac.destination); o.frequency.value=1800; o.start(); o.stop(ac.currentTime+.4);
+        setTimeout(function(){ try{ ac.close(); }catch(e){} AUDLOG.push('  новий контекст закрито'); audMixRefresh(); },900);
+      } else if(kind==='beepShared'){
+        const ac=gac(); (ac.state==='suspended'?ac.resume():Promise.resolve()).then(function(){ const o=ac.createOscillator(), g=ac.createGain(); g.gain.value=.3; o.connect(g); g.connect(ac.destination); o.frequency.value=1800; o.start(); o.stop(ac.currentTime+.4); });
+      } else if(kind==='tag'){
+        const sr=8000, n=sr*0.4, b=new Uint8Array(44+n), dv=new DataView(b.buffer); function ws(o,t){ for(let i=0;i<t.length;i++) b[o+i]=t.charCodeAt(i); }
+        ws(0,'RIFF'); dv.setUint32(4,36+n,true); ws(8,'WAVEfmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); ws(36,'data'); dv.setUint32(40,n,true);
+        for(let i=0;i<n;i++) b[44+i]=128+Math.round(60*Math.sin(i/sr*2*Math.PI*1200));
+        const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'}))); a.volume=.5; a.play().catch(function(e){ AUDLOG.push('  play() відмова: '+(e&&e.name)); audMixRefresh(); });
+      } else if(kind==='closeCtx'){
+        if(audioCtx){ audioCtx.close().then(function(){ audioCtx=null; AUDLOG.push('  наш AudioContext закрито — чекайте: чи музика відновиться?'); audMixRefresh(); }); } else AUDLOG.push('  контексту нема');
+      }
+    }catch(e){ AUDLOG.push('  помилка: '+(e&&e.message)); }
+    audMixRefresh();
+  },5000);
+}
+function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent='Режим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-10).join('\n'); }
 function setAudioSess(t){ try{ if(navigator.audioSession && navigator.audioSession.type!==t) navigator.audioSession.type=t; }catch(e){} }
 // 02.12.2026: режим змішування вибирається в Сигналах: 'transient' (приглушити чужу музику), 'ambient' (просто змішати, без приглушення), 'auto' (як вирішить iOS).
 // Застосовуємо ПЕРЕД кожним сигналом/озвученням і при поверненні в додаток — WebKit сам перемикає тип, коли стартує відео/PiP, і вони скидали наш вибір.
