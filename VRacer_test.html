@@ -1382,7 +1382,7 @@ html.th-glass #sndBtnTop.snd-y,html.th-glass2 #sndBtnTop.snd-y{color:#ffd33f!imp
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 15:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 19:55)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2923,10 +2923,7 @@ function audMixHtml(){
   setTimeout(audMixRefresh,50);
   return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:14px;">🎧 ЗВУК І ЧУЖА МУЗИКА</div>'
    +'<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:8px;">🗣 Голос (він зупиняє чужу музику)</div>'
-   +(function(){ const v=lg('voice_lvl')||'all', on=function(k){ return v===k?'background:var(--cyan);color:#000;':''; }; return '<div style="display:flex;gap:6px;padding:4px 0 6px;"><button type="button" class="ab" style="'+bs+on('all')+'" onclick="audVoiceSet(\'all\')">Увесь голос</button><button type="button" class="ab" style="'+bs+on('nav')+'" onclick="audVoiceSet(\'nav\')">Лише навігація</button><button type="button" class="ab" style="'+bs+on('off')+'" onclick="audVoiceSet(\'off\')">Без голосу</button></div><div style="font-size:11px;color:var(--muted);padding:0 5px 6px;line-height:1.4;">«Лише навігація» і «Без голосу»: камери/радари — коротким подвійним біпом, погода й інфо — лише плашкою.</div>'; })()
-   +'<div style="font-size:11px;color:var(--muted);padding:6px 5px 4px;line-height:1.4;">Розбір по джерелах (кожен через 5 с, музика має грати): що саме ставить на паузу?</div>'
-   +'<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'speech\')">1 · лише голос</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'beepNew\')">2 · лише біп (новий)</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'beepShared\')">3 · біп (наш контекст)</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'speechNoPip\')">4 · голос, відео на паузі</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'tag\')">5 · звук &lt;audio&gt;</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'closeCtx\')">6 · закрити наш контекст</button></div>'
-   +'<pre id="audOut" style="white-space:pre-wrap;font-size:11px;line-height:1.45;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#ddd;"></pre>';
+   +(function(){ const v=lg('voice_lvl')||'all', on=function(k){ return v===k?'background:var(--cyan);color:#000;':''; }; return '<div style="display:flex;gap:6px;padding:4px 0 6px;"><button type="button" class="ab" style="'+bs+on('all')+'" onclick="audVoiceSet(\'all\')">Увесь голос</button><button type="button" class="ab" style="'+bs+on('nav')+'" onclick="audVoiceSet(\'nav\')">Лише навігація</button><button type="button" class="ab" style="'+bs+on('off')+'" onclick="audVoiceSet(\'off\')">Без голосу</button></div><div style="font-size:11px;color:var(--muted);padding:0 5px 6px;line-height:1.4;">«Лише навігація» і «Без голосу»: камери/радари — коротким подвійним біпом, погода й інфо — лише плашкою.</div>'; })();
 }
 function audVoiceSet(k){ try{ ls('voice_lvl',k); }catch(e){} if(typeof bmain==='function') bmain(); }
 async function beepCue(){ // короткий м'який «ту-ту» замість голосу (WebAudio не зупиняє чужу музику)
@@ -2943,7 +2940,7 @@ function audIso(kind){
     try{
       if(kind==='speech'||kind==='speechNoPip'){
         if(kind==='speechNoPip' && pv){ try{ pv.pause(); }catch(e){} }
-        const u=new SpeechSynthesisUtterance('Тест голосу. Камера швидкості через двісті метрів.'); u.lang='uk-UA';
+        const u=new SpeechSynthesisUtterance('Тест голосу. Камера швидкості через двісті метрів.'); u.lang='uk-UA'; { const _v=spVoice(); if(_v){ u.voice=_v; u.lang=_v.lang; } } u.onstart=function(){ AUDLOG.push('  голос: старт'); audMixRefresh(); }; u.onerror=function(e){ AUDLOG.push('  голос: ПОМИЛКА '+(e&&e.error)); audMixRefresh(); };
         u.onend=function(){ if(kind==='speechNoPip' && pv){ try{ pv.play().catch(function(){}); }catch(e){} } AUDLOG.push('  голос завершився'); audMixRefresh(); };
         window.speechSynthesis.speak(u);
       } else if(kind==='beepNew'){
@@ -2963,7 +2960,7 @@ function audIso(kind){
     audMixRefresh();
   },5000);
 }
-function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent='Режим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-10).join('\n'); }
+function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent=spVoiceInfo()+'\nРежим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-14).join('\n'); }
 function setAudioSess(t){ /* 03.12.2026: НЕ чіпаємо navigator.audioSession — як у старій збірці 20.11 (там голос лише приглушував музику). Мої втручання в тип сесії ставили Apple Music на паузу. */ }
 // 02.12.2026: режим змішування вибирається в Сигналах: 'transient' (приглушити чужу музику), 'ambient' (просто змішати, без приглушення), 'auto' (як вирішить iOS).
 // Застосовуємо ПЕРЕД кожним сигналом/озвученням і при поверненні в додаток — WebKit сам перемикає тип, коли стартує відео/PiP, і вони скидали наш вибір.
@@ -4716,6 +4713,9 @@ function _spNext(){
   const it=_spQ.splice(idx,1)[0];
   _spPlay(it);
 }
+// 03.12.2026: явно вибираємо український голос (інакше — російський), бо в новій iOS голос за lang='uk-UA' може бути не встановлений → синтезатор «говорить» тишу, а музику перебиває.
+function spVoice(){ try{ const vs=window.speechSynthesis.getVoices()||[]; return vs.find(function(x){ return /^uk/i.test(x.lang); }) || vs.find(function(x){ return /^ru/i.test(x.lang); }) || null; }catch(e){ return null; } }
+function spVoiceInfo(){ try{ const vs=window.speechSynthesis.getVoices()||[]; const uk=vs.filter(function(x){ return /^uk/i.test(x.lang); }); const v=spVoice(); return 'голосів: '+vs.length+', укр: '+uk.length+(v?' · обрано: '+v.name+' ('+v.lang+')':' · підходящого голосу НЕМАЄ'); }catch(e){ return 'getVoices: помилка'; } }
 function _spPlay(it){
   if(AL.Sound_enabled===false){ _spQ=[]; return; }
   _spBusy=true; _spCur=it.phase;
@@ -4725,12 +4725,25 @@ function _spPlay(it){
   try{
     audSessApply('голос');
     const u=new SpeechSynthesisUtterance(it.text);
-    u.lang='uk-UA'; u.rate=1.0; u.pitch=1.0; u.volume=1.0; // volume=1.0 — це стеля Web Speech API, вище підняти неможливо (просили голосніше — підняли тони-біпи нижче, тут запасу нема)
-    u.onend=done; u.onerror=done;
+    u.lang='uk-UA'; u.rate=1.0; u.pitch=1.0; u.volume=1.0; { const _v=spVoice(); if(_v){ u.voice=_v; u.lang=_v.lang; } } // volume=1.0 — це стеля Web Speech API, вище підняти неможливо (просили голосніше — підняли тони-біпи нижче, тут запасу нема)
+    const T0=Date.now(); let started=false, retried=false;
+    function sl(m){ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' голос: '+m); if(AUDLOG.length>40) AUDLOG.shift(); }catch(e){} }
+    function ss(){ const y=window.speechSynthesis; return 'speaking='+y.speaking+' pending='+y.pending+' paused='+y.paused; }
+    u.onstart=function(){ started=true; sl('старт через '+(Date.now()-T0)+' мс'); };
+    u.onend=function(){ sl('кінець ('+(Date.now()-T0)+' мс)'); done(); };
+    u.onerror=function(e){ sl('ПОМИЛКА '+(e&&e.error)+' '+ss()); done(); };
+    sl('«'+it.text.slice(0,30)+'» '+ss());
+    try{ if(window.speechSynthesis.paused) window.speechSynthesis.resume(); }catch(e){} // iOS після переривання лишає синтезатор у paused — голос мовчить
     // запобіжник: на iOS onend інколи не приходить — рахуємо орієнтовну тривалість і рухаємось далі
     const est=Math.min(12000, 600+it.text.length*85);
     _spWatch=setTimeout(done, est*1.6+1500);
     window.speechSynthesis.speak(u);
+    setTimeout(function(){ // не стартував за 1.5 с — скидаємо синтезатор і пробуємо ще раз
+      if(started || retried || tok!==_spToken) return; retried=true;
+      sl('НЕ стартував за 1.5 с, '+ss()+' — cancel+resume+повтор');
+      try{ window.speechSynthesis.cancel(); window.speechSynthesis.resume(); }catch(e){}
+      setTimeout(function(){ if(tok!==_spToken) return; try{ window.speechSynthesis.speak(u); }catch(e){} },150);
+    },1500);
   }catch(e){ console.warn('[nav] speechSynthesis помилка:', e); _spBusy=false; }
 }
 function speak(text, opts){
@@ -4773,7 +4786,7 @@ function unlockSpeechOnGesture(){
     // що голос реально чутний.
     window.speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance('Звук увімкнено');
-    u.lang='uk-UA'; u.rate=1.0; u.pitch=1.0;
+    u.lang='uk-UA'; u.rate=1.0; u.pitch=1.0; { const _v=spVoice(); if(_v){ u.voice=_v; u.lang=_v.lang; } }
     window.speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -19189,7 +19202,7 @@ function askEnableSoundDialog(){
       '</div>';
     function finish(enable){
       _soundDialogDone=true;
-      try{ AL.Sound_enabled=!!enable; ls('al',AL); }catch(e){}
+      try{ AL.Sound_enabled=!!enable; ls('al',AL); if(enable) ls('voice_lvl','nav'); }catch(e){} // 03.12.2026: при підключенні до скутера — режим «Лише навігація»
       try{ updateSoundBtnUI(); }catch(e){}
       if(enable){
         try{ unlockAudioOnGesture(); }catch(e){}
@@ -19205,11 +19218,11 @@ function askEnableSoundDialog(){
 }
 // 03.12.2026: кнопка «Звук» має 3 режими: 0 — вимкнено; 1 — ЖОВТИЙ: лише біпи (камери/світлофори біпом, без голосу — музика не зупиняється);
 // 2 — ЗЕЛЕНИЙ: з голосом (попередження камер голосом + навігація). Режим 1/2 = AL.Sound_enabled + voice_lvl ('off' / 'all').
-function sndMode(){ if(AL.Sound_enabled===false) return 0; return (lg('voice_lvl')||'all')==='all' ? 2 : 1; }
+function sndMode(){ if(AL.Sound_enabled===false) return 0; return (lg('voice_lvl')||'all')==='off' ? 1 : 2; }
 function toggleSoundBtn(){
   const next=(sndMode()+1)%3;
   AL.Sound_enabled = next>0;
-  try{ if(next===1) ls('voice_lvl','off'); else if(next===2) ls('voice_lvl','all'); }catch(e){}
+  try{ if(next===1) ls('voice_lvl','off'); else if(next===2){ const cur=lg('voice_lvl'); ls('voice_lvl',(cur==='all'||cur==='nav')?cur:'nav'); } }catch(e){}
   ls('al',AL);
   updateSoundBtnUI();
   if(next===2) unlockSpeechOnGesture(); // саме тут гарантовано є user-gesture — розблоковуємо голос так само, як AudioContext
