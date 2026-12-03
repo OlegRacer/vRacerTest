@@ -1375,7 +1375,7 @@ html.th-glass .tile.cold[data-k="T_Eng"] .tun,html.th-glass2 .tile.cold[data-k="
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 00:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 14:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2915,12 +2915,16 @@ function audMixHtml(){
   const m=audMode(), bs='flex:1;margin:0;', on=function(k){ return m===k?'background:var(--cyan);color:#000;':''; };
   setTimeout(audMixRefresh,50);
   return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:14px;">🎧 ЗВУК І ЧУЖА МУЗИКА</div>'
-   +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Як оголошення й сигнали поводяться з Apple Music: приглушити, просто змішати або як вирішить iOS.</div>'
-   +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+on('transient')+'" onclick="audMixSet(\'transient\')">Приглушити</button><button type="button" class="ab" style="'+bs+on('ambient')+'" onclick="audMixSet(\'ambient\')">Змішати</button><button type="button" class="ab" style="'+bs+on('auto')+'" onclick="audMixSet(\'auto\')">Авто (iOS)</button><button type="button" class="ab" style="'+bs+'" onclick="audMixTest()">Тест 5 с</button></div>'
+   +'<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:8px;">🗣 Голос (він зупиняє чужу музику)</div>'
+   +(function(){ const v=lg('voice_lvl')||'all', on=function(k){ return v===k?'background:var(--cyan);color:#000;':''; }; return '<div style="display:flex;gap:6px;padding:4px 0 6px;"><button type="button" class="ab" style="'+bs+on('all')+'" onclick="audVoiceSet(\'all\')">Увесь голос</button><button type="button" class="ab" style="'+bs+on('nav')+'" onclick="audVoiceSet(\'nav\')">Лише навігація</button><button type="button" class="ab" style="'+bs+on('off')+'" onclick="audVoiceSet(\'off\')">Без голосу</button></div><div style="font-size:11px;color:var(--muted);padding:0 5px 6px;line-height:1.4;">«Лише навігація» і «Без голосу»: камери/радари — коротким подвійним біпом, погода й інфо — лише плашкою.</div>'; })()
    +'<div style="font-size:11px;color:var(--muted);padding:6px 5px 4px;line-height:1.4;">Розбір по джерелах (кожен через 5 с, музика має грати): що саме ставить на паузу?</div>'
    +'<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'speech\')">1 · лише голос</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'beepNew\')">2 · лише біп (новий)</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'beepShared\')">3 · біп (наш контекст)</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'speechNoPip\')">4 · голос, відео на паузі</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'tag\')">5 · звук &lt;audio&gt;</button><button type="button" class="ab" style="'+bs+'min-width:46%;" onclick="audIso(\'closeCtx\')">6 · закрити наш контекст</button></div>'
    +'<pre id="audOut" style="white-space:pre-wrap;font-size:11px;line-height:1.45;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#ddd;"></pre>';
 }
+function audVoiceSet(k){ try{ ls('voice_lvl',k); }catch(e){} if(typeof bmain==='function') bmain(); }
+async function beepCue(){ // короткий м'який «ту-ту» замість голосу (WebAudio не зупиняє чужу музику)
+  try{ audSessApply('біп-підказка'); const ac=gac(); if(ac.state==='suspended') await ac.resume();
+    [[1500,0],[1500,.2]].forEach(function(a){ const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+a[1]; o.type='sine'; o.frequency.value=a[0]; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5,t+.02); g.gain.linearRampToValueAtTime(0,t+.15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.16); }); }catch(e){} }
 function audMixSet(k){ try{ ls('aud_mix',k); }catch(e){} audSessApply('вибір '+k); if(typeof bmain==='function') bmain(); }
 function audMixTest(){ try{ sht('Увімкніть музику — через 5 с прозвучить тест'); }catch(e){} setTimeout(function(){ audSessApply('тест'); try{ speak('Тест оголошення. Камера швидкості через двісті метрів.',{phase:'cam'}); }catch(e){} try{ beepAlert(); }catch(e){} },5000); }
 function audIso(kind){
@@ -2953,12 +2957,12 @@ function audIso(kind){
   },5000);
 }
 function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent='Режим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-10).join('\n'); }
-function setAudioSess(t){ try{ if(navigator.audioSession && navigator.audioSession.type!==t) navigator.audioSession.type=t; }catch(e){} }
+function setAudioSess(t){ /* 03.12.2026: НЕ чіпаємо navigator.audioSession — як у старій збірці 20.11 (там голос лише приглушував музику). Мої втручання в тип сесії ставили Apple Music на паузу. */ }
 // 02.12.2026: режим змішування вибирається в Сигналах: 'transient' (приглушити чужу музику), 'ambient' (просто змішати, без приглушення), 'auto' (як вирішить iOS).
 // Застосовуємо ПЕРЕД кожним сигналом/озвученням і при поверненні в додаток — WebKit сам перемикає тип, коли стартує відео/PiP, і вони скидали наш вибір.
 var AUDLOG=[];
 function audMode(){ return lg('aud_mix')||'transient'; }
-function audSessApply(why){ try{ const m=audMode(); if(m!=='auto') setAudioSess(m); else if(navigator.audioSession && navigator.audioSession.type!=='auto') navigator.audioSession.type='auto'; AUDLOG.push(new Date().toTimeString().slice(0,8)+' '+(why||'')+' → type='+(navigator.audioSession?navigator.audioSession.type:'нема API')); if(AUDLOG.length>12) AUDLOG.shift(); }catch(e){} }
+function audSessApply(why){ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' '+(why||'')+' → тип сесії не змінюю (type='+(navigator.audioSession?navigator.audioSession.type:'нема API')+')'); if(AUDLOG.length>40) AUDLOG.shift(); }catch(e){} }
 audSessApply('старт');
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) audSessApply('повернення'); });
 function gac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
@@ -4720,6 +4724,9 @@ function speak(text, opts){
   if(AL.Sound_enabled===false) return;
   if(!('speechSynthesis' in window)) return;
   const o=opts||{}, phase=o.phase||'info', key=o.key||null;
+  // 03.12.2026: speechSynthesis у Bluefy/iOS ставить чужу музику на ПАУЗУ (підтверджено тестом). Рівень голосу: all / nav (лише навігація, камери — біпом) / off (голос вимкнено, камери — біпом).
+  { const lv=lg('voice_lvl')||'all', navPh=(phase==='far'||phase==='mid'||phase==='close'||phase==='chain'||phase==='light');
+    if(lv==='off' || (lv==='nav' && !navPh)){ if(phase==='cam') beepCue(); return; } }
   if(key){
     const rk=SP_RANK[phase]||0;
     // витісняємо те, що чекає: фрази про ІНШІ маневри та нижчі фази цього ж маневру
