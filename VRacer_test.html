@@ -1333,6 +1333,17 @@ html.th-glass #sndBtnTop.on,html.th-glass2 #sndBtnTop.on{color:#a6f5c2!important
 html.th-glass #sndBtnTop.snd-y,html.th-glass2 #sndBtnTop.snd-y{color:#ffd33f!important;background:linear-gradient(180deg,rgba(255,211,63,.34),rgba(255,211,63,.12))!important;}
 .map-nav-sound-btn.snd-y{box-shadow:0 0 0 2px #ffd33f inset!important;}
 
+/* 03.12.2026: батарея / RPM / TPS — той самий градієнт стану, що й двигун/швидкість */
+html.th-glass .tile.warn[data-k="Volt"],html.th-glass .tile.warn[data-k="RPM"],html.th-glass2 .tile.warn[data-k="Volt"],html.th-glass2 .tile.warn[data-k="RPM"]{--gc:255,211,63;}
+html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],html.th-glass .tile.alrt[data-k="TPS"],html.th-glass2 .tile.alrt[data-k="Volt"],html.th-glass2 .tile.alrt[data-k="RPM"],html.th-glass2 .tile.alrt[data-k="TPS"]{--gc:255,77,77;}
+html.th-glass .tile.warn[data-k="Volt"],html.th-glass .tile.warn[data-k="RPM"],html.th-glass2 .tile.warn[data-k="Volt"],html.th-glass2 .tile.warn[data-k="RPM"],html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],html.th-glass .tile.alrt[data-k="TPS"],html.th-glass2 .tile.alrt[data-k="Volt"],html.th-glass2 .tile.alrt[data-k="RPM"],html.th-glass2 .tile.alrt[data-k="TPS"]{
+  background:
+    linear-gradient(to top,rgba(var(--gc),.62) 0%,rgba(var(--gc),.40) 18%,rgba(var(--gc),.19) 40%,rgba(var(--gc),.06) 62%,rgba(var(--gc),0) 82%),
+    linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.03) 100%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 -1px 0 rgba(var(--gc),.85),inset 0 -30px 42px -22px rgba(var(--gc),.55),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06),0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40)!important;
+  animation:none;}
+html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],html.th-glass .tile.alrt[data-k="TPS"],html.th-glass2 .tile.alrt[data-k="Volt"],html.th-glass2 .tile.alrt[data-k="RPM"],html.th-glass2 .tile.alrt[data-k="TPS"]{animation:gAlrt .6s ease-in-out infinite;background:linear-gradient(to top,rgba(255,77,77,.85) 0%,rgba(255,77,77,.58) 22%,rgba(255,77,77,.30) 48%,rgba(255,77,77,.10) 72%,rgba(255,77,77,0) 95%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1382,7 +1393,7 @@ html.th-glass #sndBtnTop.snd-y,html.th-glass2 #sndBtnTop.snd-y{color:#ffd33f!imp
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 19:55)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2890,7 +2901,7 @@ function openTrackListModal(){
   setCamFabHidden('trackmodal', true);
 }
 
-const DA={T_cold:64,T_warn:90,T_crit:96,Volt_warn:12.5,Volt_crit:11.8,Spd_enabled:true,Fall_enabled:true,Sound_enabled:false,Sound_temp_enabled:true,Sound_cam_enabled:true,Cam500_voice_enabled:true,Fall_lean_deg:50,Fall_gforce:2.2,Fall_speed_kmh:3,Trip_bg_record:false};
+const DA={T_cold:64,T_warn:90,T_crit:96,Volt_warn:12.5,Volt_crit:11.8,RPM_warn:0,RPM_crit:0,TPS_crit:0,Spd_enabled:true,Fall_enabled:true,Sound_enabled:false,Sound_temp_enabled:true,Sound_cam_enabled:true,Cam500_voice_enabled:true,Fall_lean_deg:50,Fall_gforce:2.2,Fall_speed_kmh:3,Trip_bg_record:false};
 let AL={...DA,...(lg('al')||{})};
 AL.Sound_enabled=false; // 14.10.2026: при кожному запуску звук ВИМКНЕНИЙ (кнопка «Звук» неактивна), вмикається вручну або діалогом при підключенні
 
@@ -3060,6 +3071,11 @@ function getAlertState(k,v){
   }else if(k==='Volt'){
     if(fv<=AL.Volt_crit)return'alrt';
     if(fv<=AL.Volt_warn)return'warn';
+  }else if(k==='RPM'){ // 03.12.2026: зони тахометра (0 = вимкнено)
+    if(AL.RPM_crit>0 && fv>=AL.RPM_crit)return'alrt';
+    if(AL.RPM_warn>0 && fv>=AL.RPM_warn)return'warn';
+  }else if(k==='TPS'){ // 03.12.2026: червона зона дроселя (0 = вимкнено)
+    if(AL.TPS_crit>0 && fv>=AL.TPS_crit)return'alrt';
   }else if(k==='GPS'){
     if(AL.Spd_enabled===false || !_nearestCam) return''; // без камери поруч нема з чим порівнювати ліміт
     const excess=fv-_nearestCam.limit;
@@ -21543,6 +21559,15 @@ function bmain(){
         <input type="number" step="0.1" id="ai_vw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.Volt_warn}" placeholder="Warn">
         <input type="number" step="0.1" id="ai_vc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.Volt_crit}" placeholder="Crit">
       </div>
+      <div class="gt">Обороти двигуна RPM (0 = вимкнено)</div>
+      <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
+        <input type="number" id="ai_rw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_warn||0}" placeholder="Жовта зона">
+        <input type="number" id="ai_rc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_crit||0}" placeholder="Червона зона">
+      </div>
+      <div class="gt">Дросель TPS % (0 = вимкнено)</div>
+      <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
+        <input type="number" id="ai_tpc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.TPS_crit||0}" placeholder="Червона зона">
+      </div>
       <div class="gt">Радар камер (GPS)</div>
       <div style="display:flex;align-items:center;gap:10px;padding:5px;">
         <label><input type="checkbox" id="ai_se" ${AL.Spd_enabled!==false?'checked':''}> Увімкнено</label>
@@ -21638,6 +21663,9 @@ function svAl(){
   AL.T_crit=parseInt(document.getElementById('ai_cr').value)||96;
   AL.Volt_warn=parseFloat(document.getElementById('ai_vw').value)||12.5;
   AL.Volt_crit=parseFloat(document.getElementById('ai_vc').value)||11.8;
+  AL.RPM_warn=parseInt(document.getElementById('ai_rw').value)||0;
+  AL.RPM_crit=parseInt(document.getElementById('ai_rc').value)||0;
+  AL.TPS_crit=parseInt(document.getElementById('ai_tpc').value)||0;
   AL.Spd_enabled=document.getElementById('ai_se').checked;
   AL.Cam500_voice_enabled=document.getElementById('ai_cam500').checked;
   AL.CamFab_lock_dash=document.getElementById('ai_camfab_lock_dash').checked; // 14.10.2026: фіксація плаваючої кнопки радара — окремо для основного екрана і карти
