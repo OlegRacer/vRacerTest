@@ -1326,6 +1326,13 @@ html.th-glass .tile.alrt[data-k="GPS"],html.th-glass2 .tile.alrt[data-k="GPS"],h
 html.th-glass .tile.cold[data-k="T_Eng"] .tl,html.th-glass2 .tile.cold[data-k="T_Eng"] .tl{color:rgb(var(--gc))!important;}
 html.th-glass .tile.cold[data-k="T_Eng"] .tun,html.th-glass2 .tile.cold[data-k="T_Eng"] .tun{background:rgba(var(--gc),.6)!important;}
 
+/* 03.12.2026: кнопка «Звук» — 3 режими: вимк / жовтий (біпи) / зелений (голос) */
+#sndBtnTop.on{color:#7dffa8!important;background:linear-gradient(180deg,rgba(74,222,128,.34),rgba(74,222,128,.12))!important;}
+#sndBtnTop.snd-y{color:#ffd33f!important;background:linear-gradient(180deg,rgba(255,211,63,.34),rgba(255,211,63,.12))!important;}
+html.th-glass #sndBtnTop.on,html.th-glass2 #sndBtnTop.on{color:#a6f5c2!important;background:linear-gradient(180deg,rgba(74,222,128,.34),rgba(74,222,128,.12))!important;}
+html.th-glass #sndBtnTop.snd-y,html.th-glass2 #sndBtnTop.snd-y{color:#ffd33f!important;background:linear-gradient(180deg,rgba(255,211,63,.34),rgba(255,211,63,.12))!important;}
+.map-nav-sound-btn.snd-y{box-shadow:0 0 0 2px #ffd33f inset!important;}
+
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1375,7 +1382,7 @@ html.th-glass .tile.cold[data-k="T_Eng"] .tun,html.th-glass2 .tile.cold[data-k="
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 14:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 15:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -4687,6 +4694,12 @@ function isOpenNow(hoursStr, now){
 // opts: {key: об'єкт маневру, phase: 'far'|'mid'|'close'|'chain'|'cam'|'info'}
 const SP_RANK={far:1, mid:2, close:3, chain:3};
 const SP_TTL={far:20000, mid:8000, close:3000, chain:3000, cam:6000, info:10000, wx:30000, light:3000}; // 15.10.2026: light — «легкий/розвилка» (SLIGHT/KEEP), живе лише 3 с
+let _spOwnWas=0; // час, коли голос перебив власний плеєр (0 — не перебивав)
+function spResumeOwn(){ // 03.12.2026: після голосу iOS ставить власний плеєр на паузу — вмикаємо його назад
+  if(!_spOwnWas) return; const was=_spOwnWas; _spOwnWas=0;
+  if(Date.now()-was>60000) return; // голос тривав надто довго/плеєр зупинив користувач давно
+  setTimeout(function(){ try{ if(vAudio && vAudio.audio && vAudio.audio.paused && !_spBusy && vAudio.currentIndex>=0){ vAudio.play(); AUDLOG.push(new Date().toTimeString().slice(0,8)+' плеєр відновлено після голосу'); } }catch(e){} },500);
+}
 let _spQ=[], _spBusy=false, _spToken=0, _spWatch=null, _spCur='';
 // 08.10.2026: погодні фрази (phase:'wx') мають НИЖЧИЙ пріоритет за навігацію: якщо в черзі є маневр/камера — він іде першим,
 // а погода чекає. Виняток: погодна фраза, що вже говориться, ПЕРЕРИВАЄТЬСЯ маневром/камерою (плашка лишається на екрані).
@@ -4696,7 +4709,7 @@ function _spNext(){
   if(_spWatch){ clearTimeout(_spWatch); _spWatch=null; }
   const now=Date.now();
   _spQ=_spQ.filter(function(q){ return now-q.t <= q.ttl; }); // застарілі — викидаємо
-  if(!_spQ.length) return;
+  if(!_spQ.length){ spResumeOwn(); return; }
   // 15.10.2026: пріоритети: навігація/камери/інфо (3, у порядку черги) > легкий поворот (2) > погода (1)
   let idx=0, best=-1;
   for(let i=0;i<_spQ.length;i++){ const pr=_spPrio(_spQ[i].phase); if(pr>best){ best=pr; idx=i; } }
@@ -4706,6 +4719,7 @@ function _spNext(){
 function _spPlay(it){
   if(AL.Sound_enabled===false){ _spQ=[]; return; }
   _spBusy=true; _spCur=it.phase;
+  try{ if(!_spOwnWas && vAudio && vAudio.audio && !vAudio.audio.paused){ _spOwnWas=Date.now(); } }catch(e){} // 03.12.2026: плеєр грав, коли почався голос — після голосу відновимо
   const tok=++_spToken;
   const done=function(){ if(tok!==_spToken) return; _spToken++; _spNext(); };
   try{
@@ -10291,9 +10305,9 @@ new MutationObserver(function(){ navOffBtnsEl.style.display = (navOffEl.style.di
 
   const navSoundBtnEl=document.createElement('button');
   navSoundBtnEl.type='button';
-  navSoundBtnEl.className='map-nav-fab map-nav-sound-btn'+(AL.Sound_enabled!==false?' on':'');
+  navSoundBtnEl.className='map-nav-fab map-nav-sound-btn'+(sndMode()>0?' on':'')+(sndMode()===1?' snd-y':'');
   navSoundBtnEl.id='navSoundBtn_'+tileId;
-  navSoundBtnEl.textContent=(AL.Sound_enabled!==false)?'🔊':'🔇';
+  navSoundBtnEl.textContent=sndMode()===2?'🔊':(sndMode()===1?'🔔':'🔇');
   navSoundBtnEl.addEventListener('click',e=>{ e.stopPropagation(); toggleSoundBtn(); });
   viewport.appendChild(navSoundBtnEl);
 
@@ -19189,25 +19203,32 @@ function askEnableSoundDialog(){
     document.body.appendChild(ov);
   });
 }
+// 03.12.2026: кнопка «Звук» має 3 режими: 0 — вимкнено; 1 — ЖОВТИЙ: лише біпи (камери/світлофори біпом, без голосу — музика не зупиняється);
+// 2 — ЗЕЛЕНИЙ: з голосом (попередження камер голосом + навігація). Режим 1/2 = AL.Sound_enabled + voice_lvl ('off' / 'all').
+function sndMode(){ if(AL.Sound_enabled===false) return 0; return (lg('voice_lvl')||'all')==='all' ? 2 : 1; }
 function toggleSoundBtn(){
-  AL.Sound_enabled = (AL.Sound_enabled===false); // якщо зараз вимкнено(false) — вмикаємо, і навпаки
+  const next=(sndMode()+1)%3;
+  AL.Sound_enabled = next>0;
+  try{ if(next===1) ls('voice_lvl','off'); else if(next===2) ls('voice_lvl','all'); }catch(e){}
   ls('al',AL);
   updateSoundBtnUI();
-  if(AL.Sound_enabled) unlockSpeechOnGesture(); // саме тут гарантовано є user-gesture — розблоковуємо голос так само, як AudioContext
-  sht(AL.Sound_enabled ? 'Звук увімкнено' : 'Звук вимкнено');
+  if(next===2) unlockSpeechOnGesture(); // саме тут гарантовано є user-gesture — розблоковуємо голос так само, як AudioContext
+  if(next>0){ try{ unlockAudioOnGesture(); }catch(e){} }
+  sht(next===0 ? 'Звук вимкнено' : (next===1 ? 'Звук: лише біпи (жовтий)' : 'Звук: з голосом (зелений)'));
 }
 function updateSoundBtnUI(){
-  const on = AL.Sound_enabled!==false;
+  const m=sndMode();
   const b=document.getElementById('sndBtnTop');
   if(b){
-    b.classList.toggle('on', on);
-    b.textContent = 'Звук'; // 12.10.2026: без «(off)», стан видно по підсвітці
+    b.classList.toggle('on', m===2);
+    b.classList.toggle('snd-y', m===1);
+    b.textContent = 'Звук';
   }
-  // Кнопка звуку в повноекранному режимі карти — той самий AL.Sound_enabled,
-  // просто продубльована іконка, щоб не виходити з навігації заради тогла.
+  // Кнопка звуку в повноекранному режимі карти — той самий режим, продубльований іконкою.
   document.querySelectorAll('.map-nav-sound-btn').forEach(btn=>{
-    btn.classList.toggle('on', on);
-    btn.textContent = on ? '🔊' : '🔇';
+    btn.classList.toggle('on', m>0);
+    btn.classList.toggle('snd-y', m===1);
+    btn.textContent = m===2 ? '🔊' : (m===1 ? '🔔' : '🔇');
   });
 }
 updateSoundBtnUI(); // початковий стан при завантаженні сторінки
