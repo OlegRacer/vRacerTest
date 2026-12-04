@@ -1395,7 +1395,7 @@ html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],h
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 04.12.2026 18:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 05.12.2026 06:50)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2931,13 +2931,7 @@ let audioCtx=null;
 // 30.11.2026: оголошення/сигнали мають лише ПРИГЛУШУВАТИ чужу музику (Apple Music), а не ставити її на паузу.
 // iOS за замовчуванням ('auto') вважає AudioContext/відео «playback» і перебиває чуже аудіо. 'transient' = короткий звук поверх іншого з приглушенням.
 // Лише коли грає ВЛАСНИЙ плеєр додатка — 'playback'.
-function audMixHtml(){
-  const m=audMode(), bs='flex:1;margin:0;', on=function(k){ return m===k?'background:var(--cyan);color:#000;':''; };
-  setTimeout(audMixRefresh,50);
-  return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:14px;">🎧 ЗВУК І ЧУЖА МУЗИКА</div>'
-   +'<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:8px;">🗣 Голос (він зупиняє чужу музику)</div>'
-   +(function(){ const v=lg('voice_lvl')||'all', on=function(k){ return v===k?'background:var(--cyan);color:#000;':''; }; return '<div style="display:flex;gap:6px;padding:4px 0 6px;"><button type="button" class="ab" style="'+bs+on('all')+'" onclick="audVoiceSet(\'all\')">Увесь голос</button><button type="button" class="ab" style="'+bs+on('nav')+'" onclick="audVoiceSet(\'nav\')">Лише навігація</button><button type="button" class="ab" style="'+bs+on('off')+'" onclick="audVoiceSet(\'off\')">Без голосу</button></div><div style="font-size:11px;color:var(--muted);padding:0 5px 6px;line-height:1.4;">«Лише навігація» і «Без голосу»: камери/радари — коротким подвійним біпом, погода й інфо — лише плашкою.</div>'; })();
-}
+function audMixHtml(){ return ''; } // 05.12.2026: блок «Звук і чужа музика» прибрано з Сигналів — режим звуку перемикає кнопка «Звук» у верхній панелі
 function audVoiceSet(k){ try{ ls('voice_lvl',k); }catch(e){} if(typeof bmain==='function') bmain(); }
 async function beepCue(){ // короткий м'який «ту-ту» замість голосу (WebAudio не зупиняє чужу музику)
   try{ audSessApply('біп-підказка'); const ac=gac(); if(ac.state==='suspended') await ac.resume();
@@ -19223,7 +19217,7 @@ function askEnableSoundDialog(){
       '</div>';
     function finish(enable){
       _soundDialogDone=true;
-      try{ AL.Sound_enabled=!!enable; ls('al',AL); if(enable) ls('voice_lvl','nav'); }catch(e){} // 03.12.2026: при підключенні до скутера — режим «Лише навігація»
+      try{ AL.Sound_enabled=!!enable; ls('al',AL); if(enable) ls('voice_lvl','off'); }catch(e){} // 05.12.2026: «Увімкнути» у діалозі підключення = жовтий режим (лише біпи, без голосу)
       try{ updateSoundBtnUI(); }catch(e){}
       if(enable){
         try{ unlockAudioOnGesture(); }catch(e){}
