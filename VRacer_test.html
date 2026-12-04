@@ -253,6 +253,7 @@ html.ar-landscape .map-weather-switch{ left:108px; }
    з кожного боку, не займаючи місця в розкладці (position:absolute). */
 #cb{position:relative;box-sizing:border-box;width:136px;flex:0 0 136px;text-align:center;white-space:nowrap;} /* 14.10.2026 (без overflow:hidden — інакше обрізається збільшена зона дотику #cb::before): ФІКСОВАНА ширина кнопки підключення — при перепідключенні/зміні напису розмір більше не стрибає */
 html.ar-landscape #cb{width:124px;flex-basis:124px;}
+#cb.go{font-size:11px;letter-spacing:0;padding-left:5px;padding-right:5px;} /* 04.12.2026: довгі написи стану («Ініціалізація…») налазили на сусідні кнопки */
 #cb::before{content:'';position:absolute;top:-15px;left:-10px;right:-6px;bottom:-15px;}
 /* Те саме для "Маршрут" — між сусідніми кнопками менше вільного місця
    збоку, тож розширення по горизонталі скромніше, а по вертикалі (вгору/
@@ -1070,12 +1071,13 @@ html.ar-landscape .tile.s21 .at-times{font-size:8px;margin-top:-2px;}
    шар композитингу; з клавіатурою (зміна viewport) WKWebView у Bluefy міг не витримати й показував нативну стартову сторінку
    «Найбільш відвідувані вебсайти» замість застосунку (скріншот IMG_0234, поле «Встав дані»). Фон трохи темніший, щоб вигляд не змінився. */
 .mb.sh.kb-open{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,0.94);}
-.mh{padding:12px 14px 9px;display:flex;align-items:center;
+.mh{position:relative;padding:12px 14px 9px;display:flex;align-items:center;
   justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0;}
 .mh h3{margin:0;font-size:14px;letter-spacing:1px;font-weight:600;}
 .mc2{border:none;background:rgba(255,255,255,0.05);color:var(--text);
   width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;position:relative;touch-action:manipulation;}
-.mc2::after{content:'';position:absolute;inset:-12px;} /* 02.12.2026: хрестик 26px було важко влучити — зона дотику тепер ~50px */
+.mc2::after{content:'';position:absolute;inset:-12px;}
+.mh::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px;} /* 04.12.2026: невидима верхня кромка — тап по шапці налаштувань (разом із заголовком) закриває меню, як ✕ */ /* 02.12.2026: хрестик 26px було важко влучити — зона дотику тепер ~50px */
 
 /* ── Власна консоль у застосунку ──
    Bluefy не завжди зручно показує свою нативну консоль (треба лізти в
@@ -1393,7 +1395,7 @@ html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],h
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 03.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 04.12.2026 18:30)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2901,7 +2903,7 @@ function openTrackListModal(){
   setCamFabHidden('trackmodal', true);
 }
 
-const DA={T_cold:64,T_warn:90,T_crit:96,Volt_warn:12.5,Volt_crit:11.8,RPM_warn:0,RPM_crit:0,TPS_crit:0,Spd_enabled:true,Fall_enabled:true,Sound_enabled:false,Sound_temp_enabled:true,Sound_cam_enabled:true,Cam500_voice_enabled:true,Fall_lean_deg:50,Fall_gforce:2.2,Fall_speed_kmh:3,Trip_bg_record:false};
+const DA={T_cold:64,T_warn:90,T_crit:96,Volt_warn:12.5,Volt_crit:11.8,RPM_warn:0,RPM_crit:0,RPM_cwarn:0,RPM_ccrit:0,TPS_crit:0,Spd_enabled:true,Fall_enabled:true,Sound_enabled:false,Sound_temp_enabled:true,Sound_cam_enabled:true,Cam500_voice_enabled:true,Fall_lean_deg:50,Fall_gforce:2.2,Fall_speed_kmh:3,Trip_bg_record:false};
 let AL={...DA,...(lg('al')||{})};
 AL.Sound_enabled=false; // 14.10.2026: при кожному запуску звук ВИМКНЕНИЙ (кнопка «Звук» неактивна), вмикається вручну або діалогом при підключенні
 
@@ -3071,11 +3073,14 @@ function getAlertState(k,v){
   }else if(k==='Volt'){
     if(fv<=AL.Volt_crit)return'alrt';
     if(fv<=AL.Volt_warn)return'warn';
-  }else if(k==='RPM'){ // 03.12.2026: зони тахометра (0 = вимкнено)
-    if(AL.RPM_crit>0 && fv>=AL.RPM_crit)return'alrt';
-    if(AL.RPM_warn>0 && fv>=AL.RPM_warn)return'warn';
-  }else if(k==='TPS'){ // 03.12.2026: червона зона дроселя (0 = вимкнено)
-    if(AL.TPS_crit>0 && fv>=AL.TPS_crit)return'alrt';
+  }else if(k==='RPM'){ // зони тахометра (0 = вимкнено); 04.12.2026: окремий набір для холодного двигуна (T_Eng < Cold)
+    const tc=parseFloat(V.T_Eng), cold=!isNaN(tc) && tc<AL.T_cold;
+    const rc=cold?AL.RPM_ccrit:AL.RPM_crit, rw=cold?AL.RPM_cwarn:AL.RPM_warn;
+    if(rc>0 && fv>=rc)return'alrt';
+    if(rw>0 && fv>=rw)return'warn';
+  }else if(k==='TPS'){ // 04.12.2026: червона зона дроселя — ЛИШЕ поки двигун холодний (T_Eng < Cold); 0 = вимкнено
+    const tc=parseFloat(V.T_Eng);
+    if(!isNaN(tc) && tc<AL.T_cold && AL.TPS_crit>0 && fv>=AL.TPS_crit)return'alrt';
   }else if(k==='GPS'){
     if(AL.Spd_enabled===false || !_nearestCam) return''; // без камери поруч нема з чим порівнювати ліміт
     const excess=fv-_nearestCam.limit;
@@ -6961,7 +6966,7 @@ async function requestConnect(reason){
     }catch(e){ throw new Error('getCharacteristic не відповів: '+(e&&e.message)); }
     console.log('[ble] крок 3/5: getCharacteristic() ОК');
     bChr.addEventListener('characteristicvaluechanged', onData);
-    btn.innerHTML=CONN_SPINNER_SVG+'Підписка на дані…'; btn.className='pill go';
+    btn.innerHTML=CONN_SPINNER_SVG+'Підписка…'; btn.className='pill go';
     console.log('[ble] крок 4/5: startNotifications()');
     try{
       await withAbortTimeout(bChr.startNotifications(), CONNECT_TIMEOUT_MS, myAbort.signal);
@@ -6983,7 +6988,7 @@ async function requestConnect(reason){
     // цей час окремо показуємо "🔄 Ініціалізація ECU…", щоб не виглядало
     // як зависання. (#bs — прихований елемент, display:none, тому саме
     // видиму кнопку #cb тут і змінюємо, а не його.)
-    btn.innerHTML=CONN_SPINNER_SVG+'Ініціалізація ECU…'; btn.className='pill go';
+    btn.innerHTML=CONN_SPINNER_SVG+'Ініціалізація…'; btn.className='pill go';
     bs.textContent=bDev.name||'Connected'; bs.className='pill on';
     Object.keys(V).forEach(k=>V[k]=(k==='RPM'?0:'--')); ud();
     requestFullscreenSafe();
@@ -21564,7 +21569,12 @@ function bmain(){
         <input type="number" id="ai_rw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_warn||0}" placeholder="Жовта зона">
         <input type="number" id="ai_rc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_crit||0}" placeholder="Червона зона">
       </div>
-      <div class="gt">Дросель TPS % (0 = вимкнено)</div>
+      <div class="gt">RPM — ХОЛОДНИЙ двигун (нижче «Cold»; 0 = вимкнено)</div>
+      <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
+        <input type="number" id="ai_rcw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_cwarn||0}" placeholder="Жовта зона">
+        <input type="number" id="ai_rcc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_ccrit||0}" placeholder="Червона зона">
+      </div>
+      <div class="gt">Дросель TPS % — червона зона лише для холодного двигуна (0 = вимкнено)</div>
       <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
         <input type="number" id="ai_tpc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.TPS_crit||0}" placeholder="Червона зона">
       </div>
@@ -21666,6 +21676,8 @@ function svAl(){
   AL.RPM_warn=parseInt(document.getElementById('ai_rw').value)||0;
   AL.RPM_crit=parseInt(document.getElementById('ai_rc').value)||0;
   AL.TPS_crit=parseInt(document.getElementById('ai_tpc').value)||0;
+  AL.RPM_cwarn=parseInt(document.getElementById('ai_rcw').value)||0;
+  AL.RPM_ccrit=parseInt(document.getElementById('ai_rcc').value)||0;
   AL.Spd_enabled=document.getElementById('ai_se').checked;
   AL.Cam500_voice_enabled=document.getElementById('ai_cam500').checked;
   AL.CamFab_lock_dash=document.getElementById('ai_camfab_lock_dash').checked; // 14.10.2026: фіксація плаваючої кнопки радара — окремо для основного екрана і карти
@@ -21823,6 +21835,7 @@ document.getElementById('eb').addEventListener('click',()=>{
     setCamFabHidden('settingsmenu', true); // ховаємо 📷+, щоб не заважала поверх меню
   }
 });
+document.querySelector('#em .mh').addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#emc')) return; document.getElementById('emc').click(); });
 document.getElementById('emc').addEventListener('click',()=>{
   document.getElementById('em').classList.remove('sh');
   document.getElementById('em').classList.remove('kb-open');
