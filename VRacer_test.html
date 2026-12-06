@@ -1389,6 +1389,15 @@ html.th-glass .mt-row,html.th-glass .mt-row:not(.playing),html.th-glass label.ab
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
 html.th-glass .mt-row.playing,html.th-glass2 .mt-row.playing{background:rgba(185,228,122,.12)!important;border-color:rgba(205,228,140,.45)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;}
+
+/* 06.12.2026: верхні кнопки (.pill) — скло без градієнта, стани — плоскі напівпрозорі кольори */
+html.th-glass .pill,html.th-glass2 .pill{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
+html.th-glass .pill.on,html.th-glass2 .pill.on{background:#b9e47a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;}
+html.th-glass .pill.ok,html.th-glass .pill.on#sndBtnTop,html.th-glass2 .pill.ok,html.th-glass2 .pill.on#sndBtnTop{background:rgba(74,222,128,.22)!important;}
+html.th-glass .pill.err,html.th-glass .pill.rec,html.th-glass .pill.rain-active,html.th-glass2 .pill.err,html.th-glass2 .pill.rec,html.th-glass2 .pill.rain-active{background:rgba(255,77,77,.26)!important;}
+html.th-glass .pill.go,html.th-glass .pill.locked,html.th-glass .pill.snd-y,html.th-glass2 .pill.go,html.th-glass2 .pill.locked,html.th-glass2 .pill.snd-y{background:rgba(255,183,77,.24)!important;}
+html.th-glass #sndBtnTop.snd-y,html.th-glass2 #sndBtnTop.snd-y{background:rgba(255,211,63,.24)!important;}
+html.th-glass #sndBtnTop.on,html.th-glass2 #sndBtnTop.on{background:rgba(74,222,128,.24)!important;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1438,7 +1447,7 @@ html.th-glass .mt-row.playing,html.th-glass2 .mt-row.playing{background:rgba(185
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 20:55)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 21:05)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
