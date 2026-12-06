@@ -1395,7 +1395,7 @@ html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],h
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 05.12.2026 06:50)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 09:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2567,7 +2567,8 @@ class vRacerAudioPlayer{
     if(!blob){ console.error('[vRacerAudio] Немає блоба для треку в пам\'яті:',track.name); return; }
     if(this._objectUrl) URL.revokeObjectURL(this._objectUrl);
     this._objectUrl=URL.createObjectURL(blob);
-    this.currentIndex=index;
+    this.currentIndex=index; this.trueDur=0; this._endFired=false; const _tt=this._tdTok=(this._tdTok||0)+1; const _self=this;
+    audioTrueDur(blob).then(function(d){ if(_tt===_self._tdTok && d>0){ _self.trueDur=d; try{ updateAudioTilesUI(); _self._updatePositionState(); }catch(e){} } });
     this.audio.src=this._objectUrl;
     const p=this.audio.play();
     if(p&&p.catch) p.catch(err=>console.warn('[vRacerAudio] play() заблоковано (потрібен жест користувача):',err));
@@ -2595,9 +2596,18 @@ class vRacerAudioPlayer{
     }
     this._loadAndPlay((this.currentIndex-1+this.tracks.length)%this.tracks.length);
   }
-  seek(t){ if(isFinite(t) && this.audio.duration) this.audio.currentTime=Math.max(0,Math.min(t,this.audio.duration)); }
+  dur(){ // реальна тривалість: якщо <audio> розходиться з нашим розрахунком більш ніж на 5% — довіряємо розрахунку
+    const a=this.audio.duration, t=this.trueDur||0;
+    if(t>0 && isFinite(a) && a>0 && Math.abs(t-a)/a>0.05) return t;
+    return a;
+  }
+  seek(t){ const d=this.dur(); if(isFinite(t) && d) this.audio.currentTime=Math.max(0,Math.min(t,d)); }
   _wireAudioEvents(){
-    this.audio.addEventListener('timeupdate',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
+    this.audio.addEventListener('timeupdate',()=>{
+      // якщо <audio> завищує тривалість (хвіст «тиші»), а реальний кінець треку вже настав — переходимо далі
+      const a=this.audio.duration, t=this.trueDur||0;
+      if(t>0 && !this._endFired && isFinite(a) && a-t>1 && this.audio.currentTime>=t-0.15){ this._endFired=true; this.next(); return; }
+      updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('loadedmetadata',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('play',()=>{ setAudioSess('playback'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
     this.audio.addEventListener('pause',()=>{ audSessApply('пауза плеєра'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
@@ -2632,10 +2642,52 @@ class vRacerAudioPlayer{
   }
   _updatePositionState(){
     if(!('mediaSession' in navigator) || !('setPositionState' in navigator.mediaSession)) return;
-    const d=this.audio.duration;
+    const d=this.dur();
     if(!isFinite(d)||d<=0) return;
     try{ navigator.mediaSession.setPositionState({duration:d,playbackRate:this.audio.playbackRate||1,position:Math.min(this.audio.currentTime,d)}); }catch(e){}
   }
+}
+
+// 06.12.2026: РЕАЛЬНА тривалість треку. <audio> у WebKit для MP3 без Xing/VBRI-заголовка (VBR, великі обкладинки в ID3, MPEG-2) оцінює тривалість
+// за розміром файлу і першим кадром — і буває вдвічі більшою (3 хв → «6 хв», далі «тиша»). Рахуємо сами: MP3 — прохід по кадрах (або Xing/VBRI), M4A/MP4 — mvhd.
+function _mp3Dur(u){
+  const n=u.length; let p=0;
+  if(n>10 && u[0]===0x49&&u[1]===0x44&&u[2]===0x33){ p=10+(((u[6]&127)<<21)|((u[7]&127)<<14)|((u[8]&127)<<7)|(u[9]&127))+((u[5]&16)?10:0); }
+  const BR1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320], BR2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+  const SR={3:[44100,48000,32000],2:[22050,24000,16000],0:[11025,12000,8000]};
+  let end=n; if(n>128 && u[n-128]===0x54&&u[n-127]===0x41&&u[n-126]===0x47) end=n-128;
+  function hdr(i){
+    if(i+4>end||u[i]!==0xFF||(u[i+1]&0xE0)!==0xE0) return null;
+    const ver=(u[i+1]>>3)&3, layer=(u[i+1]>>1)&3, bi=(u[i+2]>>4)&15, si=(u[i+2]>>2)&3;
+    if(ver===1||layer!==1||bi===0||bi===15||si===3) return null;
+    const br=(ver===3?BR1:BR2)[bi]*1000, sr=SR[ver][si], pad=(u[i+2]>>1)&1, mono=((u[i+3]>>6)&3)===3, crc=(u[i+1]&1)===0;
+    const spf=ver===3?1152:576, len=Math.floor((ver===3?144:72)*br/sr)+pad;
+    return {br:br,sr:sr,spf:spf,len:len,mono:mono,crc:crc,ver:ver};
+  }
+  let i=p, lim=Math.min(n,p+131072); while(i<lim && !hdr(i)) i++;
+  const h=hdr(i); if(!h) return null;
+  const side=h.ver===3?(h.mono?17:32):(h.mono?9:17), x=i+4+(h.crc?2:0)+side;
+  const tag=String.fromCharCode(u[x]||0,u[x+1]||0,u[x+2]||0,u[x+3]||0);
+  if(tag==='Xing'||tag==='Info'){ if(u[x+7]&1){ const fr=((u[x+8]<<24)|(u[x+9]<<16)|(u[x+10]<<8)|u[x+11])>>>0; if(fr>0) return fr*h.spf/h.sr; } }
+  const v=i+36; if(String.fromCharCode(u[v]||0,u[v+1]||0,u[v+2]||0,u[v+3]||0)==='VBRI'){ const fr=((u[v+14]<<24)|(u[v+15]<<16)|(u[v+16]<<8)|u[v+17])>>>0; if(fr>0) return fr*h.spf/h.sr; }
+  let samples=0, sr0=h.sr, frames=0, bad=0;
+  while(i+4<=end){ const f=hdr(i); if(!f){ i++; if(++bad>200000) break; continue; } samples+=f.spf/f.sr; frames++; i+=f.len; }
+  return frames>0 ? samples : null;
+}
+function _mp4Dur(u){
+  const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);
+  function find(start,end,name){ let o=start; while(o+8<=end){ let sz=dv.getUint32(o), t=String.fromCharCode(u[o+4],u[o+5],u[o+6],u[o+7]), hs=8; if(sz===1){ sz=dv.getUint32(o+12); hs=16; } else if(sz===0) sz=end-o; if(sz<8) return null; if(t===name) return [o+hs,o+sz]; o+=sz; } return null; }
+  const moov=find(0,u.length,'moov'); if(!moov) return null; const mv=find(moov[0],moov[1],'mvhd'); if(!mv) return null;
+  const o=mv[0], ver=u[o]; let ts,du; if(ver===1){ ts=dv.getUint32(o+20); du=dv.getUint32(o+24)*4294967296+dv.getUint32(o+28); } else { ts=dv.getUint32(o+12); du=dv.getUint32(o+16); }
+  return ts>0 ? du/ts : null;
+}
+async function audioTrueDur(blob){
+  try{
+    if(!blob || blob.size>60*1024*1024) return null;
+    const buf = blob.arrayBuffer ? await blob.arrayBuffer() : await new Promise(function(res,rej){ const r=new FileReader(); r.onload=function(){res(r.result);}; r.onerror=rej; r.readAsArrayBuffer(blob); });
+    const u=new Uint8Array(buf); const d = (u.length>12 && String.fromCharCode(u[4],u[5],u[6],u[7])==='ftyp') ? _mp4Dur(u) : _mp3Dur(u);
+    return (d&&isFinite(d)&&d>0) ? d : null;
+  }catch(e){ return null; }
 }
 const vAudio=new vRacerAudioPlayer();
 try{ vAudio.init(); }catch(e){ console.error('[vRacerAudio] init() впав:',e); }
@@ -2744,7 +2796,7 @@ function updateAudioTilesUI(){
   if(!nodes.length) return;
   const hasTrack=vAudio.currentIndex>-1 && vAudio.tracks[vAudio.currentIndex];
   const cur=hasTrack?vAudio.tracks[vAudio.currentIndex]:null;
-  const dur=vAudio.audio.duration;
+  const dur=vAudio.dur();
   const pct=(hasTrack && isFinite(dur) && dur>0)?Math.min(100,(vAudio.audio.currentTime/dur)*100):0;
   const playing=!vAudio.audio.paused && !vAudio.audio.ended && hasTrack;
   nodes.forEach(el=>{
@@ -2822,7 +2874,7 @@ function mkAudioTile(){
   function seekFromClientX(clientX){
     const rect=prog.getBoundingClientRect();
     const pct=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
-    const d=vAudio.audio.duration;
+    const d=vAudio.dur();
     if(isFinite(d) && d>0) vAudio.seek(pct*d);
   }
   prog.addEventListener('pointerdown',e=>{
