@@ -1348,10 +1348,7 @@ html.th-glass .tile.warn[data-k="Volt"],html.th-glass .tile.warn[data-k="RPM"],h
 html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],html.th-glass .tile.alrt[data-k="TPS"],html.th-glass2 .tile.alrt[data-k="Volt"],html.th-glass2 .tile.alrt[data-k="RPM"],html.th-glass2 .tile.alrt[data-k="TPS"]{animation:gAlrt .6s ease-in-out infinite;background:linear-gradient(to top,rgba(255,77,77,.85) 0%,rgba(255,77,77,.58) 22%,rgba(255,77,77,.30) 48%,rgba(255,77,77,.10) 72%,rgba(255,77,77,0) 95%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;}
 
 /* 06.12.2026: темі «Скло» — градієнт-торець (лаймове світло знизу) ПОВСЮДИ: кнопки верхньої панелі, кнопки плеєра, кнопки/поля в меню, шторка налаштувань, вкладки, рядки треків */
-html.th-glass .pill:not(.on):not(.ok):not(.err):not(.go):not(.locked):not(.rec):not(.rain-active):not(.snd-y),html.th-glass2 .pill:not(.on):not(.ok):not(.err):not(.go):not(.locked):not(.rec):not(.rain-active):not(.snd-y){background:
-  linear-gradient(to top,rgba(150,172,96,.38) 0%,rgba(150,172,96,.13) 42%,rgba(150,172,96,0) 85%),
-  linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
-  box-shadow:inset 0 -1px 0 rgba(205,228,140,.42),inset 0 1px 0 rgba(255,255,255,.14);}
+/* 06.12.2026: кнопки верхньої панелі (З'єднання, Запис…) — старий стиль теми «Скло» (без лаймового торця) */
 html.th-glass .ab:not(.pr):not(.dn),html.th-glass2 .ab:not(.pr):not(.dn){background:
   linear-gradient(to top,rgba(150,172,96,.34) 0%,rgba(150,172,96,.11) 45%,rgba(150,172,96,0) 88%),
   linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
@@ -1381,6 +1378,17 @@ html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{color:#c9ee93;
   box-shadow:inset 0 -1px 0 rgba(215,240,160,.8),inset 0 1px 0 rgba(255,255,255,.22),0 0 14px rgba(185,228,122,.28),0 6px 14px -4px rgba(0,0,0,.6);}
 html.th-glass .at-btn.at-play svg,html.th-glass2 .at-btn.at-play svg{filter:drop-shadow(0 0 4px rgba(185,228,122,.9)) drop-shadow(0 0 9px rgba(150,190,80,.6));}
 html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:linear-gradient(to top,rgba(185,228,122,.7),rgba(185,228,122,.25) 60%,rgba(185,228,122,.05));box-shadow:0 0 14px rgba(185,228,122,.45);}
+
+/* 06.12.2026: кнопки плеєра, список треків (вибір треку і налаштування) — скло БЕЗ градієнта (плоске напівпрозоре) */
+html.th-glass .at-btn,html.th-glass2 .at-btn{background:rgba(255,255,255,.09)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06),0 6px 14px -4px rgba(0,0,0,.6)!important;}
+html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{background:rgba(185,228,122,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(205,228,140,.22),0 0 12px rgba(185,228,122,.22),0 6px 14px -4px rgba(0,0,0,.6)!important;}
+html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:rgba(255,255,255,.18)!important;}
+html.th-glass .mt-row,html.th-glass .mt-row:not(.playing),html.th-glass label.ab,html.th-glass2 .mt-row,html.th-glass2 .mt-row:not(.playing),html.th-glass2 label.ab{background:rgba(255,255,255,.07)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
+html.th-glass .mt-row.playing,html.th-glass2 .mt-row.playing{background:rgba(185,228,122,.12)!important;border-color:rgba(205,228,140,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1430,7 +1438,7 @@ html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:linear-gra
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 20:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 20:55)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -1649,8 +1657,13 @@ function setBodyScrollLock(source, locked){
 }
 // 21.10.2026: коли скрол заблоковано — глушимо touchmove, що рухає саму сторінку (у т.ч. горизонтально; iOS/Bluefy ігнорує overflow:hidden на body).
 // Пропускаємо лише справжні контейнери прокрутки (модалки, топбар, картки пошуку, поля вводу).
+// 06.12.2026: ПРИЧИНА «хрестик/вкладки з 3-го тапу»: будь-який мікрорух пальця (вібрація скутера) = touchmove → preventDefault → iOS НЕ створює click.
+// Тепер рух менше 14 px вважаємо тапом і не глушимо.
+let _tmX=0,_tmY=0;
+document.addEventListener('touchstart', function(e){ if(e.touches && e.touches[0]){ _tmX=e.touches[0].clientX; _tmY=e.touches[0].clientY; } }, {passive:true, capture:true});
 document.addEventListener('touchmove', function(e){
   if(!_scrollLockSources.size || !e.cancelable) return;
+  if(e.touches && e.touches.length===1 && Math.hypot(e.touches[0].clientX-_tmX, e.touches[0].clientY-_tmY)<14) return;
   if(e.touches && e.touches.length>1) return; // pinch не чіпаємо
   const tg=e.target;
   if(tg && tg.closest && tg.closest('.mbody,.dbgc-body,.tb,.poi-edit-form-bar,.place-search-cards,#blog,input,select,textarea,[style*="overflow"],.map-tile-viewport')) return;
