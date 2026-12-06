@@ -1398,6 +1398,42 @@ html.th-glass .pill.err,html.th-glass .pill.rec,html.th-glass .pill.rain-active,
 html.th-glass .pill.go,html.th-glass .pill.locked,html.th-glass .pill.snd-y,html.th-glass2 .pill.go,html.th-glass2 .pill.locked,html.th-glass2 .pill.snd-y{background:rgba(255,183,77,.24)!important;}
 html.th-glass #sndBtnTop.snd-y,html.th-glass2 #sndBtnTop.snd-y{background:rgba(255,211,63,.24)!important;}
 html.th-glass #sndBtnTop.on,html.th-glass2 #sndBtnTop.on{background:rgba(74,222,128,.24)!important;}
+
+/* ═══ 07.12.2026: МЕНЮ «ПОЇЗДКА» у темах «Скло»: градієнт фону, плоскі скляні кнопки/плитки (без градієнта), карта у скляній рамці ═══ */
+html.th-glass #tripViewModal{background:#07080b!important;background-image:radial-gradient(120% 90% at 50% 40%,#0d0f13 0%,#08090c 55%,#040506 100%)!important;}
+html.th-glass2 #tripViewModal{background:#07080b!important;background-image:linear-gradient(to bottom,rgba(255,255,255,.34) 0%,rgba(255,255,255,.16) 25%,rgba(255,255,255,0) 62%),linear-gradient(to top,#0e1a28 0%,#090d13 40%,#07090d 100%)!important;}
+html.th-glass #tripViewModal .dbgc-body,html.th-glass #tripViewModal .dbgc-h,html.th-glass2 #tripViewModal .dbgc-body,html.th-glass2 #tripViewModal .dbgc-h{background:transparent!important;}
+html.th-glass #tripViewModal .dbgc-h,html.th-glass2 #tripViewModal .dbgc-h{border-bottom:1px solid rgba(255,255,255,.08)!important;}
+html.th-glass #tripViewModal #tripViewMap,html.th-glass2 #tripViewModal #tripViewMap{width:calc(100% - 20px)!important;margin:8px 10px 0;border-radius:22px;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40);}
+html.th-glass #tripViewModal #tripCollapseHandle,html.th-glass2 #tripViewModal #tripCollapseHandle{background:transparent!important;border-bottom:none!important;}
+html.th-glass #tripViewModal [style*='position:sticky;top:var(--tvMapH'],html.th-glass2 #tripViewModal [style*='position:sticky;top:var(--tvMapH']{background:rgba(20,22,27,.62)!important;border:none!important;border-radius:22px;margin:0 10px;
+  -webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06),0 8px 20px -6px rgba(0,0,0,.6);}
+html.th-glass #tripViewModal #tripPlayBtn,html.th-glass #tripViewModal #tripSpeedSel,html.th-glass2 #tripViewModal #tripPlayBtn,html.th-glass2 #tripViewModal #tripSpeedSel{background:rgba(255,255,255,.09)!important;border:none!important;border-radius:14px!important;color:#f2f2f0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
+html.th-glass #tripViewModal #tripViewStats > div,html.th-glass #tripViewModal #tripTiles > div,html.th-glass #tripViewModal .tripFallRow,html.th-glass2 #tripViewModal #tripViewStats > div,html.th-glass2 #tripViewModal #tripTiles > div,html.th-glass2 #tripViewModal .tripFallRow{background:rgba(255,255,255,.06)!important;border:none!important;border-radius:20px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 22px -8px rgba(0,0,0,.55)!important;}
+html.th-glass #tripViewModal .tripStat.on,html.th-glass2 #tripViewModal .tripStat.on{box-shadow:inset 0 0 0 2px var(--sc,#b9e47a),inset 0 1px 0 rgba(255,255,255,.14)!important;}
+html.th-glass #tripViewModal .mc2,html.th-glass2 #tripViewModal .mc2{background:rgba(255,255,255,.10)!important;}
+
+/* ═══ 07.12.2026: МАТОВЕ СКЛО (як Liquid Glass в iOS) на всіх скляних поверхнях ═══
+   Справжнє розмиття (blur 40 + saturate 190%) — там, де під склом щось є: верхня панель (карта/плитки під нею), оверлей меню (дашборд під шторкою), панель відтворення поїздки.
+   На плитках блюр лишаємо помірним (під ними плоский фон — сильний блюр лише гріє телефон), матовість дає плівка «шуму» + світлий серпанок + дзеркальний край. */
+html.th-glass .tb,html.th-glass2 .tb{background:rgba(16,18,22,.46)!important;-webkit-backdrop-filter:blur(40px) saturate(190%) brightness(1.06);backdrop-filter:blur(40px) saturate(190%) brightness(1.06);
+  border-bottom:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05);}
+html.th-glass .mb,html.th-glass2 .mb{background:rgba(6,7,10,.44)!important;-webkit-backdrop-filter:blur(44px) saturate(190%);backdrop-filter:blur(44px) saturate(190%);}
+html.th-glass .mb.sh.kb-open,html.th-glass2 .mb.sh.kb-open{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.94)!important;}
+html.th-glass .ms,html.th-glass2 .ms{background:
+  linear-gradient(to top,rgba(150,172,96,.20) 0%,rgba(150,172,96,.07) 22%,rgba(150,172,96,0) 48%),
+  linear-gradient(180deg,rgba(46,49,57,.72),rgba(24,26,31,.82))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07),0 -14px 44px rgba(0,0,0,.55)!important;}
+html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map)::after,html.th-glass .ms::after,html.th-glass .video-tile::after,html.th-glass2 .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map)::after,html.th-glass2 .ms::after,html.th-glass2 .video-tile::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px 160px;opacity:.12;mix-blend-mode:overlay;}
+html.th-glass .ms,html.th-glass2 .ms{position:relative;}
+html.th-glass .video-tile,html.th-glass2 .video-tile{position:relative;}
+html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map),html.th-glass2 .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map){-webkit-backdrop-filter:blur(40px) saturate(190%) brightness(1.06);backdrop-filter:blur(40px) saturate(190%) brightness(1.06);}
+html.th-glass .pill,html.th-glass .ab,html.th-glass .at-btn,html.th-glass .sb,html.th-glass .mt-row,html.th-glass2 .pill,html.th-glass2 .ab,html.th-glass2 .at-btn,html.th-glass2 .sb,html.th-glass2 .mt-row{-webkit-backdrop-filter:blur(32px) saturate(190%);backdrop-filter:blur(32px) saturate(190%);}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1447,7 +1483,7 @@ html.th-glass #sndBtnTop.on,html.th-glass2 #sndBtnTop.on{background:rgba(74,222,
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 21:05)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 07.12.2026 07:45)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
