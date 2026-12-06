@@ -1071,12 +1071,12 @@ html.ar-landscape .tile.s21 .at-times{font-size:8px;margin-top:-2px;}
    шар композитингу; з клавіатурою (зміна viewport) WKWebView у Bluefy міг не витримати й показував нативну стартову сторінку
    «Найбільш відвідувані вебсайти» замість застосунку (скріншот IMG_0234, поле «Встав дані»). Фон трохи темніший, щоб вигляд не змінився. */
 .mb.sh.kb-open{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,0.94);}
-.mh{position:relative;padding:12px 14px 9px;display:flex;align-items:center;
+.mh{position:relative;padding:20px 14px 16px;min-height:64px;box-sizing:border-box;display:flex;align-items:center;
   justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0;}
 .mh h3{margin:0;font-size:14px;letter-spacing:1px;font-weight:600;}
 .mc2{border:none;background:rgba(255,255,255,0.05);color:var(--text);
   width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;position:relative;touch-action:manipulation;}
-.mc2::after{content:'';position:absolute;inset:-12px;}
+.mc2::after{content:'';position:absolute;inset:-22px -16px;}
 .mh::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px;} /* 04.12.2026: невидима верхня кромка — тап по шапці налаштувань (разом із заголовком) закриває меню, як ✕ */ /* 02.12.2026: хрестик 26px було важко влучити — зона дотику тепер ~50px */
 
 /* ── Власна консоль у застосунку ──
@@ -1128,7 +1128,7 @@ html.ar-landscape .tile.s21 .at-times{font-size:8px;margin-top:-2px;}
 .poi-grid-btn.on{background:rgba(55,224,230,.15);color:#9be8ff;}
 .poi-grid-btn.stub{opacity:.35;pointer-events:none;}
 .tbar{display:flex;border-bottom:1px solid var(--line);flex-shrink:0;}
-.tab{flex:1;padding:9px 3px;text-align:center;font-size:10px;font-weight:600;
+.tab{flex:1;padding:17px 3px;min-height:50px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:600;
   letter-spacing:.6px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;}
 .tab.a{color:var(--cyan);border-bottom-color:var(--cyan);}
 .ht{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
@@ -1346,6 +1346,41 @@ html.th-glass .tile.warn[data-k="Volt"],html.th-glass .tile.warn[data-k="RPM"],h
   box-shadow:inset 0 -1px 0 rgba(var(--gc),.85),inset 0 -30px 42px -22px rgba(var(--gc),.55),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06),0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40)!important;
   animation:none;}
 html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],html.th-glass .tile.alrt[data-k="TPS"],html.th-glass2 .tile.alrt[data-k="Volt"],html.th-glass2 .tile.alrt[data-k="RPM"],html.th-glass2 .tile.alrt[data-k="TPS"]{animation:gAlrt .6s ease-in-out infinite;background:linear-gradient(to top,rgba(255,77,77,.85) 0%,rgba(255,77,77,.58) 22%,rgba(255,77,77,.30) 48%,rgba(255,77,77,.10) 72%,rgba(255,77,77,0) 95%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;}
+
+/* 06.12.2026: темі «Скло» — градієнт-торець (лаймове світло знизу) ПОВСЮДИ: кнопки верхньої панелі, кнопки плеєра, кнопки/поля в меню, шторка налаштувань, вкладки, рядки треків */
+html.th-glass .pill:not(.on):not(.ok):not(.err):not(.go):not(.locked):not(.rec):not(.rain-active):not(.snd-y),html.th-glass2 .pill:not(.on):not(.ok):not(.err):not(.go):not(.locked):not(.rec):not(.rain-active):not(.snd-y){background:
+  linear-gradient(to top,rgba(150,172,96,.38) 0%,rgba(150,172,96,.13) 42%,rgba(150,172,96,0) 85%),
+  linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  box-shadow:inset 0 -1px 0 rgba(205,228,140,.42),inset 0 1px 0 rgba(255,255,255,.14);}
+html.th-glass .ab:not(.pr):not(.dn),html.th-glass2 .ab:not(.pr):not(.dn){background:
+  linear-gradient(to top,rgba(150,172,96,.34) 0%,rgba(150,172,96,.11) 45%,rgba(150,172,96,0) 88%),
+  linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  box-shadow:inset 0 -1px 0 rgba(205,228,140,.40),inset 0 1px 0 rgba(255,255,255,.12);}
+html.th-glass .sb:not(.sel),html.th-glass .mt-row:not(.playing),html.th-glass .poi-grid-btn:not(.on),html.th-glass2 .sb:not(.sel),html.th-glass2 .mt-row:not(.playing),html.th-glass2 .poi-grid-btn:not(.on){background:
+  linear-gradient(to top,rgba(150,172,96,.24) 0%,rgba(150,172,96,.07) 50%,rgba(150,172,96,0) 90%),
+  linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025))!important;
+  box-shadow:inset 0 -1px 0 rgba(205,228,140,.30);}
+html.th-glass .sb.sel,html.th-glass .mt-row.playing,html.th-glass .poi-grid-btn.on,html.th-glass2 .sb.sel,html.th-glass2 .mt-row.playing,html.th-glass2 .poi-grid-btn.on{background:
+  linear-gradient(to top,rgba(150,172,96,.45) 0%,rgba(150,172,96,.15) 50%,rgba(150,172,96,0) 92%),
+  linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;border-color:rgba(205,228,140,.5)!important;color:#fff;
+  box-shadow:inset 0 -1px 0 rgba(205,228,140,.6);}
+html.th-glass .ms,html.th-glass2 .ms{background:
+  linear-gradient(to top,rgba(150,172,96,.20) 0%,rgba(150,172,96,.07) 22%,rgba(150,172,96,0) 48%),
+  linear-gradient(180deg,#1f2228,#121418);}
+html.th-glass .tab.a,html.th-glass2 .tab.a{background:linear-gradient(to top,rgba(150,172,96,.30) 0%,rgba(150,172,96,.08) 55%,rgba(150,172,96,0) 100%);}
+html.th-glass .at-btn,html.th-glass2 .at-btn{color:#e4eed2;
+  background:
+    linear-gradient(to top,rgba(150,172,96,.45) 0%,rgba(150,172,96,.16) 45%,rgba(150,172,96,0) 88%),
+    linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+  box-shadow:inset 0 -1px 0 rgba(205,228,140,.55),inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px -4px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{color:#c9ee93;
+  background:
+    linear-gradient(to top,rgba(185,228,122,.62) 0%%,rgba(185,228,122,.24) 48%%,rgba(185,228,122,0) 92%%),
+    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  box-shadow:inset 0 -1px 0 rgba(215,240,160,.8),inset 0 1px 0 rgba(255,255,255,.22),0 0 14px rgba(185,228,122,.28),0 6px 14px -4px rgba(0,0,0,.6);}
+html.th-glass .at-btn.at-play svg,html.th-glass2 .at-btn.at-play svg{filter:drop-shadow(0 0 4px rgba(185,228,122,.9)) drop-shadow(0 0 9px rgba(150,190,80,.6));}
+html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:linear-gradient(to top,rgba(185,228,122,.7),rgba(185,228,122,.25) 60%,rgba(185,228,122,.05));box-shadow:0 0 14px rgba(185,228,122,.45);}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1395,7 +1430,7 @@ html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],h
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 09:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 06.12.2026 20:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
