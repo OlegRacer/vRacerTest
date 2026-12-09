@@ -1445,6 +1445,13 @@ html.ar-landscape .video-tile{grid-column:span 4;grid-row:span 2;}
 html.ar-landscape .tile.gps-pair{grid-column:span 4;grid-row:span 2;}
 .tile.gps-pair .tv{font-size:clamp(40px,14vw,84px);}
 html.ar-landscape .tile.gps-pair .tv{font-size:clamp(56px,13vh,110px);}
+/* 10.12.2026: кнопка GPS (3 режими): червоний — економний, жовтий — раз на 5 с, зелений — безперервний */
+#gpsBtnTop.gps-r{color:#ff8a8a!important;background:rgba(255,77,77,.22)!important;}
+#gpsBtnTop.gps-y{color:#ffd33f!important;background:rgba(255,211,63,.24)!important;}
+#gpsBtnTop.gps-g{color:#a6f5c2!important;background:rgba(74,222,128,.24)!important;}
+html.th-glass #gpsBtnTop.gps-r,html.th-glass2 #gpsBtnTop.gps-r{color:#ff8a8a!important;background:rgba(255,77,77,.24)!important;}
+html.th-glass #gpsBtnTop.gps-y,html.th-glass2 #gpsBtnTop.gps-y{color:#ffd33f!important;background:rgba(255,211,63,.24)!important;}
+html.th-glass #gpsBtnTop.gps-g,html.th-glass2 #gpsBtnTop.gps-g{color:#a6f5c2!important;background:rgba(74,222,128,.24)!important;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1465,7 +1472,7 @@ html.ar-landscape .tile.gps-pair .tv{font-size:clamp(56px,13vh,110px);}
   <button id="pipBtnTop" class="pill">Карта</button>
   <button id="routeBtnTop" class="pill">Маршрут</button>
   <button id="sndBtnTop" class="pill" onclick="toggleSoundBtn()">Звук</button>
-  <button id="consoleBtnTop" class="pill" onclick="toggleConsolePanel()">Консоль</button>
+  <button id="gpsBtnTop" class="pill gps-r" onclick="toggleGpsBtn()">GPS</button>
   <button id="scrollLockBtnTop" class="pill">Заблокувати скрол</button>
   <button id="rainBtnTop" class="pill">Дощ</button>
   <button id="eb">Налаштувати</button>
@@ -1494,7 +1501,7 @@ html.ar-landscape .tile.gps-pair .tv{font-size:clamp(56px,13vh,110px);}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 07:45)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 08:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5188,6 +5195,8 @@ let _gpsLastFixTs=0, _gpsDeniedToast=false, _gpsLastRestartTs=0;
 function gpsOnPos(pos){
   if(window._simRun && !pos._sim) return; // 04.10.2026: поки йде симуляція поїздки, справжні GPS-фікси ігноруємо (не «телепортують» машину)
   _gpsLastFixTs=Date.now(); _gpsDeniedToast=false;
+  if(GPSM==='r') return;                                   // 10.12.2026: червоний режим — повні GPS-фікси не обробляємо
+  if(GPSM==='y'){ const _yn=Date.now(); if(_yn-_gpsYLastTs<4500) return; _gpsYLastTs=_yn; }   // жовтий — обробка раз на ~5 с
   const _gk=pos.coords.speed!=null?Math.round(pos.coords.speed*3.6):0;
   V.GPS=_gk;
   { try{ spdFromGps(pos.coords.speed!=null?pos.coords.speed*3.6:null, pos.coords.accuracy); spdApply(true,_gk); }catch(e){} }   // 21.11.2026: корекція/вибір джерела швидкості
@@ -5214,7 +5223,46 @@ function gpsOnErr(err){
   }
   // code 2/3 (немає сигналу/таймаут) — спостерігач лишається, iOS сама продовжить
 }
+// 10.12.2026: режими GPS. 'r' — червоний (СТАРТ ЗАВЖДИ ТАКИЙ): без стеження, лише разова грубa позиція раз на 10 хв для погоди/вітру/повітря/висоти;
+// 'y' — жовтий: стеження, але фікси обробляються раз на 5 с (радари, навігація, запис); 'g' — зелений: безперервно (як раніше).
+let GPSM='r', _gpsYLastTs=0, _gpsRedAt=0, _gpsRedBusy=false;
+function gpsRedEnsure(force){
+  if(GPSM!=='r'||!navigator.geolocation||_gpsRedBusy) return;
+  const n=Date.now();
+  if(!force && n-_gpsRedAt<600000) return;
+  _gpsRedBusy=true; _gpsRedAt=n;
+  try{
+    navigator.geolocation.getCurrentPosition(function(pos){
+      _gpsRedBusy=false; _gpsRedAt=Date.now();
+      if(GPSM!=='r') return;
+      _lastLat=pos.coords.latitude; _lastLon=pos.coords.longitude; _lastAlt=pos.coords.altitude;
+      V.Alt=pos.coords.altitude!=null?Math.round(pos.coords.altitude):'--';
+      try{ if(typeof maybeRecalcMapAutoInvert==='function') maybeRecalcMapAutoInvert(); }catch(e){}
+      try{ ud(); }catch(e){}
+    }, function(){ _gpsRedBusy=false; _gpsRedAt=Date.now()-540000; },   // не вдалось — повтор за ~1 хв
+    {enableHighAccuracy:false, maximumAge:300000, timeout:20000});
+  }catch(e){ _gpsRedBusy=false; }
+}
+setInterval(function(){ if(!document.hidden) gpsRedEnsure(false); }, 60000);
+function updateGpsBtnUI(){
+  const b=document.getElementById('gpsBtnTop'); if(!b) return;
+  b.classList.toggle('gps-r', GPSM==='r'); b.classList.toggle('gps-y', GPSM==='y'); b.classList.toggle('gps-g', GPSM==='g');
+  b.textContent='GPS';
+}
+function setGpsMode(m){
+  GPSM=m;
+  if(gpsId!=null){ try{ navigator.geolocation.clearWatch(gpsId); }catch(e){} gpsId=null; }
+  if(m==='r'){ V.GPS='0'; try{ ud(); }catch(e){} gpsRedEnsure(true); }
+  else { _gpsYLastTs=0; startGPS(); }
+  updateGpsBtnUI();
+}
+function toggleGpsBtn(){
+  const next = GPSM==='r' ? 'y' : (GPSM==='y' ? 'g' : 'r');
+  setGpsMode(next);
+  sht(next==='r' ? 'GPS: економний (червоний) — лише погода й висота раз на 10 хв' : (next==='y' ? 'GPS: раз на 5 с (жовтий)' : 'GPS: безперервно (зелений)'));
+}
 function startGPS(){
+  if(GPSM==='r') return;
   if(!navigator.geolocation||gpsId!=null) return;
   try{
     gpsId=navigator.geolocation.watchPosition(gpsOnPos, gpsOnErr, {enableHighAccuracy:true, maximumAge:1000, timeout:15000});
@@ -5240,6 +5288,7 @@ try{
 // Тригер 2: повернення у застосунок. Якщо від останнього фікса минуло >5с (або GPS узагалі не стартував) — перезапуск.
 function gpsOnReturn(){
   if(document.hidden) return;
+  if(GPSM==='r'){ gpsRedEnsure(false); return; }
   if(gpsId==null) startGPS();
   else if(Date.now()-_gpsLastFixTs>5000) restartGPS();
 }
@@ -5258,6 +5307,7 @@ setInterval(function(){ if(!document.hidden && gpsId==null) startGPS(); }, 5000)
 document.addEventListener('touchstart',()=>startGPS(),{once:true});
 document.addEventListener('click',()=>startGPS(),{once:true});
 try{ startGPS(); }catch(e){ console.error('startGPS init failed:',e); }
+try{ gpsRedEnsure(true); updateGpsBtnUI(); }catch(e){}   // старт — завжди червоний: одна груба позиція для погоди/висоти
 
 // ── "Записувати поїздку у фоні" (Налаштування → ПАДІННЯ) ──
 // Якщо вимкнено (дефолт) — при згортанні застосунку/блокуванні телефону
@@ -5325,6 +5375,8 @@ function tripNumOrEmpty(v){
 
 function tripPushPoint(){
   if(!tripRecording) return;
+  if(GPSM==='r') return;                                        // 10.12.2026: червоний GPS — запис поїздки не йде
+  if(GPSM==='y' && Date.now()-_gpsYLastTs>1500) return;          // жовтий — одна точка на кожен GPS-фікс (раз на ~5 с)
   if(Date.now() < _dataSettleUntil) return; // ще в "заспокійливому" вікні після (пере)підключення — не пишемо
   // Двигун вимкнений (RPM=0) — параметри, які мають сенс лише при
   // працюючому двигуні (T двигуна, TPS, MAP, Inj Rate), у цей момент часто
@@ -18688,6 +18740,8 @@ async function wxBgStep(){
   }
 }
 setTimeout(function(){ try{ wxBgStep(); }catch(e){} }, 8000);
+// 10.12.2026: перед мережевим кроком погоди у червоному GPS — оновити грубу позицію (не частіше 1 разу на 10 хв)
+setInterval(function(){ try{ gpsRedEnsure(false); }catch(e){} }, 600000);
 setInterval(function(){ try{ wxBgStep(); }catch(e){ console.warn("[wx-bg]", e); } }, 60000); // 02.11.2026: крок перевірки 60 с (мережа — раз на 10 хв)
 
 /* ═══ 04.11.2026 · ЗАТОРИ (TDX Road/Traffic: Live + SectionShape, з'єднання за SectionID) ═══
@@ -20822,7 +20876,9 @@ function simSetEnabled(on){
 function renderTestSettingsTab(body){
   const bs='flex:1;padding:10px;border:none;border-radius:9px;background:#222;color:#fff;font-size:13px;font-weight:600;'; // 13.10.2026: єдиний стиль кнопок меню (як .ab)
   body.innerHTML=
-    '<div class="gt">🗺 Карта</div>'
+    '<div class="gt">🖥 Консоль</div>'
+    +'<div style="padding:0 5px 12px;"><button type="button" class="ab" style="margin:0;background:#222;color:#fff;" onclick="toggleConsolePanel()">Відкрити консоль</button></div>'
+    +'<div class="gt">🗺 Карта</div>'
     +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
     +'<label class="tsw"><input type="checkbox" id="ai_carto_on" '+(CARTO_ON?'checked':'')+' onchange="setCartoOn(this.checked)"><span class="sldr"></span></label>'
     +'<span style="font-size:14px;font-weight:600;min-width:0;">Підкладка Carto (низькі зуми). Вимкнено — лише NLSC з будь-якого зуму</span></div>'
