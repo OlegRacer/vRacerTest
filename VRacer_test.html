@@ -1483,7 +1483,7 @@ html.th-glass .pill,html.th-glass .ab,html.th-glass .at-btn,html.th-glass .sb,ht
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 07.12.2026 07:45)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 09.12.2026 12:30)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5179,7 +5179,7 @@ function gpsOnPos(pos){
   _gpsLastFixTs=Date.now(); _gpsDeniedToast=false;
   const _gk=pos.coords.speed!=null?Math.round(pos.coords.speed*3.6):0;
   V.GPS=_gk;
-  if(!pos._dr){ try{ drOnFix(pos); }catch(e){} try{ spdFromGps(pos.coords.speed!=null?pos.coords.speed*3.6:null, pos.coords.accuracy); spdApply(true,_gk); }catch(e){} }   // _dr = розрахункова позиція: не калібруємо k по ній   // 21.11.2026: корекція/вибір джерела швидкості
+  { try{ spdFromGps(pos.coords.speed!=null?pos.coords.speed*3.6:null, pos.coords.accuracy); spdApply(true,_gk); }catch(e){} }   // 21.11.2026: корекція/вибір джерела швидкості
   V.Alt=pos.coords.altitude!=null?Math.round(pos.coords.altitude):'--';
   _lastLat=pos.coords.latitude; _lastLon=pos.coords.longitude;
   _lastAlt=pos.coords.altitude; _lastSpeedMps=pos.coords.speed; _lastHeading=pos.coords.heading;
@@ -5205,7 +5205,6 @@ function gpsOnErr(err){
 }
 function startGPS(){
   if(!navigator.geolocation||gpsId!=null) return;
-  if(typeof DR!=="undefined" && DR && DR.on){ drStart(); return; } // 21.11.2026: інерціальний режим — замість watchPosition рідке опитування
   try{
     gpsId=navigator.geolocation.watchPosition(gpsOnPos, gpsOnErr, {enableHighAccuracy:true, maximumAge:1000, timeout:15000});
   }catch(e){ gpsId=null; console.error('startGPS:',e); }
@@ -6107,7 +6106,6 @@ function startMotionSensors(){
 
 let _gforceRaw = 1; // сира магнітуда (≈1 у стані спокою через гравітацію) — саме її використовує детекція падіння (пороги нижче каліброві на ЦЕ число, не міняти)
 function onMotion(e){
-  if(typeof DR!=="undefined" && DR && DR.on){ try{ drMotion(e); }catch(x){} } // 21.11.2026: інерціальний режим
   const g=e.accelerationIncludingGravity;
   if(!g || g.x===null || g.x===undefined) return;
   const now=Date.now();
@@ -6626,7 +6624,7 @@ async function initSession(){
    через нуль, лише коли GPS точний ≤20 м і швидкість ≥8 км/год, 12 вибірок → плавне оновлення), зберігається. Режим «Авто»: показуємо GPS, а коли GPS зник/застарів
    (тунель, слабкий сигнал) — швидкість із ECU; режим «ECU»: завжди ECU, коли відкалібрований (швидший відгук), GPS лише калібрує. */
 var PIP_FRAME_MS=1000; // 22.11.2026: період кадру відео = період оновлення швидкості SPEED/ECU (один параметр для обох)
-const SPD={raw:null,rawTs:0,gpsKmh:null,gpsTs:0,gpsAcc:null,k:+lg('spd_k')||1,n:+lg('spd_n')||0,mode:lg('spd_mode')||'auto',calOn:(lg('spd_cal')!==0),len:(lg('spd_len_v2')?(+lg('spd_len')||19):19),idx:(lg('spd_idx')!=null?+lg('spd_idx'):16),buf:[],win:[],src:'gps',rawMax:0};
+const SPD={raw:null,rawTs:0,gpsKmh:null,gpsTs:0,gpsAcc:null,k:+lg('spd_k')||1,n:+lg('spd_n')||0,mode:'ecu', /* 09.12.2026: лише режим SPEED (ECU з корекцією по GPS; без ECU — GPS). Режими Авто/ECU(raw) прибрано. */calOn:(lg('spd_cal')!==0),len:(lg('spd_len_v2')?(+lg('spd_len')||19):19),idx:(lg('spd_idx')!=null?+lg('spd_idx'):16),buf:[],win:[],src:'gps',rawMax:0};
 function spdCalibrated(){ return SPD.n>=20 || !SPD.calOn; } // з вимкненою калібровкою k вважається остаточним
 function spdEcuKmh(){ return SPD.raw==null?null:Math.round(SPD.raw*SPD.k); }
 // 22.11.2026: одноразово скидаємо k, набраний на хибному байті (20-байтний потік)
@@ -6692,102 +6690,10 @@ function spdHtml(){
   if(!SPD.iv) SPD.iv=setInterval(spdRefresh,1000);
   setTimeout(spdRefresh,50);
   return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:16px;">🛵 ШВИДКІСТЬ З ECU (КОРЕКЦІЯ ПО GPS)</div>'
-   +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Авто — GPS (при втраті ECU). SPEED — ECU з корекцією, ECU — сирий байт. Швидкість у SPEED/ECU оновлюється з частотою кадрів відео. Байт швидкості з Діагностики. Їдьте з GPS кілька хвилин — коефіцієнт підженеться сам. Далі швидкість не залежить від GPS.</div>'
-   +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'" onclick="spdSetMode(\'auto\')">Авто</button><button type="button" class="ab" style="'+bs+'" onclick="spdSetMode(\'ecu\')">SPEED</button><button type="button" class="ab" style="'+bs+'" onclick="spdSetMode(\'raw\')">ECU</button><button type="button" class="ab" style="'+bs+'" onclick="spdReset()">Скинути k</button></div>'
+   +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Швидкість — ECU з корекцією по GPS (SPEED). Їдьте з GPS кілька хвилин — коефіцієнт підженеться сам, далі швидкість не залежить від GPS. Без даних ECU показується GPS. Оновлюється з частотою кадрів відео.</div>'
+   +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'" onclick="spdReset()">Скинути k</button></div>'
    +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" id="spdCalBtn" style="'+bs+'" onclick="spdToggleCal()">Калібровка</button></div>'
    +'<pre id="spdOut" style="white-space:pre-wrap;font-size:11px;line-height:1.45;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#ddd;"></pre>';
-}
-// ===== 21.11.2026: ІНЕРЦІАЛЬНИЙ РЕЖИМ (DR) — позиція між рідкими GPS-фіксами =====
-// Курс = інтеграція кутової швидкості ВЗДОВЖ ВЕРТИКАЛІ (rotationRate · напрям гравітації) — не залежить від кріплення телефона (горизонтально/вертикально) і не «застрягає на 90°», бо Ейлерові кути не використовуються.
-// Зсув гіроскопа (bias) вимірюється, поки стоїмо; знак осі вчиться сам за поворотами GPS. Швидкість — з ECU (k), позиція = останній фікс + v·dt вздовж курсу.
-var DR={on:(lg('dr_on')===true),gap:+lg('dr_gap')||10,sgn:+lg('dr_sgn')||0,sgnAcc:+lg('dr_sgnacc')||0,bias:+lg('dr_bias')||0,g:null,yaw:0,lastT:0,hdg:null,gyroAcc:0,
-  lat:null,lon:null,fixTs:0,fixKmh:0,courseLast:null,gyroSince:0,errN:0,errSum:0,errMax:0,errLast:null,polls:0,pollIv:null,stepIv:null,stepTs:0,zero:null,fixes:0,alt:null,useGyro:false,lastTurn:0,lastTurnTs:0,pollT:null,log:[],prevFixLat:null,prevFixLon:null,prevFixTs:0};
-function drWrap(a){ a%=360; if(a<0) a+=360; return a; }
-function drDiff(a,b){ let d=(a-b)%360; if(d>180) d-=360; if(d<-180) d+=360; return d; }
-function drMotion(e){
-  const rr=e.rotationRate, a=e.accelerationIncludingGravity; if(!rr||!a||a.x==null||rr.alpha==null) return;
-  const t=performance.now(); const dt=DR.lastT?Math.min(0.2,(t-DR.lastT)/1000):0; DR.lastT=t;
-  if(!DR.g) DR.g=[a.x,a.y,a.z]; else { DR.g[0]+=0.02*(a.x-DR.g[0]); DR.g[1]+=0.02*(a.y-DR.g[1]); DR.g[2]+=0.02*(a.z-DR.g[2]); }
-  const gm=Math.sqrt(DR.g[0]*DR.g[0]+DR.g[1]*DR.g[1]+DR.g[2]*DR.g[2])||1;
-  DR.yaw=(rr.beta*DR.g[0]+rr.gamma*DR.g[1]+rr.alpha*DR.g[2])/gm; // °/с навколо вертикалі (знак — невідомий, вчимо)
-  const still=!(+V.GPS>=1);
-  if(DR.zero){ DR.zero.s+=DR.yaw; DR.zero.n++; if(t>DR.zero.until){ if(DR.zero.n>10) DR.bias=DR.zero.s/DR.zero.n; DR.zero=null; try{ ls('dr_bias',DR.bias); }catch(x){} } }
-  else if(still) DR.bias+=0.01*(DR.yaw-DR.bias);
-  if(!still && dt>0){ const w=(DR.yaw-DR.bias)*dt; DR.gyroAcc+=w; DR.gyroSince+=w; if(DR.useGyro && DR.hdg!=null) DR.hdg=drWrap(DR.hdg+(DR.sgn||-1)*w); } // 24.11.2026: за логом поїздки гіроскоп на кермі не корелює зі справжніми поворотами (r≈-0.12) → курс тримаємо з GPS, гіроскоп лише пишемо в лог
-}
-function drZero(){ DR.zero={s:0,n:0,until:performance.now()+2000}; DR.g=null; DR.gyroAcc=0; DR.gyroSince=0; try{ sht('Гіроскоп: тримайте нерухомо 2 с'); }catch(e){} }
-function drDist(a,b,c,d){ const R=6371000,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180; return R*Math.sqrt(x*x+y*y); }
-function drOnFix(pos){ // реальний GPS-фікс
-  let c=pos.coords; const now=Date.now(); DR.fixes++;
-  if(c.accuracy!=null && c.accuracy>30) return;
-  if(DR.lat!=null && DR.on){ const er=drDist(DR.lat,DR.lon,c.latitude,c.longitude); if(er<2000){ DR.errLast=er; DR.errN++; DR.errSum+=er; if(er>DR.errMax) DR.errMax=er; } }
-  const prevLat=DR.prevFixLat, prevLon=DR.prevFixLon, prevTs=DR.prevFixTs;
-  let kmh=(c.speed!=null && c.speed>=0)?c.speed*3.6:null, hd=(c.heading!=null && !isNaN(c.heading) && c.heading>=0)?c.heading:null, how='gps';
-  // 24.11.2026: у разових getCurrentPosition iOS часто не дає speed/heading (null/-1) → раніше курс лишався порожнім і позиція «стояла» між фіксами, а потім стрибала.
-  // Тепер швидкість і курс виводимо з руху між двома сусідніми фіксами.
-  if(prevLat!=null && prevTs && now-prevTs>500 && now-prevTs<60000){
-    const dd=drDist(prevLat,prevLon,c.latitude,c.longitude), dts=(now-prevTs)/1000;
-    if(kmh==null){ kmh=(dd<Math.max(c.accuracy||10,10))?0:dd/dts*3.6; how='Δ'; }   // зсув менший за точність — це шум, а не рух
-    if(hd==null && dd>=8){ const y=Math.sin((c.longitude-prevLon)*Math.PI/180)*Math.cos(c.latitude*Math.PI/180), x=Math.cos(prevLat*Math.PI/180)*Math.sin(c.latitude*Math.PI/180)-Math.sin(prevLat*Math.PI/180)*Math.cos(c.latitude*Math.PI/180)*Math.cos((c.longitude-prevLon)*Math.PI/180); hd=drWrap(Math.atan2(y,x)*180/Math.PI); how+='+Δкурс'; }
-  }
-  if(kmh==null) kmh=0;
-  DR.prevFixLat=c.latitude; DR.prevFixLon=c.longitude; DR.prevFixTs=now;
-  try{ DR.log.push(new Date(now).toTimeString().slice(0,8)+' err='+(DR.errLast==null?'—':DR.errLast.toFixed(0))+'м hdgDR='+(DR.hdg==null?'—':Math.round(DR.hdg))+' hdgGPS='+(hd==null?'—':Math.round(hd))+' vDR='+Math.round(drSpeedKmh()||0)+' vGPS='+Math.round(kmh)+' ('+how+') acc='+(c.accuracy!=null?Math.round(c.accuracy):'?')+' gyro='+DR.gyroSince.toFixed(1)+'° sgn='+DR.sgn+' bias='+DR.bias.toFixed(2)); if(DR.log.length>400) DR.log.shift(); }catch(e){}
-  if(hd!=null && kmh>=8){
-    c={latitude:c.latitude,longitude:c.longitude,speed:kmh/3.6,heading:hd,accuracy:c.accuracy,altitude:c.altitude};
-    if(DR.courseLast!=null){ const dc=drDiff(c.heading,DR.courseLast); DR.lastTurn=Math.abs(dc); DR.lastTurnTs=Date.now(); if(Math.abs(dc)>3 && Math.abs(DR.gyroSince)>2){ DR.sgnAcc+=dc*DR.gyroSince; DR.sgn=DR.sgnAcc>=0?1:-1; try{ ls('dr_sgn',DR.sgn); ls('dr_sgnacc',DR.sgnAcc); }catch(e){} } }
-    DR.courseLast=c.heading; DR.hdg=c.heading;
-  } else if(kmh<8){ DR.courseLast=null; if(kmh<3) DR.hdg=null; }   // після зупинки старий курс не екстраполюємо, доки GPS не дасть новий
-  DR.gyroSince=0; DR.lat=c.latitude; DR.lon=c.longitude; DR.fixTs=now; DR.fixKmh=kmh; DR.alt=c.altitude; DR.stepTs=now;
-}
-function drSpeedKmh(){ // швидкість для екстраполяції: ECU (після калібрування), інакше остання GPS
-  const now=Date.now();
-  if(SPD.raw!=null && now-SPD.rawTs<2000){ if(SPD.raw===0) return 0; if(spdCalibrated()) return spdEcuKmh(); }   // ECU=0 → стоїмо, маркер не повзе
-  const v=(now-DR.fixTs<15000)?DR.fixKmh:0; return v<4?0:v;
-}
-function drStep(){
-  if(!DR.on || DR.lat==null) return;
-  const now=Date.now(), dt=Math.min(3,(now-(DR.stepTs||now))/1000); DR.stepTs=now;
-  const v=drSpeedKmh()/3.6; if(!(v>0.3) || DR.hdg==null){ return; }
-  const h=DR.hdg*Math.PI/180, d=v*dt;
-  DR.lat+=d*Math.cos(h)/111320; DR.lon+=d*Math.sin(h)/(111320*Math.cos(DR.lat*Math.PI/180));
-  gpsOnPos({coords:{latitude:DR.lat,longitude:DR.lon,heading:DR.hdg,speed:v,accuracy:25,altitude:DR.alt},timestamp:now,_dr:true});
-}
-function drNextDelay(){ // 24.11.2026: після повороту / різкої зміни швидкості опитуємо частіше (2 с), на рівній — раз на gap
-  const a=DR.lastTurn||0; return (Date.now()-DR.lastTurnTs<6000 && a>10)?2000:DR.gap*1000;
-}
-function drPoll(){
-  if(!DR.on||document.hidden&&false) return; DR.polls++;
-  try{ navigator.geolocation.getCurrentPosition(gpsOnPos,gpsOnErr,{enableHighAccuracy:true,maximumAge:0,timeout:12000}); }catch(e){}
-}
-function drStart(){
-  if(DR.pollIv) return;
-  if(gpsId!=null){ try{ navigator.geolocation.clearWatch(gpsId); }catch(e){} gpsId=null; }
-  DR.pollIv=1; DR.stepIv=setInterval(drStep,1000); (function loop(){ if(!DR.pollIv) return; drPoll(); DR.pollT=setTimeout(loop,drNextDelay()); })();
-}
-function drStop(){ if(DR.pollIv){ clearTimeout(DR.pollT); DR.pollIv=null; } if(DR.stepIv){ clearInterval(DR.stepIv); DR.stepIv=null; } }
-function drSetOn(on){ DR.on=!!on; try{ ls('dr_on',DR.on); }catch(e){} drStop(); if(DR.on){ try{ startMotionSensors(); }catch(e){} drStart(); } else { DR.lat=null; startGPS(); } drRefresh(); }
-function drSetGap(s){ DR.gap=s; try{ ls('dr_gap',s); }catch(e){} if(DR.on){ drStop(); drStart(); } drRefresh(); }
-function drResetStats(){ DR.errN=0; DR.errSum=0; DR.errMax=0; DR.errLast=null; DR.fixes=0; DR.polls=0; DR.sgn=0; DR.sgnAcc=0; try{ ls('dr_sgn',0); ls('dr_sgnacc',0); }catch(e){} drRefresh(); }
-function drRefresh(){
-  const o=document.getElementById('drOut'); if(!o){ if(DR.iv){ clearInterval(DR.iv); DR.iv=null; } return; }
-  o.textContent='Режим: '+(DR.on?('ІНЕРЦІАЛЬНИЙ, GPS раз на '+DR.gap+' с'):'вимкнено (звичайний GPS ~1/с)')
-   +'\nКурс: '+(DR.hdg==null?'—':Math.round(DR.hdg)+'°')+' · зсув гіроскопа: '+DR.bias.toFixed(3)+'°/с · кутова швидкість: '+DR.yaw.toFixed(1)+'°/с'
-   +'\nЗнак осі: '+(DR.sgn?(DR.sgn>0?'+':'−')+' (вивчено)':'ще не вивчено (повороти >8 км/год)')
-   +'\nGPS-фіксів: '+DR.fixes+' · похибка передбачення: '+(DR.errN?('сер. '+(DR.errSum/DR.errN).toFixed(1)+' м, макс '+DR.errMax.toFixed(0)+' м, ост. '+DR.errLast.toFixed(1)+' м ('+DR.errN+')'):'—')
-   +'\nШвидкість для DR: '+Math.round(drSpeedKmh()||0)+' км/год ('+((SPD.raw!=null&&spdCalibrated())?'ECU':'GPS')+')';
-}
-function drCopyLog(){ const t='DR лог (k='+SPD.k.toFixed(3)+', gap='+DR.gap+' с, режим швидкості '+SPD.mode+')\n'+DR.log.join('\n'); try{ navigator.clipboard.writeText(t).then(function(){ sht('Лог DR скопійовано ('+DR.log.length+' рядків)'); }); }catch(e){ try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); sht('Лог DR скопійовано'); }catch(x){} } }
-function drHtml(){
-  const bs='flex:1;margin:0;background:#222;color:#fff;';
-  if(!DR.iv) DR.iv=setInterval(drRefresh,1000);
-  setTimeout(drRefresh,50);
-  return '<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:16px;">🧭 ІНЕРЦІАЛЬНИЙ РЕЖИМ (ЕКОНОМІЯ GPS)</div>'
-   +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">GPS опитується рідко, між фіксами позиція рахується за швидкістю ECU і гіроскопом. Перед їздою натисніть «Обнулити гіроскоп» (телефон нерухомо 2 с). Похибка передбачення нижче показує, наскільки це точно.</div>'
-   +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'" onclick="drSetOn(true)">Увімк.</button><button type="button" class="ab" style="'+bs+'" onclick="drSetOn(false)">Вимк.</button><button type="button" class="ab" style="'+bs+'" onclick="drZero()">Обнулити гіроскоп</button></div>'
-   +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'" onclick="drSetGap(5)">5 с</button><button type="button" class="ab" style="'+bs+'" onclick="drSetGap(10)">10 с</button><button type="button" class="ab" style="'+bs+'" onclick="drSetGap(20)">20 с</button><button type="button" class="ab" style="'+bs+'" onclick="drSetGap(30)">30 с</button><button type="button" class="ab" style="'+bs+'" onclick="drResetStats()">Скинути</button></div>'
-   +'<div style="padding:0 0 6px;"><button type="button" class="ab" style="'+bs+'" onclick="drCopyLog()">Копіювати лог DR</button></div>'
-   +'<pre id="drOut" style="white-space:pre-wrap;font-size:11px;line-height:1.45;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#ddd;"></pre>';
 }
 function _hex(p){ let h=''; for(let i=0;i<p.length;i++) h+=(p[i]<16?'0':'')+p[i].toString(16); return h; }
 var LASTPK={h19:'',h20:''}; // 21.11.2026: останні пакети цілком — у GPX, щоб знайти байт швидкості офлайн
@@ -20934,7 +20840,6 @@ function renderTestSettingsTab(body){
     +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="trafficProbeCopy()">📋 Копіювати результат</button></div>'
     +'<div style="padding:0 0 6px;"><button type="button" class="ab" id="trfCalBtn" style="margin:0;background:#222;color:#fff;" onclick="trafficCalib()">🎯 Калібрування рівнів: рівні, швидкості й ділянки біля мене</button></div>'
     +'<pre id="trfOut" style="display:'+(_trfTxt?'block':'none')+';white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:4px 0 0;padding:8px;background:#111;border-radius:8px;color:#cde;">'+String(_trfTxt||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>'
-    +drHtml()
     +measHtml()
     +pmonHtml()
     +'<div style="font-size:12px;font-weight:700;color:#ffb300;padding-top:16px;">🔬 ШАРИ КАРТИ — вимикай по одному, щоб знайти винуватця (після перезавантаження все знову увімкнено)</div>'
