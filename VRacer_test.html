@@ -1434,6 +1434,17 @@ html.th-glass .ms,html.th-glass2 .ms{position:relative;}
 html.th-glass .video-tile,html.th-glass2 .video-tile{position:relative;}
 html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map),html.th-glass2 .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map){-webkit-backdrop-filter:blur(40px) saturate(190%) brightness(1.06);backdrop-filter:blur(40px) saturate(190%) brightness(1.06);}
 html.th-glass .pill,html.th-glass .ab,html.th-glass .at-btn,html.th-glass .sb,html.th-glass .mt-row,html.th-glass2 .pill,html.th-glass2 .ab,html.th-glass2 .at-btn,html.th-glass2 .sb,html.th-glass2 .mt-row{-webkit-backdrop-filter:blur(32px) saturate(190%);backdrop-filter:blur(32px) saturate(190%);}
+
+/* ═══ 10.12.2026: ВІДЕО-ПЛИТКА НА ДАШБОРДІ = лише температура (1 клітинка). Відео/канвас лишається широким (2 клітинки + проміжок),
+   тому PiP і потік не змінюються: у плитці видно ліву картку, права обрізається. Поруч — звичайна плитка швидкості (.gps-pair). ═══ */
+.video-tile{grid-column:span 2;grid-row:span 1;}
+html.ar-landscape .video-tile{grid-column:span 4;grid-row:span 2;}
+.video-tile #pip-video{position:absolute;left:0;top:0;height:100%;width:calc(200% + 5px)!important;max-width:none;}
+.video-tile #videoCover{right:auto;width:calc(200% + 5px);}
+.tile.gps-pair{grid-column:span 2;grid-row:span 1;}
+html.ar-landscape .tile.gps-pair{grid-column:span 4;grid-row:span 2;}
+.tile.gps-pair .tv{font-size:clamp(40px,14vw,84px);}
+html.ar-landscape .tile.gps-pair .tv{font-size:clamp(56px,13vh,110px);}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1483,7 +1494,7 @@ html.th-glass .pill,html.th-glass .ab,html.th-glass .at-btn,html.th-glass .sb,ht
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 09.12.2026 12:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 07:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -7347,6 +7358,7 @@ function normalizeTileSizes(list){
   return changed;
 }
 function dl(){return[
+  {id:'gps1',k:'GPS',st:'flat',sz:'s21',pair:true},
   {id:'t3',k:'RPM',      st:'flat',sz:'s21'},
   {id:'t4',k:'Volt',     st:'flat',sz:'s21'},
   {id:'t5',k:'TPS',      st:'flat',sz:'s21'},
@@ -7373,6 +7385,13 @@ try{
   let _szMig=false;
   workspaces.forEach(function(w){ if(normalizeTileSizes(w.lay)) _szMig=true; });
   if(_szMig) ls('workspaces', workspaces);
+}catch(e){}
+// 10.12.2026: відео-плитка на дашборді показує ЛИШЕ температуру (1 клітинка), поруч — звичайна плитка швидкості (GPS/SPEED). Один раз додаємо її на початок кожного столу.
+try{
+  if(!lg('gps_pair_mig')){
+    workspaces.forEach(function(w){ if(!w.lay.some(function(t){ return t.k==='GPS'; })) w.lay.unshift({id:'gps_'+w.id,k:'GPS',st:'flat',sz:'s21',pair:true}); });
+    ls('workspaces', workspaces); ls('gps_pair_mig',1);
+  }
 }catch(e){}
 let activeWsId = lg('activeWs');
 if(!activeWsId || !workspaces.find(w=>w.id===activeWsId)) activeWsId = workspaces[0].id;
@@ -7560,6 +7579,7 @@ function applyBottomRowAutoHeight(){
   // це працювало споконвіку, без multi-row тайлів у розрахунку взагалі.
   const singleRowEls=tileEls.filter(function(el){
     if(el.classList.contains('s22') || el.classList.contains('s23')) return false;
+    if(isLandscape && el.classList.contains('gps-pair')) return false; // 10.12.2026: у ландшафті плитка швидкості на 2 ряди, як відео-плитка
     if(isLandscape && el.closest('.tile-stack')) return false; // 05.09.2026: ці — усередині .tile-stack, ними керує чистий flex (flex:0 0 124px), не ця JS-логіка
     return true;
   });
@@ -7642,6 +7662,7 @@ function mkTile(tile){
   const el=document.createElement('div');
   el.className='tile '+tile.sz+(editMode?' ed':'');
   el.dataset.id=tile.id;el.dataset.k=tile.k;el.style.setProperty('--pc',p.c);
+  if(tile.pair) el.classList.add('gps-pair'); // 10.12.2026: плитка швидкості поруч із відео-плиткою (відео на дашборді показує лише температуру)
   // Висота — повністю автоматична (applyBottomRowAutoHeight у render()),
   // ручного tile.customH більше не існує.
 
@@ -21059,7 +21080,7 @@ function drawPipFrame(){
   // 13.10.2026: НОВИЙ СТИЛЬ — як у звичайних плиток: дві окремі заокруглені «картки» (колір #151517, радіус 9 css-px) на чорному тлі з проміжком між ними.
   // Раніше була одна темна (#0d0d0f) пластина з чорною лінією посередині — виглядала темнішою й пласкою.
   const _vt=document.getElementById('dash-video-tile');
-  const _k=(_vt && _vt.clientWidth>0) ? (W/_vt.clientWidth) : 1;           // масштаб css-px → px канвасу
+  const _k=(_vt && _vt.clientWidth>0) ? (W/(2*_vt.clientWidth+5)) : 1;   // 10.12.2026: плитка тепер на 1 клітинку, канвас = 2 клітинки + проміжок           // масштаб css-px → px канвасу
   const _glass2=document.documentElement.classList.contains('th-glass2'); const _glass=_glass2||document.documentElement.classList.contains('th-glass'); // 30.11.2026: теми «Скло» / «Скло 2»
   const R=Math.max(4, Math.round((_glass?22:9)*_k));
   const gap = Math.max(3, Math.round((_glass?5:6)*_k));
