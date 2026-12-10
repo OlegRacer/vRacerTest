@@ -1562,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 15:45)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 18:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5259,7 +5259,7 @@ function gpsOnPos(pos){
   if(GPSM==='r') return;                                   // 10.12.2026: червоний режим — повні GPS-фікси не обробляємо
   if(GPSM==='y'){ const _yn=Date.now(); if(_yn-_gpsYLastTs<4500) return; _gpsYLastTs=_yn; }   // жовтий — обробка раз на ~5 с
   const _gk=pos.coords.speed!=null?Math.round(pos.coords.speed*3.6):0;
-  V.GPS=_gk;
+  if(!(SPD.mode==='ecu' && SPD.raw!=null && Date.now()-SPD.rawTs<2000)) V.GPS=_gk;   // 10.12.2026: поки є свіжий ECU — GPS-фікс не перетирає швидкість колеса
   { try{ spdFromGps(pos.coords.speed!=null?pos.coords.speed*3.6:null, pos.coords.accuracy); spdApply(true,_gk); }catch(e){} }   // 21.11.2026: корекція/вибір джерела швидкості
   V.Alt=pos.coords.altitude!=null?Math.round(pos.coords.altitude):'--';
   _lastLat=pos.coords.latitude; _lastLon=pos.coords.longitude;
@@ -6792,7 +6792,7 @@ function spdCalib(){
 }
 // повертає {kmh,src}
 function spdPick(gpsKmhNow){
-  const now=Date.now(), ecuOk=SPD.raw!=null && now-SPD.rawTs<2000 && spdCalibrated();
+  const now=Date.now(), ecuOk=SPD.raw!=null && now-SPD.rawTs<2000;   // 10.12.2026: ECU — джерело одразу, без очікування калібрування (раніше до 20 вибірок показувався GPS, який на малій швидкості дає 0)
   const gpsOk=SPD.gpsTs && now-SPD.gpsTs<4000;
   if(SPD.mode==='raw') return {kmh:(SPD.raw!=null && now-SPD.rawTs<2000)?SPD.raw:0,src:'raw'};   // RAW строгий: без свіжих пакетів 19 Б — 0, а не GPS   // 22.11.2026: сирий байт без корекції
   if(SPD.mode==='ecu' && ecuOk) return {kmh:spdEcuKmh(),src:'ecu'};
