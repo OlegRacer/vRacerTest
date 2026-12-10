@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>vRacer Dash Pro</title>
-<script>try{ var _t=JSON.parse(localStorage.getItem('ar_theme')); if(_t==='glass') document.documentElement.classList.add('th-glass'); else if(_t==='glass2') document.documentElement.classList.add('th-glass2'); }catch(e){}</script>
+<script>try{ var _t=JSON.parse(localStorage.getItem('ar_theme')); if(_t==='glass2'){ _t='glass'; try{ localStorage.setItem('ar_theme',JSON.stringify('glass')); }catch(e){} } /* 10.12.2026: «Скло 2» прибрано → «Скло» */ if(_t==='glass') document.documentElement.classList.add('th-glass'); }catch(e){}</script>
 <style>
 :root{
   --bg:#000000;--panel:#0d0d0f;--line:rgba(255,255,255,0.07);
@@ -85,6 +85,10 @@ body.rain-mode-active .tb button:not(#cb):not(#wsBtnTop):not(#pipBtnTop):not(#ra
    вимикається окремо в JS (mkAudioTile) — випадковий довгий дотик краплею
    не мав би розгортати на весь екран список треків посеред їзди. */
 body.rain-mode-active.music-live .audio-tile-inner{position:relative; z-index:99999;}
+/* 10.12.2026: у скляних темах .tile має backdrop-filter → власний stacking context, і z-index усередині (.audio-tile-inner) не піднімав кнопки над .rain-blocker.
+   Тому під час дощу піднімаємо саму плитку «Музика» (вона — елемент сітки, тож z-index діє). */
+body.rain-mode-active.music-live .tile.audio-tile{position:relative; z-index:99999;}
+body.rain-mode-active:has(.tile.map-fullscreen) .tile.audio-tile{z-index:auto;}
 /* 18.10.2026: ПЛЕЄР НА ВЕЛИКІЙ КАРТІ. Плитка «Музика» з приладової панелі в дощі піднімалась над картою й лягала на швидкість/кнопки (скриншот 17.10).
    Тепер, поки відкрита велика карта, ця плитка під картою лишається під картою (z-index:auto), а керування музикою — окремий плаваючий мініплеєр #mapPlayer
    (три кнопки, без назви й шкали, фон як у кнопок карти). Він видимий, коли музика грає (+20 с після паузи) або активний дощ; перетягується, як 📷-кнопка;
@@ -481,9 +485,11 @@ html body .map-tile-viewport.map-inverted .leaflet-container{background:#ddd;}
 #videoCover .vc-col{position:absolute;top:0;bottom:0;width:calc(50% - 3px);background:#151517;border-radius:9px;} /* 13.10.2026: шторка — як нове відео: дві світліші заокруглені картки (#151517) з проміжком 6px */
 #videoCover .vc-col.l{left:0;} #videoCover .vc-col.r{right:0;}
 #videoCover .vc-div{position:absolute;top:0;bottom:0;left:calc(50% - 3px);width:6px;background:#000;}
-#videoCover .vc-lbl{position:absolute;left:0;right:0;top:25%;transform:translateY(-50%);text-align:center;font:700 11px 'Rajdhani','Segoe UI',sans-serif;font-size:max(9px,7.5cqh);letter-spacing:2px;line-height:1;color:var(--c);}
-#videoCover .vc-ln{position:absolute;top:35%;left:41%;right:41%;height:1px;background:var(--c);opacity:.45;}
-#videoCover .vc-val{position:absolute;left:0;right:0;top:63%;transform:translateY(-50%);text-align:center;font-family:'JetBrains Mono','Courier New',monospace;font-weight:700;font-size:32px;font-size:32cqh;line-height:1;color:#fff;}
+#videoCover .vc-lbl{position:absolute;left:0;right:0;top:var(--vl-y,25%);transform:translateY(-50%);text-align:center;font:700 11px 'Rajdhani','Segoe UI',sans-serif;font-size:max(9px,7.5cqh);letter-spacing:2px;line-height:1;color:var(--c);text-transform:uppercase;font-family:var(--vl-fam,'Rajdhani','Segoe UI',sans-serif);font-weight:var(--vl-w,700);}
+#videoCover[style*='--vl-px'] .vc-lbl{font-size:var(--vl-px);letter-spacing:var(--vl-ls);}
+#videoCover .vc-ln{position:absolute;top:var(--vln-y,35%);left:calc((100% - var(--vln-w,18%))/2);right:calc((100% - var(--vln-w,18%))/2);height:1px;background:var(--c);opacity:.45;}
+#videoCover .vc-val{position:absolute;left:0;right:0;top:var(--vv-y,63%);transform:translateY(-50%);text-align:center;font-family:var(--vv-fam,'JetBrains Mono','Courier New',monospace);font-weight:var(--vv-w,700);font-size:32px;font-size:32cqh;line-height:1;color:#fff;}
+#videoCover[style*='--vv-px'] .vc-val{font-size:var(--vv-px);letter-spacing:var(--vv-ls);}
 html.boot-mask .at-times span{color:transparent!important;position:relative;}
 html.boot-mask .at-times span::after{content:'--:--';position:absolute;left:0;right:0;text-align:center;color:#8a8a90;}
 html.boot-reveal .tv{animation:bootReveal .3s ease-out;}
@@ -1231,6 +1237,12 @@ html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map):not(.col
     0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40);}
 /* відео: контейнер має той самий радіус, що й плитки — інакше темні кути */
 html.th-glass .video-tile,html.th-glass2 .video-tile{border-radius:22px;}
+/* 10.12.2026: відео-плитка «піднята» як звичайні плитки: зовнішня тінь + світлі кромки зверху і по контуру (поверх канваса) */
+html.th-glass .video-tile{box-shadow:0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40);}
+html.th-glass2 .video-tile{box-shadow:0 6px 18px rgba(0,0,0,.30);}
+html.th-glass .video-tile::before,html.th-glass2 .video-tile::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;}
+html.th-glass .video-tile::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06);}
+html.th-glass2 .video-tile::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.04);}
 html.th-glass .tile.cold,html.th-glass .tile.warn,html.th-glass .tile.alrt{border-radius:22px;}
 html.th-glass .tile.map-tile{border-radius:22px;}
 html.th-glass .mb{background:rgba(2,3,5,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
@@ -1501,7 +1513,7 @@ html.th-glass #gpsBtnTop.gps-g,html.th-glass2 #gpsBtnTop.gps-g{color:#a6f5c2!imp
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 08:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 13:55)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5225,7 +5237,7 @@ function gpsOnErr(err){
 }
 // 10.12.2026: режими GPS. 'r' — червоний (СТАРТ ЗАВЖДИ ТАКИЙ): без стеження, лише разова грубa позиція раз на 10 хв для погоди/вітру/повітря/висоти;
 // 'y' — жовтий: стеження, але фікси обробляються раз на 5 с (радари, навігація, запис); 'g' — зелений: безперервно (як раніше).
-let GPSM='r', _gpsYLastTs=0, _gpsRedAt=0, _gpsRedBusy=false;
+let GPSM='r', GPSU='r', GPSWHY='', _gpsYLastTs=0, _gpsRedAt=0, _gpsRedBusy=false;
 function gpsRedEnsure(force){
   if(GPSM!=='r'||!navigator.geolocation||_gpsRedBusy) return;
   const n=Date.now();
@@ -5249,17 +5261,32 @@ function updateGpsBtnUI(){
   b.classList.toggle('gps-r', GPSM==='r'); b.classList.toggle('gps-y', GPSM==='y'); b.classList.toggle('gps-g', GPSM==='g');
   b.textContent='GPS';
 }
-function setGpsMode(m){
+function setGpsMode(m){   // застосувати ЕФЕКТИВНИЙ режим (зелений примусово при відсутності ECU або при відкритій карті)
   GPSM=m;
   if(gpsId!=null){ try{ navigator.geolocation.clearWatch(gpsId); }catch(e){} gpsId=null; }
   if(m==='r'){ V.GPS='0'; try{ ud(); }catch(e){} gpsRedEnsure(true); }
   else { _gpsYLastTs=0; startGPS(); }
   updateGpsBtnUI();
 }
+// 10.12.2026: правила авто-зеленого: немає ECU (BLE не підключено) АБО видно карту (мала плитка чи велика) — GPS зелений;
+// щойно причина зникла — повертається режим, який вибрав користувач (GPSU).
+function gpsForcedWhy(){
+  let c=false; try{ c=!!bConn; }catch(e){}
+  if(!c) return 'немає ECU';
+  if(document.querySelector('.tile.map-fullscreen, .tile.map-tile:not(.ghost-map)')) return 'карта';
+  return '';
+}
+function gpsAuto(force){
+  const why=gpsForcedWhy(); GPSWHY=why;
+  const want = why ? 'g' : GPSU;
+  if(want!==GPSM || force) setGpsMode(want);
+}
+setInterval(function(){ try{ gpsAuto(false); }catch(e){} }, 1000);
 function toggleGpsBtn(){
-  const next = GPSM==='r' ? 'y' : (GPSM==='y' ? 'g' : 'r');
-  setGpsMode(next);
-  sht(next==='r' ? 'GPS: економний (червоний) — лише погода й висота раз на 10 хв' : (next==='y' ? 'GPS: раз на 5 с (жовтий)' : 'GPS: безперервно (зелений)'));
+  GPSU = GPSU==='r' ? 'y' : (GPSU==='y' ? 'g' : 'r');
+  gpsAuto(false); updateGpsBtnUI();
+  const nm = GPSU==='r' ? 'економний (червоний)' : (GPSU==='y' ? 'раз на 5 с (жовтий)' : 'безперервно (зелений)');
+  sht('GPS: '+nm + (GPSWHY ? ' — зараз зелений примусово ('+GPSWHY+')' : ''));
 }
 function startGPS(){
   if(GPSM==='r') return;
@@ -5307,7 +5334,7 @@ setInterval(function(){ if(!document.hidden && gpsId==null) startGPS(); }, 5000)
 document.addEventListener('touchstart',()=>startGPS(),{once:true});
 document.addEventListener('click',()=>startGPS(),{once:true});
 try{ startGPS(); }catch(e){ console.error('startGPS init failed:',e); }
-try{ gpsRedEnsure(true); updateGpsBtnUI(); }catch(e){}   // старт — завжди червоний: одна груба позиція для погоди/висоти
+try{ gpsAuto(true); }catch(e){}   // старт — завжди червоний: одна груба позиція для погоди/висоти
 
 // ── "Записувати поїздку у фоні" (Налаштування → ПАДІННЯ) ──
 // Якщо вимкнено (дефолт) — при згортанні застосунку/блокуванні телефону
@@ -6692,7 +6719,7 @@ function spdCalibrated(){ return SPD.n>=20 || !SPD.calOn; } // з вимкнен
 function spdEcuKmh(){ return SPD.raw==null?null:Math.round(SPD.raw*SPD.k); }
 // 22.11.2026: одноразово скидаємо k, набраний на хибному байті (20-байтний потік)
 try{ if(!lg('spd_len_v2')){ SPD.k=1; SPD.n=0; ls('spd_k',1); ls('spd_n',0); ls('spd_len_v2',1); ls('spd_len',19); } }catch(e){}
-function spdFromRaw(r){ const t=Date.now(); SPD.raw=r; SPD.rawTs=t; if(r>SPD.rawMax) SPD.rawMax=r; SPD.win.push([t,r]); while(SPD.win.length && t-SPD.win[0][0]>1500) SPD.win.shift(); if(SPD.mode!=='auto' && t-(SPD.lastApply||0)<PIP_FRAME_MS) return; SPD.lastApply=t; spdApply(false); }
+function spdFromRaw(r){ const t=Date.now(); SPD.raw=r; SPD.rawTs=t; if(r>SPD.rawMax) SPD.rawMax=r; SPD.win.push([t,r]); while(SPD.win.length && t-SPD.win[0][0]>1500) SPD.win.shift(); SPD.lastApply=t; spdApply(false); }   // 10.12.2026: плитка швидкості оновлюється з КОЖНИМ пакетом ECU; обмеження PIP_FRAME_MS лишається лише для кадрів відео
 function spdFromGps(kmh,acc){ SPD.gpsKmh=(kmh==null?null:kmh); SPD.gpsTs=Date.now(); SPD.gpsAcc=acc; spdCalib(); }
 function spdCalib(){
   if(!SPD.calOn) return; // 22.11.2026: калібровку вимкнено — k зафіксовано
@@ -20986,6 +21013,33 @@ function pulseAlpha(){
   return 0.75 + 0.25*Math.sin(Date.now()/175);
 }
 
+// 10.12.2026: еталон верстки — реальна плитка швидкості (.gps-pair): ті ж шрифти/розміри/позиції беремо з її computed-стилів,
+// щоб текст у відео-плитці (канвас і заглушка) був ідентичний. Кеш 1 с.
+let _gpsRefC=null, _gpsRefTs=0;
+function _gpsRef(){
+  const n=Date.now(); if(n-_gpsRefTs<1000) return _gpsRefC; _gpsRefTs=n; _gpsRefC=null;
+  try{
+    const t=document.querySelector('.tile.gps-pair'); if(!t) return null;
+    const tl=t.querySelector('.tl'), tv=t.querySelector('.tv'), tun=t.querySelector('.tun'); if(!tl||!tv) return null;
+    const tr=t.getBoundingClientRect(); if(!tr.height||!tr.width) return null;
+    const a=getComputedStyle(tl), b=getComputedStyle(tv), rl=tl.getBoundingClientRect(), rv=tv.getBoundingClientRect(), ru=tun?tun.getBoundingClientRect():null;
+    _gpsRefC={ h:tr.height, w:tr.width,
+      lblY:(rl.top+rl.height/2-tr.top)/tr.height, valY:(rv.top+rv.height/2-tr.top)/tr.height,
+      lnY: ru?(ru.top+ru.height/2-tr.top)/tr.height:null, lnW: ru?ru.width/tr.width:0.5,
+      lblPx:parseFloat(a.fontSize)||10, lblFam:a.fontFamily, lblW:a.fontWeight, lblLs:parseFloat(a.letterSpacing)||0,
+      valPx:parseFloat(b.fontSize)||40, valFam:b.fontFamily, valW:b.fontWeight, valLs:parseFloat(b.letterSpacing)||0 };
+  }catch(e){ _gpsRefC=null; }
+  syncCoverMetrics();
+  return _gpsRefC;
+}
+// те саме для HTML-заглушки #videoCover (css-змінні)
+function syncCoverMetrics(){
+  const c=document.getElementById('videoCover'), r=_gpsRefC; if(!c||!r) return;
+  const st=c.style, pc=function(x){ return (x*100).toFixed(2)+'%'; };
+  st.setProperty('--vl-px',r.lblPx+'px'); st.setProperty('--vl-fam',r.lblFam); st.setProperty('--vl-w',r.lblW); st.setProperty('--vl-ls',r.lblLs+'px'); st.setProperty('--vl-y',pc(r.lblY));
+  if(r.lnY!=null){ st.setProperty('--vln-y',pc(r.lnY)); st.setProperty('--vln-w',pc(r.lnW)); }
+  st.setProperty('--vv-px',r.valPx+'px'); st.setProperty('--vv-fam',r.valFam); st.setProperty('--vv-w',r.valW); st.setProperty('--vv-ls',r.valLs+'px'); st.setProperty('--vv-y',pc(r.valY));
+}
 function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
   const sc = STATE_COLORS[state];
   const color = sc ? sc.c : baseColor;
@@ -21019,11 +21073,15 @@ function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
   // у звичайних DOM-плитках весь блок центрується flexbox'ом
   // (justify-content:center), а тут фіксовані відсотки висоти давали
   // видимий блок трохи НИЖЧЕ істинного центру (~0.55H замість 0.50H).
-  const labelFont = Math.max(9, Math.floor(H*0.075));
-  const valueFont = Math.floor(H*0.32);
-  const labelY = H*0.25;
-  const underlineY = H*0.35;
-  const valueY = H*0.63;
+  const _R=_gpsRef(); const _kk=_R? H/_R.h : 1;
+  const labelFont = _R ? _R.lblPx*_kk : Math.max(9, Math.floor(H*0.075));
+  const valueFont = _R ? _R.valPx*_kk : Math.floor(H*0.32);
+  const labelY = _R ? _R.lblY*H : H*0.25;
+  const underlineY = (_R && _R.lnY!=null) ? _R.lnY*H : H*0.35;
+  const valueY = _R ? _R.valY*H : H*0.63;
+  const _lblFam = _R ? _R.lblFam : "'Rajdhani','Segoe UI',sans-serif", _lblW = _R ? _R.lblW : 700, _lblLs = _R ? Math.max(0,_R.lblLs*_kk) : 2;
+  const _valFam = _R ? _R.valFam : "'JetBrains Mono','Courier New',monospace", _valW = _R ? _R.valW : 700, _valLs = _R ? _R.valLs*_kk : 0;
+  const _lnHalf = _R ? _R.lnW*W/2 : W*0.09;
 
   // Назва тайла синім по синьому фону (cold) зливалась і ставала нечитабельною —
   // так само, як і в CSS-версії (.tile.cold .tl), тут для стану cold підпис
@@ -21031,10 +21089,10 @@ function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
   const _gl=document.documentElement.classList.contains('th-glass')||document.documentElement.classList.contains('th-glass2');
   const labelColor = (state==='cold' && !_gl) ? '#000' : color;
   pctx.fillStyle = labelColor;
-  pctx.font = `700 ${labelFont}px 'Rajdhani','Segoe UI',sans-serif`;
+  pctx.font = `${_lblW} ${labelFont}px ${_lblFam}`;
   pctx.textBaseline = 'middle';
-  const spacing = 2;
-  const chars = String(label).split('');
+  const spacing = _lblLs;
+  const chars = (_R ? String(label).toUpperCase() : String(label)).split('');
   let totalW = 0;
   chars.forEach(c=>{ totalW += pctx.measureText(c).width + spacing; });
   totalW -= spacing;
@@ -21050,17 +21108,19 @@ function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
   // що й для підпису вище: в cold малюємо її чорною.
   pctx.strokeStyle = (state==='cold' && !_gl) ? '#000' : color;
   pctx.globalAlpha = 0.45;
-  pctx.lineWidth = 1;
+  pctx.lineWidth = Math.max(1,_kk);
   pctx.beginPath();
-  pctx.moveTo(cx - W*0.09, underlineY);
-  pctx.lineTo(cx + W*0.09, underlineY);
+  pctx.moveTo(cx - _lnHalf, underlineY);
+  pctx.lineTo(cx + _lnHalf, underlineY);
   pctx.stroke();
   pctx.globalAlpha = 1;
 
   pctx.fillStyle = '#fff';
-  pctx.font = `700 ${valueFont}px 'JetBrains Mono','Courier New',monospace`;
+  pctx.font = `${_valW} ${valueFont}px ${_valFam}`;
   pctx.textAlign = 'center';
+  try{ pctx.letterSpacing = (_valLs||0)+'px'; }catch(e){}
   pctx.fillText(String(value), cx, valueY);
+  try{ pctx.letterSpacing = '0px'; }catch(e){}
 }
 
 // Той самий значок радара камер, що й у звичайній GPS-плитці (DOM/CSS), але
@@ -21084,14 +21144,14 @@ function drawCamRadarBadge(x0, w, H){
   // висоті, як і раніше, просто з більшими межами).
   // 04.10.2026: радіус збільшено (було 18…26 при H×0.22 → тепер 26…40 при H×0.32) і цифра майже на весь круг (0.85r → 1.0r);
   // 3 цифри («100») — 0.6×1.0r×3=1.8r < 2r−3, тож влазять.
-  const r=Math.max(22, Math.min(32, H*0.26)); // 05.10.2026: було 26…40 / H×0.32 — завелике; тепер 22…32 / H×0.26
-  const cx=x0+w-r-10, cy=r+8;
+  const r=Math.max(22*_pipQ, Math.min(32*_pipQ, H*0.26)); // 05.10.2026: було 26…40 / H×0.32 — завелике; тепер 22…32 / H×0.26
+  const cx=x0+w-r-10*_pipQ, cy=r+8*_pipQ;
 
   pctx.beginPath();
   pctx.arc(cx, cy, r, 0, Math.PI*2);
   pctx.fillStyle=signFill;
   pctx.fill();
-  pctx.lineWidth=4;
+  pctx.lineWidth=4*_pipQ;
   pctx.strokeStyle=signBorder;
   pctx.stroke();
 
@@ -21110,6 +21170,7 @@ function drawCamRadarBadge(x0, w, H){
   }
 }
 
+let _pipQ=1;
 function drawPipFrame(){
   if(!pctx)return;
   if(_pipFrozen) return; // 01.10.2026: поки відео заморожене (fullscreen-карта) — канвас не малюємо
@@ -21117,8 +21178,10 @@ function drawPipFrame(){
   const rect = pipVideo.getBoundingClientRect();
   // 30.09.2026: цілі значення — rect.width дробовий, а canvas.width завжди ціле, тож
   // порівняння з дробовим W було «завжди не рівно» → канвас скидався щокадру.
-  const W = Math.round(rect.width) || 400;
-  const H = Math.round(rect.height) || 200;
+  // 10.12.2026: канвас у фізичних пікселях (до ×2) — на Retina текст не розмитий; _pipQ масштабує «css-піксельні» константи
+  _pipQ = Math.min(2, Math.max(1, window.devicePixelRatio||1));
+  const W = Math.round(rect.width*_pipQ) || 400;
+  const H = Math.round(rect.height*_pipQ) || 200;
 
   if(pipCanvas.width !== W || pipCanvas.height !== H) {
     const firstSize = (pipCanvas.width === 300 && pipCanvas.height === 150); // дефолт до першого малювання
@@ -21552,10 +21615,10 @@ function bmain(){
     // 30.11.2026: вибір теми — Класична / Вода·скло
     const thTitle=document.createElement('div');thTitle.className='gt';thTitle.textContent='Тема';d.appendChild(thTitle);
     const thRow=document.createElement('div');thRow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 4px;';
-    [['classic','Класична'],['glass','Скло'],['glass2','Скло 2']].forEach(function(t){
-      const on=(lg('theme')||'classic')===t[0], chip=document.createElement('div'); chip.textContent=t[1];
+    [['classic','Класична'],['glass','Скло']].forEach(function(t){
+      const on=(lg('theme')==='glass2'?'glass':(lg('theme')||'classic'))===t[0], chip=document.createElement('div'); chip.textContent=t[1];
       chip.style.cssText='padding:6px 14px;border-radius:14px;font-size:12px;cursor:pointer;border:none;background:'+(on?'var(--cyan)':'#161616')+';color:'+(on?'#000':'#ccc')+';font-weight:'+(on?'700':'400')+';';
-      chip.addEventListener('click',function(){ ls('theme',t[0]); document.documentElement.classList.toggle('th-glass',t[0]==='glass'); document.documentElement.classList.toggle('th-glass2',t[0]==='glass2'); try{ drawPipFrame(); }catch(e){} bmain(); });
+      chip.addEventListener('click',function(){ ls('theme',t[0]); document.documentElement.classList.toggle('th-glass',t[0]==='glass'); try{ drawPipFrame(); }catch(e){} bmain(); });
       thRow.appendChild(chip);
     });
     d.appendChild(thRow);
