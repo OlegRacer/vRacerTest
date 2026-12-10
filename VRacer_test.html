@@ -1149,9 +1149,9 @@ html.ar-landscape .tile.s21 .at-times{font-size:8px;margin-top:-2px;}
 #blog.sh{display:block;}
 /* ── РАДАР КАМЕР (перестильовано під наш дашборд, не смак Gemini) ── */
 .cam-radar-badge{
-  position:absolute;top:6px;right:8px;display:none;align-items:center;gap:10px;
-  background:var(--panel);border:1px solid var(--line);
-  padding:6px 14px;border-radius:30px;z-index:10;
+  position:absolute;top:10px;right:12px;display:none;align-items:center;gap:10px;
+  background:none;border:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none; /* 10.12.2026: без чорної «пігулки» навколо знаку */
+  padding:0;border-radius:0;z-index:10;
   font-family:'Rajdhani','Segoe UI',sans-serif;
 }
 /* Розмір знаку — той самий, що й у кнопки "📷+" (#camMarkFab, 52×52px) —
@@ -1464,6 +1464,55 @@ html.ar-landscape .tile.gps-pair .tv{font-size:clamp(56px,13vh,110px);}
 html.th-glass #gpsBtnTop.gps-r,html.th-glass2 #gpsBtnTop.gps-r{color:#ff8a8a!important;background:rgba(255,77,77,.24)!important;}
 html.th-glass #gpsBtnTop.gps-y,html.th-glass2 #gpsBtnTop.gps-y{color:#ffd33f!important;background:rgba(255,211,63,.24)!important;}
 html.th-glass #gpsBtnTop.gps-g,html.th-glass2 #gpsBtnTop.gps-g{color:#a6f5c2!important;background:rgba(74,222,128,.24)!important;}
+/* 10.12.2026: «Скло» — кнопки в меню БЕЗ градієнта (плоске напівпрозоре скло) + кнопки на карті теж скляні */
+html.th-glass .ab:not(.pr):not(.dn),html.th-glass label.ab,html.th-glass .sb:not(.sel),html.th-glass .poi-grid-btn:not(.on){
+  background:rgba(255,255,255,.08)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(190%);backdrop-filter:blur(32px) saturate(190%);}
+html.th-glass .sb.sel,html.th-glass .poi-grid-btn.on{background:rgba(185,228,122,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(205,228,140,.50)!important;}
+html.th-glass .ab.pr{background:#b9e47a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;}
+html.th-glass .ab.dn{background:rgba(255,77,77,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,120,120,.25)!important;}
+html.th-glass .map-nav-fab:not(.on),html.th-glass .map-nav-zoom-btn,html.th-glass .map-weather-switch:not(.active),html.th-glass .map-now-switch:not(.active),
+html.th-glass .map-wind-switch:not(.active),html.th-glass .map-trash-switch:not(.active),html.th-glass .map-nav-hud{
+  background:rgba(24,26,32,.50);
+  -webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.30);}
+html.th-glass .map-nav-hud{border:none;}
+html.th-glass #camMarkFab,html.th-glass .map-radar-panel{
+  background:rgba(24,26,32,.50)!important;border:none;
+  -webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.30)!important;}
+/* активні кнопки шарів карти: без білої обводки, колір — градієнтом знизу (колір: --bc = r,g,b) */
+html.th-glass .map-weather-switch.active,html.th-glass .map-now-switch.active,html.th-glass .map-wind-switch.active,
+html.th-glass .map-air-switch.active,html.th-glass .map-tmp-switch.active,html.th-glass .map-trash-switch.active{
+  border:none!important;color:#fff!important;
+  background:linear-gradient(to top,rgba(var(--bc),.92) 0%,rgba(var(--bc),.55) 28%,rgba(var(--bc),.18) 62%,rgba(var(--bc),0) 100%),rgba(24,26,32,.50)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(var(--bc),.95),0 4px 14px rgba(0,0,0,.30)!important;}
+html.th-glass .map-weather-switch.active{--bc:41,128,185;}
+html.th-glass .map-now-switch.active{--bc:39,174,96;}
+html.th-glass .map-wind-switch.active{--bc:142,68,173;}
+html.th-glass .map-trash-switch.active{--bc:245,158,11;}
+html.th-glass .map-air-switch.active{--bc:34,197,94;}
+html.th-glass .map-tmp-switch.active{--bc:56,189,248;}
+/* 10.12.2026: «Скло» — верхні кнопки (.pill) у вимкненому стані: плоске скло БЕЗ градієнта; у активному — градієнт як на плитках дашборда (кольоровий залежно від стану) */
+html.th-glass .pill,html.th-glass #eb:not(.a){
+  background:rgba(255,255,255,.08)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(190%);backdrop-filter:blur(32px) saturate(190%);}
+html.th-glass #eb{border-radius:999px;padding:6px 13px;color:#f2f2f0;}
+html.ar-landscape.th-glass #eb{padding:3px 9px;}
+html.th-glass #eb.a{--pc:185,228,122;color:#e9f7cf;background:linear-gradient(to top,rgba(var(--pc),.62) 0%,rgba(var(--pc),.32) 30%,rgba(var(--pc),.10) 65%,rgba(var(--pc),0) 100%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;box-shadow:inset 0 -1px 0 rgba(var(--pc),.9),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06)!important;}
+html.th-glass .pill.on{--pc:185,228,122;color:#e9f7cf!important;}
+html.th-glass .pill.ok,html.th-glass #sndBtnTop.on,html.th-glass #gpsBtnTop.gps-g{--pc:74,222,128;}
+html.th-glass .pill.err,html.th-glass .pill.rec,html.th-glass .pill.rain-active,html.th-glass #gpsBtnTop.gps-r{--pc:255,77,77;}
+html.th-glass .pill.go,html.th-glass .pill.locked{--pc:255,183,77;}
+html.th-glass .pill.snd-y,html.th-glass #sndBtnTop.snd-y,html.th-glass #gpsBtnTop.gps-y{--pc:255,211,63;}
+html.th-glass .pill.on,html.th-glass .pill.ok,html.th-glass #sndBtnTop.on,html.th-glass #gpsBtnTop.gps-g,html.th-glass .pill.err,html.th-glass .pill.rec,html.th-glass .pill.rain-active,
+html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked,html.th-glass .pill.snd-y,html.th-glass #sndBtnTop.snd-y,html.th-glass #gpsBtnTop.gps-y{
+  background:linear-gradient(to top,rgba(var(--pc),.62) 0%,rgba(var(--pc),.32) 30%,rgba(var(--pc),.10) 65%,rgba(var(--pc),0) 100%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;
+  box-shadow:inset 0 -1px 0 rgba(var(--pc),.9),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06)!important;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1513,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-g,html.th-glass2 #gpsBtnTop.gps-g{color:#a6f5c2!imp
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 13:55)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 15:45)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -18487,6 +18536,8 @@ vtOn('moveend zoomend',()=>{ if(!VTC.trash) return; tzRender(); clearTimeout(TZ.
 /* ═══ 28.10.2026 · Якість повітря (як у vTrip). Станції MOENV aqx_p_432 (ключ moenvKey; через проксі /moenv, запасно напряму) або модель Open-Meteo CAMS (без ключа, ~40 км). ═══ */
 const AQ_PX='https://vtrip-proxy.tobedisk.workers.dev';
 const AQ={st:[],t:0,busy:false,model:null,timer:null,err:''};
+// 10.12.2026: колір активної кнопки карти для градієнта у темі «Скло» (css-змінна --bc = r,g,b)
+function _bcVar(b,col){ const m=/^#([0-9a-f]{6})$/i.exec(col||''); if(m){ const n=parseInt(m[1],16); b.style.setProperty('--bc',((n>>16)&255)+','+((n>>8)&255)+','+(n&255)); } else b.style.removeProperty('--bc'); }
 function aqCol(a){ return a==null?['#6b7684','#fff']:a<=50?['#00c853','#fff']:a<=100?['#ffd600','#222']:a<=150?['#ff9100','#fff']:a<=200?['#e53935','#fff']:a<=300?['#8e24aa','#fff']:['#7e0023','#fff']; }
 function aqLabel(a){ return a==null?'немає даних':a<=50?'Добре':a<=100?'Помірно':a<=150?'Шкідливо для чутливих груп':a<=200?'Шкідливо':a<=300?'Дуже шкідливо':'Небезпечно'; }
 function aqAdvice(a){ return a==null?'':a<=50?'Можна їхати без обмежень.':a<=100?'Прийнятно; чутливим — менше навантаження.':a<=150?'Для скутера бажана маска (N95/KN95).':a<=200?'Одягніть маску N95; скоротіть поїздку.':'Утримайтесь від поїздки; обов’язково N95.'; }
@@ -18531,8 +18582,8 @@ function aqRender(){
     if(b){
       let a=null; if(MapCfg.airEnabled){ const n=aqNearest(); a=n?n.s.aqi:(AQ.model?AQ.model.aqi:null); }
       b.classList.toggle('active',!!MapCfg.airEnabled);
-      if(MapCfg.airEnabled && a!=null){ const cl=aqCol(a); b.style.background=cl[0]; b.style.color=cl[1]; const ic=b.querySelector('.ic'); if(ic) ic.textContent=a; b.classList.add('num'); }
-      else { b.style.background=''; b.style.color=''; const ic=b.querySelector('.ic'); if(ic && b.classList.contains('num')) ic.innerHTML=FS_ICON_AIR; b.classList.remove('num'); }
+      if(MapCfg.airEnabled && a!=null){ const cl=aqCol(a); b.style.background=cl[0]; b.style.color=cl[1]; _bcVar(b,cl[0]); const ic=b.querySelector('.ic'); if(ic) ic.textContent=a; b.classList.add('num'); }
+      else { b.style.background=''; b.style.color=''; _bcVar(b,null); const ic=b.querySelector('.ic'); if(ic && b.classList.contains('num')) ic.innerHTML=FS_ICON_AIR; b.classList.remove('num'); }
     }
   });
   try{ wxtSync(); }catch(e){} // 02.11.2026: плитка «Погода»
@@ -18593,8 +18644,8 @@ function tmpRender(){
   Object.values(mapInstances).forEach(function(st){
     const b=st&&st.navTmpBtnEl; if(!b) return; const lb=b.querySelector('.lb');
     b.classList.toggle('active',!!MapCfg.tmpEnabled);
-    if(MapCfg.tmpEnabled){ const c=tmpCol(TMP.now); b.style.background=c[0]; b.style.color=c[1]; const ic=b.querySelector('.ic'); if(ic) ic.textContent=(TMP.now!=null)?Math.round(TMP.now):'…'; b.classList.add('num'); b.title='Температура: '+(TMP.now!=null?TMP.now.toFixed(1)+' °C · '+TMP.src:'завантаження…'); }
-    else{ b.style.background=''; b.style.color=''; const ic=b.querySelector('.ic'); if(ic && b.classList.contains('num')) ic.innerHTML=FS_ICON_TEMP; b.classList.remove('num'); b.title='Температура (зараз і вздовж маршруту)'; }
+    if(MapCfg.tmpEnabled){ const c=tmpCol(TMP.now); b.style.background=c[0]; b.style.color=c[1]; _bcVar(b,c[0]); const ic=b.querySelector('.ic'); if(ic) ic.textContent=(TMP.now!=null)?Math.round(TMP.now):'…'; b.classList.add('num'); b.title='Температура: '+(TMP.now!=null?TMP.now.toFixed(1)+' °C · '+TMP.src:'завантаження…'); }
+    else{ b.style.background=''; b.style.color=''; _bcVar(b,null); const ic=b.querySelector('.ic'); if(ic && b.classList.contains('num')) ic.innerHTML=FS_ICON_TEMP; b.classList.remove('num'); b.title='Температура (зараз і вздовж маршруту)'; }
   });
   try{ wxtSync(); }catch(e){} // 02.11.2026: плитка «Погода»
 }
