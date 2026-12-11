@@ -1562,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 10.12.2026 18:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 11.12.2026 14:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5072,7 +5072,17 @@ function _camDbgFilter(cam,ok){
     dbgEv('камера '+(ok?'✓ збіг':'✗ відсіяна')+': курс '+(h==null||isNaN(h)?'—':Math.round(h)+'°')+', напрям камери '+(cam.dir==null?'—':Math.round(cam.dir)+'°')+', різниця '+diff+why);
   }catch(e){}
 }
-function updateCameraRadar(lat1, lon1){ _updateCameraRadarCore(lat1, lon1); syncNavHudCam(); applyNavHudAlerts(); }
+// 11.12.2026: червоний GPS — функція камер вимкнена: радар не рахується, а все вже показане/озвучене про камеру одразу зникає
+function camsClear(){
+  _nearestCam=null; _camDist=null; _hudCamInfo=null;
+  _camSaid200=false; _camSaid500=false; _camPassed=false; _camPrevD=Infinity; _camLastId=null;
+  document.querySelectorAll('.cam-radar-badge').forEach(function(b){ b.style.display='none'; b.classList.remove('near','warn','danger'); });
+  try{ _spQ=_spQ.filter(function(q){ return q.phase!=='cam'; }); }catch(e){}
+  try{ if(_spBusy && _spCur==='cam'){ _spToken++; window.speechSynthesis.cancel(); _spBusy=false; _spNext(); } }catch(e){}
+  try{ syncNavHudCam(); applyNavHudAlerts(); }catch(e){}
+  try{ ca(); }catch(e){}
+}
+function updateCameraRadar(lat1, lon1){ if(GPSM==='r'){ camsClear(); return; } _updateCameraRadarCore(lat1, lon1); syncNavHudCam(); applyNavHudAlerts(); }
 function _updateCameraRadarCore(lat1, lon1){
   let targetCam=null, minD=Infinity;
   for(const cam of CAMERAS_DB){
@@ -5313,7 +5323,7 @@ function updateGpsBtnUI(){
 function setGpsMode(m){   // застосувати ЕФЕКТИВНИЙ режим (зелений примусово при відсутності ECU або при відкритій карті)
   GPSM=m;
   if(gpsId!=null){ try{ navigator.geolocation.clearWatch(gpsId); }catch(e){} gpsId=null; }
-  if(m==='r'){ V.GPS='0'; try{ ud(); }catch(e){} gpsRedEnsure(true); }
+  if(m==='r'){ V.GPS='0'; try{ camsClear(); }catch(e){} try{ ud(); }catch(e){} gpsRedEnsure(true); }
   else { _gpsYLastTs=0; startGPS(); }
   updateGpsBtnUI();
 }
