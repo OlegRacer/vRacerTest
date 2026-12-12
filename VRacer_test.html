@@ -1562,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 11.12.2026 14:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 12.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5332,6 +5332,7 @@ function setGpsMode(m){   // застосувати ЕФЕКТИВНИЙ реж�
 function gpsForcedWhy(){
   let c=false; try{ c=!!bConn; }catch(e){}
   if(!c) return 'немає ECU';
+  try{ if(tripRecording) return 'запис поїздки'; }catch(e){}   // 12.12.2026: під час запису поїздки GPS завжди зелений (потрібні координати); після стопу — повертається твій режим
   if(document.querySelector('.tile.map-fullscreen, .tile.map-tile:not(.ghost-map)')) return 'карта';
   return '';
 }
@@ -5461,8 +5462,6 @@ function tripNumOrEmpty(v){
 
 function tripPushPoint(){
   if(!tripRecording) return;
-  if(GPSM==='r') return;                                        // 10.12.2026: червоний GPS — запис поїздки не йде
-  if(GPSM==='y' && Date.now()-_gpsYLastTs>1500) return;          // жовтий — одна точка на кожен GPS-фікс (раз на ~5 с)
   if(Date.now() < _dataSettleUntil) return; // ще в "заспокійливому" вікні після (пере)підключення — не пишемо
   // Двигун вимкнений (RPM=0) — параметри, які мають сенс лише при
   // працюючому двигуні (T двигуна, TPS, MAP, Inj Rate), у цей момент часто
@@ -5499,6 +5498,7 @@ function tripPushPoint(){
 function tripStart(){
   tripLog = [];
   tripRecording = true;
+  try{ gpsAuto(true); }catch(e){}   // 12.12.2026: запис → GPS одразу зелений
   if(tripTimerId) clearInterval(tripTimerId);
   tripTimerId = setInterval(tripPushPoint, 1000);
   tripPushPoint(); // перша точка одразу, не чекаючи першої секунди
@@ -5510,6 +5510,7 @@ function tripStart(){
 let lastTripLog=[]; // копія останньої завершеної поїздки — живе тут навіть після того, як tripStart() обнулить tripLog для нової поїздки
 function tripStop(){
   tripRecording = false;
+  try{ gpsAuto(true); }catch(e){}   // 12.12.2026: стоп запису → GPS повертається до вибраного режиму
   if(tripTimerId){ clearInterval(tripTimerId); tripTimerId=null; }
   const btn=document.getElementById('tripBtn');
   if(btn){ btn.textContent='Запис'; btn.classList.remove('rec'); }
