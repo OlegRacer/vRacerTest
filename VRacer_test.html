@@ -1562,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 13.12.2026 13:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 13.12.2026 18:55)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -17295,6 +17295,7 @@ function toggleWindLayer(){
    • налаштування шарів: ls('vr_tcfg'); ключі TDX (tdxId/tdxSecret/tdxId2/tdxSecret2), apiBase, apiMode, moenvKey — спільні з vTrip (ar_*) і входять у резервну копію.
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 const VTC=Object.assign({yb:false,tr:false,bus:false,metro:false,hsr:false,trash:false,trf:false}, lg('vr_tcfg')||{});
+VTC.trash=false;   // 13.12.2026: смітники на картах при кожному старті програми вимкнені (інші шари лишаються як збережено)
 function vtSave(){ ls('vr_tcfg',VTC); }
 const $v=function(id){ return document.getElementById(id); };
 const DEFAULT_API_BASE='https://vtrip-proxy.tobedisk.workers.dev';
