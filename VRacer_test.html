@@ -1562,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 12.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 13.12.2026 13:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5332,7 +5332,6 @@ function setGpsMode(m){   // застосувати ЕФЕКТИВНИЙ реж�
 function gpsForcedWhy(){
   let c=false; try{ c=!!bConn; }catch(e){}
   if(!c) return 'немає ECU';
-  try{ if(tripRecording) return 'запис поїздки'; }catch(e){}   // 12.12.2026: під час запису поїздки GPS завжди зелений (потрібні координати); після стопу — повертається твій режим
   if(document.querySelector('.tile.map-fullscreen, .tile.map-tile:not(.ghost-map)')) return 'карта';
   return '';
 }
@@ -5470,9 +5469,14 @@ function tripPushPoint(){
   // фальшивим піком. GPS/нахил/G-сила/напруга/T повітря лишаються — вони
   // не залежать від того, чи крутиться двигун.
   const engineOff = !V.RPM || V.RPM===0;
+  // 13.12.2026: запис іде завжди, незалежно від GPS. Червоний GPS — координат і висоти немає (пишемо null), решта параметрів
+  // (обороти, температури, TPS, напруга, нахил, G…) пишуться як завжди; швидкість береться з колеса (ECU), бо GPS-швидкості нема.
+  const _gpsOff = (GPSM==='r');
+  const _wheelKmh = parseFloat(V.GPS);
   tripLog.push({
     t: Date.now(),
-    lat: _lastLat, lon: _lastLon, alt: _lastAlt, spd: _lastSpeedMps,
+    lat: _gpsOff?null:_lastLat, lon: _gpsOff?null:_lastLon, alt: _gpsOff?null:_lastAlt,
+    spd: _gpsOff ? (isNaN(_wheelKmh)?null:_wheelKmh/3.6) : _lastSpeedMps,
     ecuRaw: (typeof SPD!=='undefined'?SPD.raw:null), spdK: (typeof SPD!=='undefined'?SPD.k:null), spdShown: V.GPS, spdSrc: (typeof SPD!=='undefined'?SPD.src:''), h19: LASTPK.h19, h20: LASTPK.h20, // 21.11.2026: для аналізу коефіцієнта k
     // V.Volt, V.Gforce і V.Inj_Rate на живому дашборді — РЯДКИ (formatted через
     // .toFixed() для гарного відображення на тайлі), а не числа, як решта полів.
@@ -5498,7 +5502,6 @@ function tripPushPoint(){
 function tripStart(){
   tripLog = [];
   tripRecording = true;
-  try{ gpsAuto(true); }catch(e){}   // 12.12.2026: запис → GPS одразу зелений
   if(tripTimerId) clearInterval(tripTimerId);
   tripTimerId = setInterval(tripPushPoint, 1000);
   tripPushPoint(); // перша точка одразу, не чекаючи першої секунди
@@ -5510,7 +5513,6 @@ function tripStart(){
 let lastTripLog=[]; // копія останньої завершеної поїздки — живе тут навіть після того, як tripStart() обнулить tripLog для нової поїздки
 function tripStop(){
   tripRecording = false;
-  try{ gpsAuto(true); }catch(e){}   // 12.12.2026: стоп запису → GPS повертається до вибраного режиму
   if(tripTimerId){ clearInterval(tripTimerId); tripTimerId=null; }
   const btn=document.getElementById('tripBtn');
   if(btn){ btn.textContent='Запис'; btn.classList.remove('rec'); }
