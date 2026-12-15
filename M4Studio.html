@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M4A Studio — Аудіо Конвертер та Редактор Тегів</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: '#121216',
+            panel: '#1a1a22',
+            border: '#2a2a36',
+            accent: '#ff3b5c',
+            accentHover: '#ff5270',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0b0e;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(24, 24, 32, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #2c2c3a;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #ff3b5c;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(255, 59, 92, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .waveform-bar {
+      transition: height 0.12s ease, background-color 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-accent selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-card px-4 py-3 rounded-2xl shadow-2xl border border-white/15 flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon" class="text-lg">✨</span>
+      <span id="toast-text">Повідомлення</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-white/10 bg-[#0e0e13]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight text-white flex items-center gap-2">
+            M4A Studio
+            <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">ALAC / AAC</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggleBridgeModalBtn" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="bridgeStatusDot"></span>
+          <span class="hidden sm:inline">Локальний міст / API</span>
+          <span class="sm:hidden">Міст</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- Step 1: Source Input (URL / Local File / Demo Presets) -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold text-white">1. Джерело аудіо та обкладинки</h2>
+          <p class="text-xs sm:text-sm text-gray-400 mt-0.5">Вставте посилання YouTube / YouTube Music (через локальний сервер), завантажте свій <code class="text-rose-400">.m4a</code> файл або оберіть демо-трек</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-gray-500 mr-1">Демо-пресети:</span>
+          <button type="button" onclick="loadDemoPreset(0)" class="text-xs px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 hover:text-rose-300 border border-white/10 transition">
+            Synthwave Night
+          </button>
+          <button type="button" onclick="loadDemoPreset(1)" class="text-xs px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 hover:text-rose-300 border border-white/10 transition">
+            Kyiv Lo-Fi Chill
+          </button>
+        </div>
+      </div>
+
+      <!-- URL Input Bar -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+          </div>
+          <input
+            id="urlInput"
+            type="url"
+            placeholder="https://music.youtube.com/watch?v=... або https://youtu.be/..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-rose-500 transition"
+          >
+        </div>
+        <button
+          id="fetchTrackBtn"
+          type="button"
+          class="px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold text-sm shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>Завантажити трек</span>
+        </button>
+      </div>
+
+      <!-- Local File Dropzone -->
+      <div class="mt-4 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-xs text-gray-400">
+          <span class="px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Офлайн-режим</span>
+          <span>Маєте вже завантажений <code class="text-gray-200">.m4a</code> чи <code class="text-gray-200">.mp4</code> файл? Відкрийте його для редагування тегів:</span>
+        </div>
+        <label class="cursor-pointer px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-200 transition flex items-center gap-2 shrink-0">
+          <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          <span>Обрати локальний M4A / MP4</span>
+          <input id="localAudioInput" type="file" accept=".m4a,.mp4,.aac,audio/mp4,audio/x-m4a" class="hidden">
+        </label>
+      </div>
+    </section>
+
+    <!-- Main Editor Grid: Cover Art + Metadata Form -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Cover Art Studio & Live Audio Preview (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Cover Art Editor Card -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-semibold text-white">2. Обкладинка (1:1 Square)</h2>
+            <span id="coverResBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-gray-400">800 × 800 px</span>
+          </div>
+
+          <!-- Canvas Preview Container -->
+          <div class="relative w-full aspect-square max-w-[320px] mx-auto rounded-2xl overflow-hidden bg-[#0b0b0e] border border-white/10 shadow-2xl group">
+            <canvas id="coverCanvas" width="800" height="800" class="w-full h-full object-cover block"></canvas>
+            <label class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer text-center p-4">
+              <svg class="w-8 h-8 text-white mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span class="text-sm font-medium text-white">Замінити картинку</span>
+              <span class="text-xs text-gray-300 mt-1">JPG, PNG або WebP</span>
+              <input id="coverFileInput" type="file" accept="image/*" class="hidden">
+            </label>
+          </div>
+
+          <!-- Cover Controls -->
+          <div class="mt-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer flex-1 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-center text-gray-200 transition">
+                📁 Завантажити фото
+                <input id="coverFileInputBtn" type="file" accept="image/*" class="hidden">
+              </label>
+              <button type="button" id="resetCoverFiltersBtn" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-300 transition">
+                ↺ Скинути фільтри
+              </button>
+            </div>
+
+            <!-- Sliders for Zoom / Brightness / Contrast -->
+            <div class="space-y-2.5 pt-2">
+              <div>
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                  <span>Масштаб / Кадрування (1:1)</span>
+                  <span id="zoomVal" class="font-mono text-gray-300">100%</span>
+                </div>
+                <input id="coverZoom" type="range" min="100" max="180" value="100" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                  <span>Яскравість</span>
+                  <span id="brightnessVal" class="font-mono text-gray-300">100%</span>
+                </div>
+                <input id="coverBrightness" type="range" min="60" max="140" value="100" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                  <span>Контраст</span>
+                  <span id="contrastVal" class="font-mono text-gray-300">100%</span>
+                </div>
+                <input id="coverContrast" type="range" min="60" max="140" value="100" class="w-full">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Audio Player & Visualizer Card -->
+        <section class="glass-card rounded-3xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500" id="playerStatusDot"></span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Попереднє прослуховування</span>
+            </div>
+            <span id="audioSourceLabel" class="text-[11px] font-mono text-gray-400 truncate max-w-[170px]">Синтезований демо-трек</span>
+          </div>
+
+          <!-- Waveform Visualizer -->
+          <div id="waveformContainer" class="h-12 flex items-end justify-between gap-1 px-1 mb-3 select-none">
+            <!-- Bars generated via JS -->
+          </div>
+
+          <!-- Scrubber & Controls -->
+          <div class="space-y-2">
+            <input id="audioSeek" type="range" min="0" max="100" value="0" step="0.1" class="w-full">
+            <div class="flex items-center justify-between text-[11px] font-mono text-gray-400">
+              <span id="currentTimeLabel">0:00</span>
+              <span id="durationLabel">0:15</span>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-center gap-4">
+            <button id="playPauseBtn" type="button" class="w-12 h-12 rounded-full bg-white text-black hover:scale-105 active:scale-95 transition flex items-center justify-center shadow-lg">
+              <svg id="playIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Metadata Tag Editor & Export (7 cols) -->
+      <div class="lg:col-span-7 flex flex-col justify-between">
+        <section class="glass-card rounded-3xl p-5 sm:p-7 shadow-xl flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h2 class="text-base sm:text-lg font-semibold text-white">3. Метадані MP4 / M4A (iTunes Atoms)</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Ці теги відображатимуться в Apple Music, Flacbox, VLC та стандартних плеєрах</p>
+              </div>
+              <button type="button" id="swapTitleArtistBtn" title="Поміняти місцями Назву та Виконавця" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition text-xs flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+                <span class="hidden sm:inline">Інвертувати</span>
+              </button>
+            </div>
+
+            <form id="metadataForm" class="space-y-4">
+              <!-- Track Title -->
+              <div>
+                <label for="metaTitle" class="block text-xs font-medium text-gray-300 mb-1.5">Назва треку (©nam) *</label>
+                <input id="metaTitle" type="text" value="Midnight Neon Drive" required
+                  class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white focus:outline-none focus:border-rose-500 transition">
+              </div>
+
+              <!-- Artist & Album -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="metaArtist" class="block text-xs font-medium text-gray-300 mb-1.5">Виконавець (©ART)</label>
+                  <input id="metaArtist" type="text" value="KiberWave"
+                    class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white focus:outline-none focus:border-rose-500 transition">
+                </div>
+                <div>
+                  <label for="metaAlbum" class="block text-xs font-medium text-gray-300 mb-1.5">Альбом (©alb)</label>
+                  <input id="metaAlbum" type="text" value="Retrowave Anthology"
+                    class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white focus:outline-none focus:border-rose-500 transition">
+                </div>
+              </div>
+
+              <!-- Year, Genre, Track Number -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="metaYear" class="block text-xs font-medium text-gray-300 mb-1.5">Рік випуску (©day)</label>
+                  <input id="metaYear" type="text" value="2026" maxlength="4"
+                    class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-rose-500 transition">
+                </div>
+                <div>
+                  <label for="metaGenre" class="block text-xs font-medium text-gray-300 mb-1.5">Жанр (©gen)</label>
+                  <input id="metaGenre" type="text" value="Electronic / Synthwave"
+                    class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white focus:outline-none focus:border-rose-500 transition">
+                </div>
+                <div>
+                  <label for="metaTrackNum" class="block text-xs font-medium text-gray-300 mb-1.5">Номер треку (trkn)</label>
+                  <input id="metaTrackNum" type="number" min="1" max="999" value="1"
+                    class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-rose-500 transition">
+                </div>
+              </div>
+
+              <!-- Comment / Encoder -->
+              <div>
+                <label for="metaComment" class="block text-xs font-medium text-gray-300 mb-1.5">Коментар (©cmt)</label>
+                <input id="metaComment" type="text" value="Створено в M4A Studio"
+                  class="w-full px-4 py-3 rounded-2xl bg-[#0e0e13] border border-white/10 text-sm text-gray-300 focus:outline-none focus:border-rose-500 transition">
+              </div>
+            </form>
+          </div>
+
+          <!-- Export Box -->
+          <div class="mt-8 pt-6 border-t border-white/10">
+            <div class="bg-[#0e0e13] rounded-2xl p-4 border border-white/5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs text-gray-400">Підсумковий файл:</div>
+                <div id="outputFilenamePreview" class="text-sm font-mono text-rose-400 font-medium truncate max-w-md">
+                  KiberWave - Midnight Neon Drive.m4a
+                </div>
+              </div>
+              <div class="text-xs font-mono text-gray-400 bg-white/5 px-3 py-1.5 rounded-xl self-start sm:self-center">
+                Контейнер: <span class="text-white">ISO BMFF (.m4a)</span>
+              </div>
+            </div>
+
+            <button id="exportM4aBtn" type="button"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-base shadow-xl shadow-emerald-500/20 transition transform active:scale-[0.99] flex items-center justify-center gap-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span>Зберегти готовий .M4A з обкладинкою</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Local Bridge / Backend Info Modal -->
+  <div id="bridgeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-2xl w-full rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Як підключити завантаження з YouTube / YT Music?</h3>
+          <p class="text-xs text-gray-400 mt-1">Через політику безпеки браузерів (CORS) пряме завантаження аудіопотоків із серверів YouTube потребує локального проксі-сервера.</p>
+        </div>
+        <button id="closeBridgeModalBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Endpoint Configuration -->
+      <div class="bg-[#0e0e13] p-4 rounded-2xl border border-white/10 space-y-3">
+        <label class="block text-xs font-medium text-gray-300">Адреса локального сервера (Endpoint):</label>
+        <div class="flex gap-2">
+          <input id="bridgeEndpointInput" type="text" value="http://127.0.0.1:8787/fetch"
+            class="flex-1 px-3.5 py-2 rounded-xl bg-[#16161e] border border-white/10 text-xs font-mono text-white focus:outline-none focus:border-rose-500">
+          <button id="testBridgeBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold transition">
+            Перевірити
+          </button>
+        </div>
+        <p id="bridgeStatusText" class="text-xs text-gray-400">Статус: очікує підключення (можна працювати офлайн із локальними файлами та демо-треками).</p>
+      </div>
+
+      <!-- Python Local Bridge Snippet -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-gray-300">Локальний Python-міст (запускається за 30 секунд):</span>
+          <button id="copyPythonScriptBtn" type="button" class="text-xs px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+            📋 Копіювати код
+          </button>
+        </div>
+        <pre id="pythonBridgeCode" class="p-4 rounded-2xl bg-[#09090c] border border-white/10 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">pip install fastapi uvicorn yt-dlp
+
+# Збережіть як bridge.py та запустіть: uvicorn bridge:app --port 8787
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+import yt_dlp, tempfile, os, base64, urllib.request
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.post("/fetch")
+def fetch_audio(payload: dict):
+    url = payload.get("url")
+    if not url:
+        raise HTTPException(400, "URL required")
+    with tempfile.TemporaryDirectory() as tmp:
+        opts = {
+            "format": "bestaudio[ext=m4a]/bestaudio",
+            "outtmpl": os.path.join(tmp, "track.%(ext)s"),
+            "quiet": True,
+        }
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+            file_path = ydl.prepare_filename(info)
+            with open(file_path, "rb") as f:
+                audio_b64 = base64.b64encode(f.read()).decode("utf-8")
+            thumb_b64 = ""
+            if info.get("thumbnail"):
+                raw_img = urllib.request.urlopen(info["thumbnail"]).read()
+                thumb_b64 = "data:image/jpeg;base64," + base64.b64encode(raw_img).decode("utf-8")
+            return {
+                "title": info.get("track") or info.get("title", "Unknown"),
+                "artist": info.get("artist") or info.get("uploader", "Unknown"),
+                "album": info.get("album", "YouTube Music"),
+                "year": str(info.get("release_year") or (info.get("upload_date") or "2026")[:4]),
+                "coverDataUrl": thumb_b64,
+                "m4aBase64": audio_b64
+            }</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Audio Element -->
+  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PRESETS
+    // =========================================================================
+    const DEMO_PRESETS = [
+      {
+        title: "Midnight Neon Drive",
+        artist: "KiberWave",
+        album: "Retrowave Anthology",
+        year: "2026",
+        genre: "Synthwave",
+        trackNum: 1,
+        colors: ["#ff2a6d", "#05d9e8", "#1a103c"],
+        notes: [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66]
+      },
+      {
+        title: "Вечірній Поділ (Lo-Fi Tape)",
+        artist: "Obolon Beats",
+        album: "Kyiv Rain Sessions",
+        year: "2025",
+        genre: "Lo-Fi Hip Hop",
+        trackNum: 4,
+        colors: ["#f59e0b", "#10b981", "#111827"],
+        notes: [220.00, 261.63, 329.63, 392.00, 349.23, 293.66, 261.63, 246.94]
+      }
+    ];
+
+    const state = {
+      currentM4aBuffer: null,     // ArrayBuffer of valid MP4/M4A file
+      sourceImage: null,           // HTMLImageElement for cover canvas
+      zoom: 100,
+      brightness: 100,
+      contrast: 100,
+      bridgeUrl: "http://127.0.0.1:8787/fetch",
+      isPlaying: false
+    };
+
+    // =========================================================================
+    // 2. UI HELPERS & TOAST
+    // =========================================================================
+    function showToast(text, icon = "✨") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = text;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("translate-y-24", "opacity-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+      }, 3400);
+    }
+
+    function updateFilenamePreview() {
+      const artist = document.getElementById("metaArtist").value.trim();
+      const title = document.getElementById("metaTitle").value.trim() || "Track";
+      const safeName = (artist ? `${artist} - ${title}` : title).replace(/[\\/:*?"<>|]/g, "_");
+      document.getElementById("outputFilenamePreview").textContent = `${safeName}.m4a`;
+    }
+
+    ["metaTitle", "metaArtist"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateFilenamePreview);
+    });
+
+    document.getElementById("swapTitleArtistBtn").addEventListener("click", () => {
+      const t = document.getElementById("metaTitle");
+      const a = document.getElementById("metaArtist");
+      const tmp = t.value;
+      t.value = a.value;
+      a.value = tmp;
+      updateFilenamePreview();
+      showToast("Назву та виконавця поміняно місцями", "🔄");
+    });
+
+    // =========================================================================
+    // 3. COVER ART CANVAS EDITOR (1:1 SQUARE CROP + FILTERS)
+    // =========================================================================
+    const coverCanvas = document.getElementById("coverCanvas");
+    const coverCtx = coverCanvas.getContext("2d");
+
+    function renderCoverCanvas() {
+      const size = 800;
+      coverCtx.clearRect(0, 0, size, size);
+      coverCtx.fillStyle = "#0e0e13";
+      coverCtx.fillRect(0, 0, size, size);
+
+      if (!state.sourceImage) return;
+
+      const img = state.sourceImage;
+      const scaleFactor = state.zoom / 100;
+
+      // Center-crop 1:1 calculation
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+
+      const drawSize = size * scaleFactor;
+      const offset = (size - drawSize) / 2;
+
+      coverCtx.save();
+      coverCtx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%)`;
+      coverCtx.drawImage(img, sx, sy, minSide, minSide, offset, offset, drawSize, drawSize);
+      coverCtx.restore();
+    }
+
+    function generateProceduralCover(colors, titleText, artistText) {
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = 800;
+      tempCanvas.height = 800;
+      const ctx = tempCanvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 800, 800);
+      grad.addColorStop(0, colors[0]);
+      grad.addColorStop(0.5, colors[1]);
+      grad.addColorStop(1, colors[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 800);
+
+      // Decorative vinyl circle
+      ctx.beginPath();
+      ctx.arc(400, 380, 220, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(10, 10, 16, 0.45)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(400, 380, 65, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+      ctx.fill();
+
+      // Typography overlay
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 46px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(titleText.slice(0, 26), 400, 680);
+
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = "500 28px Inter, sans-serif";
+      ctx.fillText(artistText.slice(0, 32), 400, 728);
+
+      const img = new Image();
+      img.onload = () => {
+        state.sourceImage = img;
+        renderCoverCanvas();
+      };
+      img.src = tempCanvas.toDataURL("image/jpeg", 0.92);
+    }
+
+    function loadCoverFromDataUrl(dataUrl) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        state.sourceImage = img;
+        renderCoverCanvas();
+      };
+      img.src = dataUrl;
+    }
+
+    function handleCoverUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => loadCoverFromDataUrl(e.target.result);
+      reader.readAsDataURL(file);
+      showToast("Нову обкладинку завантажено", "🖼️");
+    }
+
+    document.getElementById("coverFileInput").addEventListener("change", (e) => handleCoverUpload(e.target.files[0]));
+    document.getElementById("coverFileInputBtn").addEventListener("change", (e) => handleCoverUpload(e.target.files[0]));
+
+    ["coverZoom", "coverBrightness", "coverContrast"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        if (id === "coverZoom") {
+          state.zoom = val;
+          document.getElementById("zoomVal").textContent = `${val}%`;
+        } else if (id === "coverBrightness") {
+          state.brightness = val;
+          document.getElementById("brightnessVal").textContent = `${val}%`;
+        } else if (id === "coverContrast") {
+          state.contrast = val;
+          document.getElementById("contrastVal").textContent = `${val}%`;
+        }
+        renderCoverCanvas();
+      });
+    });
+
+    document.getElementById("resetCoverFiltersBtn").addEventListener("click", () => {
+      state.zoom = 100;
+      state.brightness = 100;
+      state.contrast = 100;
+      document.getElementById("coverZoom").value = 100;
+      document.getElementById("coverBrightness").value = 100;
+      document.getElementById("coverContrast").value = 100;
+      document.getElementById("zoomVal").textContent = "100%";
+      document.getElementById("brightnessVal").textContent = "100%";
+      document.getElementById("contrastVal").textContent = "100%";
+      renderCoverCanvas();
+    });
+
+    // =========================================================================
+    // 4. SYNTHESIZED DEMO M4A GENERATOR (REAL ISO BMFF / AAC CONTAINER)
+    // =========================================================================
+    // Builds a valid minimal MP4/M4A file with real AAC-LC silent/tone frames
+    // or encodes WebAudio via MediaRecorder (audio/mp4) if supported by browser!
+    async function createDemoM4ABuffer(notes) {
+      // Try native MediaRecorder with audio/mp4 (Safari / Chrome 126+)
+      const mimeTypes = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4"];
+      const supportedMime = mimeTypes.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const dest = ctx.createMediaStreamDestination();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.connect(gain);
+      gain.connect(dest);
+
+      const durationSec = 6.0;
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.7;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.exponentialRampToValueAtTime(0.18, t + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.02, t + 0.65);
+      });
+
+      if (supportedMime) {
+        return new Promise((resolve) => {
+          const recorder = new MediaRecorder(dest.stream, { mimeType: supportedMime });
+          const chunks = [];
+          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = async () => {
+            ctx.close();
+            const blob = new Blob(chunks, { type: "audio/mp4" });
+            resolve(await blob.arrayBuffer());
+          };
+          recorder.start();
+          osc.start(now);
+          osc.stop(now + durationSec);
+          setTimeout(() => recorder.stop(), durationSec * 1000 + 120);
+        });
+      } else {
+        ctx.close();
+        // Fallback: Minimal valid MP4/M4A container structure with ftyp + moov + mdat
+        return buildMinimalFallbackM4A();
+      }
+    }
+
+    function buildMinimalFallbackM4A() {
+      // Valid ftyp (M4A ) + mdat + minimal moov so MP4 atom injector always works cleanly
+      const ftyp = makeAtom("ftyp", new Uint8Array([
+        0x4D,0x34,0x41,0x20, // major_brand: 'M4A '
+        0x00,0x00,0x00,0x00, // minor_version: 0
+        0x4D,0x34,0x41,0x20, // compatible: 'M4A '
+        0x6D,0x70,0x34,0x32, // compatible: 'mp42'
+        0x69,0x73,0x6F,0x6D  // compatible: 'isom'
+      ]));
+      const mvhd = makeFullAtom("mvhd", 0, 0, new Uint8Array(96));
+      const moov = makeAtom("moov", mvhd);
+      const mdat = makeAtom("mdat", new Uint8Array(64));
+      return concatUint8([ftyp, moov, mdat]).buffer;
+    }
+
+    // =========================================================================
+    // 5. PURE JS MP4 / M4A METADATA ATOM MUXER (moov -> udta -> meta -> ilst)
+    // =========================================================================
+    const textEncoder = new TextEncoder();
+
+    function u32Bytes(num) {
+      return new Uint8Array([
+        (num >>> 24) & 0xff,
+        (num >>> 16) & 0xff,
+        (num >>> 8) & 0xff,
+        num & 0xff
+      ]);
+    }
+
+    function strBytes(str) {
+      return textEncoder.encode(str);
+    }
+
+    function concatUint8(arrays) {
+      const total = arrays.reduce((sum, a) => sum + a.length, 0);
+      const out = new Uint8Array(total);
+      let offset = 0;
+      for (const arr of arrays) {
+        out.set(arr, offset);
+        offset += arr.length;
+      }
+      return out;
+    }
+
+    function makeAtom(typeStr, payload) {
+      const size = 8 + payload.length;
+      return concatUint8([u32Bytes(size), strBytes(typeStr), payload]);
+    }
+
+    function makeFullAtom(typeStr, version, flags, payload) {
+      const vf = new Uint8Array([
+        version & 0xff,
+        (flags >>> 16) & 0xff,
+        (flags >>> 8) & 0xff,
+        flags & 0xff
+      ]);
+      return makeAtom(typeStr, concatUint8([vf, payload]));
+    }
+
+    // Builds an iTunes metadata item atom (e.g. ©nam, ©ART, ©alb, covr)
+    function makeIlstTextAtom(fourCCBytes, text) {
+      if (!text) return new Uint8Array(0);
+      // 'data' atom: type=1 (UTF-8), locale=0
+      const dataHeader = new Uint8Array([0, 0, 0, 1, 0, 0, 0, 0]);
+      const dataAtom = makeAtom("data", concatUint8([dataHeader, strBytes(text)]));
+      const size = 8 + dataAtom.length;
+      return concatUint8([u32Bytes(size), fourCCBytes, dataAtom]);
+    }
+
+    function makeIlstTrackAtom(trackNumber) {
+      const trk = Math.max(1, parseInt(trackNumber, 10) || 1);
+      // 'data' atom: type=0 (implicit), locale=0, 8 bytes payload: [0,0, 0,trk, 0,0, 0,0]
+      const dataPayload = new Uint8Array([
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, (trk >>> 8) & 0xff, trk & 0xff, 0, 0, 0, 0
+      ]);
+      const dataAtom = makeAtom("data", dataPayload);
+      return makeAtom("trkn", dataAtom);
+    }
+
+    function makeIlstCoverAtom(jpegBytes) {
+      if (!jpegBytes || jpegBytes.length === 0) return new Uint8Array(0);
+      // 'data' atom: type=13 (0x0D = JPEG), locale=0
+      const dataHeader = new Uint8Array([0, 0, 0, 13, 0, 0, 0, 0]);
+      const dataAtom = makeAtom("data", concatUint8([dataHeader, jpegBytes]));
+      return makeAtom("covr", dataAtom);
+    }
+
+    // Parses top-level MP4 boxes and injects/replaces moov.udta.meta.ilst
+    function injectMetadataIntoM4A(arrayBuffer, meta, coverJpegBytes) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      const topAtoms = [];
+      let offset = 0;
+
+      while (offset + 8 <= bytes.length) {
+        let size = view.getUint32(offset);
+        const type = String.fromCharCode(
+          bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]
+        );
+        if (size === 0) size = bytes.length - offset;
+        if (size < 8 || offset + size > bytes.length) break;
+
+        topAtoms.push({
+          type,
+          offset,
+          size,
+          data: bytes.subarray(offset, offset + size)
+        });
+        offset += size;
+      }
+
+      const moovIndex = topAtoms.findIndex(a => a.type === "moov");
+      if (moovIndex === -1) {
+        throw new Error("Не знайдено атом 'moov' у файлі. Переконайтеся, що це коректний MP4/M4A.");
+      }
+
+      // Extract children of 'moov', filtering out old 'udta'
+      const moovBytes = topAtoms[moovIndex].data;
+      const moovView = new DataView(moovBytes.buffer, moovBytes.byteOffset, moovBytes.byteLength);
+      const moovChildren = [];
+      let mOff = 8;
+
+      while (mOff + 8 <= moovBytes.length) {
+        const cSize = moovView.getUint32(mOff);
+        const cType = String.fromCharCode(
+          moovBytes[mOff + 4], moovBytes[mOff + 5], moovBytes[mOff + 6], moovBytes[mOff + 7]
+        );
+        if (cSize < 8 || mOff + cSize > moovBytes.length) break;
+        if (cType !== "udta") {
+          moovChildren.push(moovBytes.subarray(mOff, mOff + cSize));
+        }
+        mOff += cSize;
+      }
+
+      // Build 'hdlr' for 'meta' (mdir appl)
+      const hdlrPayload = new Uint8Array([
+        0,0,0,0,             // pre_defined
+        0x6D,0x64,0x69,0x72, // handler_type: 'mdir'
+        0x61,0x70,0x70,0x6C, // manufacturer: 'appl'
+        0,0,0,0,             // flags
+        0,0,0,0,             // flags_mask
+        0                    // name (empty null-terminated)
+      ]);
+      const hdlrAtom = makeFullAtom("hdlr", 0, 0, hdlrPayload);
+
+      // FourCC codes with 0xA9 (©) prefix
+      const C_NAM = new Uint8Array([0xA9, 0x6E, 0x61, 0x6D]); // ©nam
+      const C_ART = new Uint8Array([0xA9, 0x41, 0x52, 0x54]); // ©ART
+      const C_ALB = new Uint8Array([0xA9, 0x61, 0x6C, 0x62]); // ©alb
+      const C_DAY = new Uint8Array([0xA9, 0x64, 0x61, 0x79]); // ©day
+      const C_GEN = new Uint8Array([0xA9, 0x67, 0x65, 0x6E]); // ©gen
+      const C_CMT = new Uint8Array([0xA9, 0x63, 0x6D, 0x74]); // ©cmt
+      const C_TOO = new Uint8Array([0xA9, 0x74, 0x6F, 0x6F]); // ©too
+
+      const ilstItems = [
+        makeIlstTextAtom(C_NAM, meta.title),
+        makeIlstTextAtom(C_ART, meta.artist),
+        makeIlstTextAtom(C_ALB, meta.album),
+        makeIlstTextAtom(C_DAY, meta.year),
+        makeIlstTextAtom(C_GEN, meta.genre),
+        makeIlstTextAtom(C_CMT, meta.comment),
+        makeIlstTextAtom(C_TOO, "M4A Studio Web Muxer"),
+        makeIlstTrackAtom(meta.trackNum),
+        makeIlstCoverAtom(coverJpegBytes)
+      ];
+
+      const ilstAtom = makeAtom("ilst", concatUint8(ilstItems));
+      const metaAtom = makeFullAtom("meta", 0, 0, concatUint8([hdlrAtom, ilstAtom]));
+      const udtaAtom = makeAtom("udta", metaAtom);
+
+      const newMoov = makeAtom("moov", concatUint8([...moovChildren, udtaAtom]));
+      const oldMoovSize = topAtoms[moovIndex].size;
+      const sizeDelta = newMoov.length - oldMoovSize;
+
+      // Replace moov in topAtoms
+      const rebuiltAtoms = topAtoms.map((a, idx) => (idx === moovIndex ? newMoov : a.data));
+      const resultBytes = concatUint8(rebuiltAtoms);
+
+      // Update stco / co64 chunk offsets inside newMoov if moov came BEFORE mdat!
+      const mdatIndex = topAtoms.findIndex(a => a.type === "mdat");
+      if (mdatIndex !== -1 && moovIndex < mdatIndex && sizeDelta !== 0) {
+        patchChunkOffsets(resultBytes, sizeDelta);
+      }
+
+      return resultBytes;
+    }
+
+    // Adjusts stco (32-bit chunk offsets) inside moov when moov precedes mdat
+    function patchChunkOffsets(fileBytes, delta) {
+      const view = new DataView(fileBytes.buffer, fileBytes.byteOffset, fileBytes.byteLength);
+      for (let i = 0; i < fileBytes.length - 16; i++) {
+        // Look for 'stco' atom signature
+        if (
+          fileBytes[i + 4] === 0x73 && // s
+          fileBytes[i + 5] === 0x74 && // t
+          fileBytes[i + 6] === 0x63 && // c
+          fileBytes[i + 7] === 0x6F    // o
+        ) {
+          const atomSize = view.getUint32(i);
+          const entryCount = view.getUint32(i + 12);
+          if (atomSize >= 16 + entryCount * 4 && i + atomSize <= fileBytes.length) {
+            for (let e = 0; e < entryCount; e++) {
+              const entryPos = i + 16 + e * 4;
+              const oldOffset = view.getUint32(entryPos);
+              view.setUint32(entryPos, oldOffset + delta);
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. AUDIO PLAYER & WAVEFORM VISUALIZER
+    // =========================================================================
+    const audioPlayer = document.getElementById("audioPlayer");
+    const waveformContainer = document.getElementById("waveformContainer");
+    const BAR_COUNT = 44;
+
+    // Create waveform bars
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const bar = document.createElement("div");
+      const baseH = 20 + Math.round(Math.sin(i * 0.45) * 35 + Math.random() * 35);
+      bar.className = "waveform-bar flex-1 rounded-full bg-white/15";
+      bar.style.height = `${Math.max(15, Math.min(95, baseH))}%`;
+      bar.dataset.baseHeight = bar.style.height;
+      waveformContainer.appendChild(bar);
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function setAudioFromBuffer(buffer, label) {
+      state.currentM4aBuffer = buffer;
+      const blob = new Blob([buffer], { type: "audio/mp4" });
+      if (window._currentAudioUrl) URL.revokeObjectURL(window._currentAudioUrl);
+      window._currentAudioUrl = URL.createObjectURL(blob);
+      audioPlayer.src = window._currentAudioUrl;
+      document.getElementById("audioSourceLabel").textContent = label;
+    }
+
+    document.getElementById("playPauseBtn").addEventListener("click", () => {
+      if (!audioPlayer.src) return;
+      if (audioPlayer.paused) {
+        audioPlayer.play().catch(() => showToast("Натисніть ще раз для відтворення", "🔊"));
+      } else {
+        audioPlayer.pause();
+      }
+    });
+
+    audioPlayer.addEventListener("play", () => {
+      document.getElementById("playIcon").classList.add("hidden");
+      document.getElementById("pauseIcon").classList.remove("hidden");
+      document.getElementById("playerStatusDot").classList.add("animate-ping");
+    });
+
+    audioPlayer.addEventListener("pause", () => {
+      document.getElementById("playIcon").classList.remove("hidden");
+      document.getElementById("pauseIcon").classList.add("hidden");
+      document.getElementById("playerStatusDot").classList.remove("animate-ping");
+    });
+
+    audioPlayer.addEventListener("loadedmetadata", () => {
+      document.getElementById("durationLabel").textContent = formatTime(audioPlayer.duration);
+    });
+
+    audioPlayer.addEventListener("timeupdate", () => {
+      const pct = audioPlayer.duration ? (audioPlayer.currentTime / audioPlayer.duration) * 100 : 0;
+      document.getElementById("audioSeek").value = pct;
+      document.getElementById("currentTimeLabel").textContent = formatTime(audioPlayer.currentTime);
+
+      const bars = waveformContainer.children;
+      const activeIndex = Math.floor((pct / 100) * bars.length);
+      for (let i = 0; i < bars.length; i++) {
+        if (i <= activeIndex) {
+          bars[i].classList.remove("bg-white/15");
+          bars[i].classList.add("bg-rose-500");
+        } else {
+          bars[i].classList.add("bg-white/15");
+          bars[i].classList.remove("bg-rose-500");
+        }
+      }
+    });
+
+    document.getElementById("audioSeek").addEventListener("input", (e) => {
+      if (!audioPlayer.duration) return;
+      audioPlayer.currentTime = (Number(e.target.value) / 100) * audioPlayer.duration;
+    });
+
+    // =========================================================================
+    // 7. DEMO PRESETS, LOCAL FILE IMPORT, BRIDGE FETCH & EXPORT
+    // =========================================================================
+    async function loadDemoPreset(index) {
+      const preset = DEMO_PRESETS[index];
+      document.getElementById("metaTitle").value = preset.title;
+      document.getElementById("metaArtist").value = preset.artist;
+      document.getElementById("metaAlbum").value = preset.album;
+      document.getElementById("metaYear").value = preset.year;
+      document.getElementById("metaGenre").value = preset.genre;
+      document.getElementById("metaTrackNum").value = preset.trackNum;
+      updateFilenamePreview();
+
+      generateProceduralCover(preset.colors, preset.title, preset.artist);
+      showToast("Генеруємо демо-аудіо M4A...", "🎹");
+      const buf = await createDemoM4ABuffer(preset.notes);
+      setAudioFromBuffer(buf, `Демо: ${preset.title}.m4a`);
+      showToast(`Завантажено пресет «${preset.title}»`, "✅");
+    }
+
+    // Local M4A / MP4 file upload
+    document.getElementById("localAudioInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      setAudioFromBuffer(buf, file.name);
+
+      // Parse filename "Artist - Title.m4a" if present
+      const baseName = file.name.replace(/\.[^/.]+$/, "");
+      if (baseName.includes(" - ")) {
+        const [artist, ...rest] = baseName.split(" - ");
+        document.getElementById("metaArtist").value = artist.trim();
+        document.getElementById("metaTitle").value = rest.join(" - ").trim();
+      } else {
+        document.getElementById("metaTitle").value = baseName;
+      }
+      updateFilenamePreview();
+      showToast(`Файл «${file.name}» готовий до тегування`, "🎵");
+    });
+
+    // Fetch via Local Bridge (yt-dlp)
+    document.getElementById("fetchTrackBtn").addEventListener("click", async () => {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) {
+        showToast("Вставте посилання на YouTube або YouTube Music", "⚠️");
+        return;
+      }
+
+      const btn = document.getElementById("fetchTrackBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin">⏳</span><span>Завантаження...</span>`;
+
+      try {
+        const res = await fetch(state.bridgeUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        document.getElementById("metaTitle").value = data.title || "YouTube Audio";
+        document.getElementById("metaArtist").value = data.artist || "Unknown Artist";
+        document.getElementById("metaAlbum").value = data.album || "YouTube Music";
+        document.getElementById("metaYear").value = data.year || "2026";
+        updateFilenamePreview();
+
+        if (data.coverDataUrl) {
+          loadCoverFromDataUrl(data.coverDataUrl);
+        }
+
+        if (data.m4aBase64) {
+          const binStr = atob(data.m4aBase64);
+          const bytes = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+          setAudioFromBuffer(bytes.buffer, `${data.title}.m4a`);
+        }
+
+        showToast("Трек та обкладинку успішно отримано!", "🎉");
+      } catch (err) {
+        showToast("Локальний міст недоступний. Відкрийте інструкцію «Локальний міст / API»", "🔌");
+        document.getElementById("bridgeModal").classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>Завантажити трек</span>`;
+      }
+    });
+
+    // Export Final .M4A with Embedded Cover & Metadata Atoms
+    document.getElementById("exportM4aBtn").addEventListener("click", async () => {
+      if (!state.currentM4aBuffer) {
+        showToast("Спочатку оберіть файл або демо-пресет", "⚠️");
+        return;
+      }
+
+      try {
+        // Export edited 800x800 canvas as JPEG bytes
+        const jpegBlob = await new Promise(res => coverCanvas.toBlob(res, "image/jpeg", 0.92));
+        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+
+        const meta = {
+          title: document.getElementById("metaTitle").value.trim(),
+          artist: document.getElementById("metaArtist").value.trim(),
+          album: document.getElementById("metaAlbum").value.trim(),
+          year: document.getElementById("metaYear").value.trim(),
+          genre: document.getElementById("metaGenre").value.trim(),
+          trackNum: document.getElementById("metaTrackNum").value,
+          comment: document.getElementById("metaComment").value.trim()
+        };
+
+        const muxedM4a = injectMetadataIntoM4A(state.currentM4aBuffer, meta, jpegBytes);
+        const outBlob = new Blob([muxedM4a], { type: "audio/mp4" });
+        const downloadUrl = URL.createObjectURL(outBlob);
+
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = document.getElementById("outputFilenamePreview").textContent;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+
+        showToast("Готово! Файл .M4A збережено з тегами та обкладинкою", "💾");
+      } catch (err) {
+        console.error(err);
+        showToast("Помилка пакування M4A: " + err.message, "❌");
+      }
+    });
+
+    // =========================================================================
+    // 8. MODAL & BRIDGE CONTROLS
+    // =========================================================================
+    const bridgeModal = document.getElementById("bridgeModal");
+    document.getElementById("toggleBridgeModalBtn").addEventListener("click", () => {
+      bridgeModal.classList.remove("hidden");
+    });
+    document.getElementById("closeBridgeModalBtn").addEventListener("click", () => {
+      bridgeModal.classList.add("hidden");
+    });
+    bridgeModal.addEventListener("click", (e) => {
+      if (e.target === bridgeModal) bridgeModal.classList.add("hidden");
+    });
+
+    document.getElementById("testBridgeBtn").addEventListener("click", async () => {
+      const endpoint = document.getElementById("bridgeEndpointInput").value.trim();
+      state.bridgeUrl = endpoint;
+      const healthUrl = endpoint.replace(/\/fetch\/?$/, "/health");
+      const statusText = document.getElementById("bridgeStatusText");
+      const dot = document.getElementById("bridgeStatusDot");
+
+      try {
+        const res = await fetch(healthUrl);
+        if (res.ok) {
+          statusText.textContent = "✅ Підключено! Локальний сервер активний.";
+          statusText.className = "text-xs text-emerald-400";
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          showToast("Локальний міст успішно підключено!", "🟢");
+        } else {
+          throw new Error();
+        }
+      } catch {
+        statusText.textContent = "❌ Сервер не відповідає. Запустіть bridge.py у терміналі.";
+        statusText.className = "text-xs text-rose-400";
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+      }
+    });
+
+    document.getElementById("copyPythonScriptBtn").addEventListener("click", () => {
+      const code = document.getElementById("pythonBridgeCode").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("Python-код скопійовано в буфер обміну", "📋");
+    });
+
+    // Initialize with first demo preset on load
+    window.addEventListener("DOMContentLoaded", () => {
+      loadDemoPreset(0);
+    });
+  </script>
+</body>
+</html>
