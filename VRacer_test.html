@@ -1562,7 +1562,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 13.12.2026 18:55)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 15.12.2026 22:50)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5296,7 +5296,7 @@ function gpsOnErr(err){
 }
 // 10.12.2026: режими GPS. 'r' — червоний (СТАРТ ЗАВЖДИ ТАКИЙ): без стеження, лише разова грубa позиція раз на 10 хв для погоди/вітру/повітря/висоти;
 // 'y' — жовтий: стеження, але фікси обробляються раз на 5 с (радари, навігація, запис); 'g' — зелений: безперервно (як раніше).
-let GPSM='r', GPSU='r', GPSWHY='', _gpsYLastTs=0, _gpsRedAt=0, _gpsRedBusy=false;
+let GPSM='r', GPSU=((function(){ try{ const m=lg('gps_user_mode'); return (m==='r'||m==='y'||m==='g')?m:'r'; }catch(e){ return 'r'; } })()), GPSWHY='', _gpsYLastTs=0, _gpsRedAt=0, _gpsRedBusy=false;
 function gpsRedEnsure(force){
   if(GPSM!=='r'||!navigator.geolocation||_gpsRedBusy) return;
   const n=Date.now();
@@ -5343,6 +5343,7 @@ function gpsAuto(force){
 setInterval(function(){ try{ gpsAuto(false); }catch(e){} }, 1000);
 function toggleGpsBtn(){
   GPSU = GPSU==='r' ? 'y' : (GPSU==='y' ? 'g' : 'r');
+  try{ ls('gps_user_mode',GPSU); }catch(e){}   // 15.12.2026: вибраний режим GPS запам'ятовується між запусками
   gpsAuto(false); updateGpsBtnUI();
   const nm = GPSU==='r' ? 'економний (червоний)' : (GPSU==='y' ? 'раз на 5 с (жовтий)' : 'безперервно (зелений)');
   sht('GPS: '+nm + (GPSWHY ? ' — зараз зелений примусово ('+GPSWHY+')' : ''));
