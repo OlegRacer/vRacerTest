@@ -1544,6 +1544,7 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-tv>span:first-child{display:inline-block;min-width:4.3ch;text-align:left;}
 #sportDash .sd-tv>s{display:inline-block;min-width:2.4ch;}
 #sportDash .sd-t:nth-child(-n+3) .sd-tv{justify-content:flex-end;}
+#sportDash .sd-t:nth-child(-n+3) .sd-th{flex-direction:row-reverse;}
 #sportDash .sd-t:nth-child(-n+3) .sd-tv>span:first-child{text-align:right;}
 #sportDash .sd-tb{height:4px;border-radius:2px;background:rgba(255,255,255,.12);}
 #sportDash .sd-tb i{display:block;height:4px;border-radius:2px;width:0;background:#b9e47a;}
@@ -1562,6 +1563,8 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
   #sportDash .sd-bot .sd-c{flex:1 1 calc(50% - 4px);height:64px;}
   #sportDash .sd-bot .sd-wx{flex:1 1 100%;}
   #sportDash .sd-t:nth-child(-n+3) .sd-tv{justify-content:flex-start;}
+  #sportDash .sd-t:nth-child(-n+3) .sd-th{flex-direction:row;}
+  #sportDash .sd-t:nth-child(odd) .sd-th{flex-direction:row-reverse;}
   #sportDash .sd-t:nth-child(-n+3) .sd-tv>span:first-child{text-align:left;}
   #sportDash .sd-t:nth-child(odd) .sd-tv{justify-content:flex-end;}
   #sportDash .sd-t:nth-child(odd) .sd-tv>span:first-child{text-align:right;}
@@ -1573,10 +1576,9 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-sd{font-family:ui-monospace,Menlo,monospace;font-size:clamp(11px,3.4cqh,16px);color:#ffc542;font-weight:700;white-space:nowrap;}
 #sportDash .sd-wx{container-type:inline-size;flex:2.8;flex-direction:row;align-items:stretch;gap:2px;padding:4px 4px;}
 #sportDash .sd-wb{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;padding:2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;touch-action:manipulation;font:inherit;--wc:#6b7280;--wu:#6b7280;}
-#sportDash .sd-wb .wl{font-size:clamp(10px,3vh,14px);font-weight:700;letter-spacing:.05em;color:var(--wc);padding-bottom:3px;border-bottom:2px solid var(--wc);text-transform:uppercase;white-space:nowrap;}
-#sportDash .sd-wb .wv{font-family:ui-monospace,Menlo,monospace;font-size:clamp(15px,5.2vh,30px);font-size:clamp(15px,8cqw,30px);font-weight:700;line-height:1;color:#9aa39a;min-height:1em;display:flex;align-items:center;letter-spacing:-.02em;}
-#sportDash .sd-wb .wv[data-t='1']{font-size:clamp(12px,5.4cqw,22px);}
-#sportDash .sd-wb.on .wv{color:var(--wu);}
+#sportDash .sd-wb .wl{font-size:clamp(10px,3vh,14px);font-weight:700;letter-spacing:.05em;color:#fff;padding-bottom:3px;border-bottom:2px solid var(--wc);text-transform:uppercase;white-space:nowrap;}
+#sportDash .sd-wb .wv{font-family:ui-monospace,Menlo,monospace;font-size:clamp(12px,5.4cqw,22px);font-weight:700;line-height:1;color:#9aa39a;min-height:1em;display:flex;align-items:center;letter-spacing:-.02em;}
+#sportDash .sd-wb.on .wv{color:#fff;}
 #sportDash .sd-wb .wv svg{width:1.1em;height:1.1em;}
 /* Скло */
 html.th-glass #sportDash{background:radial-gradient(120% 90% at 50% 0%,#15181d 0%,#08090b 62%);}
@@ -1637,7 +1639,7 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 07:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 07:35)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
