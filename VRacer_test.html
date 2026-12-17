@@ -1549,12 +1549,6 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-c span{font-size:12px;font-weight:600;letter-spacing:.16em;color:#9aa39a;white-space:nowrap;}
 #sportDash .sd-c b{font-family:ui-monospace,Menlo,monospace;font-size:clamp(18px,5.4vh,32px);font-weight:700;line-height:1.1;white-space:nowrap;}
 #sportDash .sd-c b s{text-decoration:none;font-size:.58em;font-weight:500;color:#9aa39a;margin-left:4px;}
-#sportDash .sd-cam{flex:1.6;flex-direction:row;align-items:center;gap:12px;}
-#sportDash .sd-cam.on{background:rgba(255,183,77,.7);}
-#sportDash .sd-cam.on span{color:#fff;}
-#sportDash .sd-sign{width:44px;height:44px;flex:none;box-sizing:border-box;border-radius:50%;border:5px solid #e53935;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;visibility:hidden;}
-#sportDash .sd-cam.on .sd-sign{visibility:visible;}
-#sportDash .sd-cam .sd-cd{margin-left:auto;text-align:right;}
 @media (orientation:portrait){
   #sportDash .sd-main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.9fr) repeat(3,minmax(0,1fr));}
   #sportDash .sd-gauge{grid-column:1/3;grid-row:1;}
@@ -1562,8 +1556,19 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
   #sportDash .sd-spd{top:30%;}
   #sportDash .sd-bot{flex-wrap:wrap;height:auto;}
   #sportDash .sd-bot .sd-c{flex:1 1 calc(50% - 4px);height:64px;}
-  #sportDash .sd-bot .sd-cam{flex:1 1 100%;}
+  #sportDash .sd-bot .sd-wx{flex:1 1 100%;}
 }
+#sportDash .sd-sp{position:relative;display:block;}
+#sportDash .sd-sg{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:min(3cqw,16px);display:none;flex-direction:column;align-items:center;gap:4px;font-style:normal;font-weight:700;letter-spacing:0;line-height:1;pointer-events:none;}
+#sportDash .sd-sg.on{display:flex;}
+#sportDash .sd-sign{width:clamp(48px,20cqh,92px);height:clamp(48px,20cqh,92px);box-sizing:border-box;border-radius:50%;border:clamp(5px,2cqh,9px) solid #e53935;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(18px,7cqh,34px);font-weight:800;letter-spacing:-.04em;}
+#sportDash .sd-sd{font-family:ui-monospace,Menlo,monospace;font-size:clamp(11px,3.4cqh,16px);color:#ffc542;font-weight:700;white-space:nowrap;}
+#sportDash .sd-wx{flex:2.8;flex-direction:row;align-items:stretch;gap:2px;padding:4px 4px;}
+#sportDash .sd-wb{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;padding:2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;touch-action:manipulation;font:inherit;--wc:#6b7280;--wu:#6b7280;}
+#sportDash .sd-wb .wl{font-size:clamp(10px,3vh,14px);font-weight:700;letter-spacing:.05em;color:var(--wc);padding-bottom:3px;border-bottom:2px solid var(--wc);text-transform:uppercase;white-space:nowrap;}
+#sportDash .sd-wb .wv{font-family:ui-monospace,Menlo,monospace;font-size:clamp(17px,5.2vh,30px);font-weight:700;line-height:1;color:#9aa39a;min-height:1em;display:flex;align-items:center;}
+#sportDash .sd-wb.on .wv{color:var(--wu);}
+#sportDash .sd-wb .wv svg{width:1.1em;height:1.1em;}
 /* Скло */
 html.th-glass #sportDash{background:radial-gradient(120% 90% at 50% 0%,#15181d 0%,#08090b 62%);}
 html.th-glass #sportDash .sd-t,html.th-glass #sportDash .sd-c{border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);}
@@ -1573,7 +1578,6 @@ html.th-glass #sportDash .sd-t[data-s=lime]{box-shadow:inset 0 -1px 0 rgba(185,2
 html.th-glass #sportDash .sd-t[data-s=amber] .sd-th,html.th-glass #sportDash .sd-t[data-s=red] .sd-th,html.th-glass #sportDash .sd-t[data-s=blue] .sd-th{color:rgb(var(--c));}
 html.th-glass #sportDash .sd-t[data-s=lime] .sd-tb i{background:#b9e47a;}
 html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--c));}
-html.th-glass #sportDash .sd-cam.on{background:linear-gradient(to top,rgba(255,211,63,.5) 0%,rgba(255,211,63,.24) 32%,rgba(255,211,63,.06) 66%,rgba(255,211,63,0) 100%),rgba(255,255,255,.05);box-shadow:inset 0 -1px 0 rgba(255,211,63,.9),inset 0 1px 0 rgba(255,255,255,.2);}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1624,7 +1628,7 @@ html.th-glass #sportDash .sd-cam.on{background:linear-gradient(to top,rgba(255,2
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 01:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 06:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22452,12 +22456,24 @@ function sportBuild(){
   ['gl','ga','gr'].forEach(function(c){ h+='<path class="sd-'+c+'d" fill="none" stroke-width="14" stroke-dasharray="7 3"/><path class="sd-'+c+'" fill="none" stroke-width="14" stroke-dasharray="7 3"/>'; });
   h+='<g font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
   for(let k=0;k<=10;k++){ const a=(150+24*k)*Math.PI/180; h+='<text x="'+(180+118*Math.cos(a)).toFixed(1)+'" y="'+(180+118*Math.sin(a)).toFixed(1)+'">'+k+'</text>'; }
-  h+='</g></svg><div class="sd-spd"><b class="sd-sp">--</b><u>КМ/ГОД</u><em><span class="sd-rp">0</span><s>об/хв</s></em></div></div><div class="sd-tiles">';
+  h+='</g></svg><div class="sd-spd"><b class="sd-sp"><span class="sd-sg"><span class="sd-sign">--</span><span class="sd-sd"></span></span><span class="sd-spv">--</span></b><u>КМ/ГОД</u><em><span class="sd-rp">0</span><s>об/хв</s></em></div></div><div class="sd-tiles">';
   for(let i=0;i<6;i++) h+='<div class="sd-t" data-s="lime"><div class="sd-th"><span></span><span></span></div><div class="sd-tv"><span></span><s></s></div><div class="sd-tb"><i></i></div></div>';
   h+='</div></div><div class="sd-bot"><div class="sd-c"><span>ПОЇЗДКА</span><b class="sd-d">0.0<s>км</s></b></div><div class="sd-c"><span>ЧАС</span><b class="sd-tm">00:00</b></div><div class="sd-c"><span>МАКС</span><b class="sd-mx">0<s>км/год</s></b></div><div class="sd-c"><span>ВИСОТА · GPS</span><b class="sd-al">--<s>м</s></b></div>';
-  h+='<div class="sd-c sd-cam"><div class="sd-sign">--</div><span>КАМЕРА</span><b class="sd-cd">--</b></div></div>';
+  h+='<div class="sd-c sd-wx">';
+  [['rain','Дощ','#3b82f6'],['wind','Вітер','#37e0e6'],['tmp','Темпер.','#ff9f43'],['air','Повітря','#4ade80']].forEach(function(w){ h+='<button type="button" class="sd-wb" data-k="'+w[0]+'" data-c="'+w[2]+'"><span class="wl">'+w[1]+'</span><span class="wv"></span></button>'; });
+  h+='</div></div>';
   el.innerHTML=h;
   SPORT.led=[];
+  [].slice.call(el.querySelectorAll('.sd-wb')).forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation(); const k=b.getAttribute('data-k');
+      try{
+        if((k==='rain' && !MapCfg.nowEnabled || k==='wind' && !MapCfg.windEnabled) && !getCwaApiKey()){ sht('ℹ️ Ключ CWA: введіть у Налаштування → Карта'); return; }
+        if(k==='rain') toggleNowRadar(); else if(k==='wind') toggleWindLayer(); else if(k==='tmp') toggleTmpLayer(); else toggleAirLayer();
+      }catch(err){}
+      setTimeout(function(){ try{ sportWxSync(); }catch(e2){} },80);
+    });
+  });
   SPORT.tileEls=[].slice.call(el.querySelectorAll('.sd-t'));
   SPORT.built=true;
 }
@@ -22495,7 +22511,7 @@ function sportTick(){
   });
   const n=Math.round(f*15);
   SPORT.led.forEach(function(d,i){ const col=(i/15<g1)?L:((i/15<g2)?A:R); d.style.background=i<n?col:''; d.style.boxShadow=i<n?'0 0 8px '+col+'99':''; });
-  el.querySelector('.sd-sp').textContent=isNaN(spd)?'--':String(Math.round(spd));
+  el.querySelector('.sd-spv').textContent=isNaN(spd)?'--':String(Math.round(spd));
   el.querySelector('.sd-rp').textContent=String(Math.round(rpm)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   SPORT.tileEls.forEach(function(t,i){
     const k=SPORT.tiles[i], p=P[k]; if(!p) return;
@@ -22510,10 +22526,28 @@ function sportTick(){
   el.querySelector('.sd-tm').textContent=(hh?hh+':'+String(mm).padStart(2,'0'):String(mm).padStart(2,'0'))+':'+String(ss).padStart(2,'0');
   el.querySelector('.sd-mx').firstChild.textContent=String(Math.round(SPORT.max));
   const alt=parseFloat(V.Alt); el.querySelector('.sd-al').firstChild.textContent=isNaN(alt)?'--':String(Math.round(alt));
-  const cam=el.querySelector('.sd-cam'), on=!!(typeof _nearestCam!=='undefined' && _nearestCam && GPSM!=='r');
-  cam.classList.toggle('on',on);
-  cam.querySelector('.sd-sign').textContent=on?String(_nearestCam.limit):'--';
-  const cd=cam.querySelector('.sd-cd'); cd.textContent=on&&_camDist!=null?Math.round(_camDist)+' м':'--';
+  const sg=el.querySelector('.sd-sg'), on=!!(typeof _nearestCam!=='undefined' && _nearestCam && GPSM!=='r');
+  sg.classList.toggle('on',on);
+  if(on){ sg.querySelector('.sd-sign').textContent=String(_nearestCam.limit); sg.querySelector('.sd-sd').textContent=(_camDist!=null?Math.round(_camDist)+' м':''); }
+  if(((SPORT.n=(SPORT.n||0)+1)%8)===0) sportWxSync();
+}
+function sportWxSync(){
+  // дані й кольори — як у плитці «Погода» (wxtSync): час радара/вітру, температура, AQI; клік перемикає ті самі шари карти
+  const el=document.getElementById('sportDash'); if(!el) return;
+  [].slice.call(el.querySelectorAll('.sd-wb')).forEach(function(b){
+    const k=b.getAttribute('data-k'), wv=b.querySelector('.wv'), col=b.getAttribute('data-c');
+    let on=false,val=null,lvl=null;
+    try{
+      if(k==='rain'){ on=!!MapCfg.nowEnabled; if(on && CWA.vals) val=cwaTimeLabel()||null; }
+      else if(k==='wind'){ on=!!MapCfg.windEnabled; if(on && WIND.st.length) val=windTimeLabel()||null; }
+      else if(k==='tmp'){ on=!!MapCfg.tmpEnabled; if(on){ if(TMP.now!=null){ val=String(Math.round(TMP.now)); lvl=tmpCol(TMP.now)[0]; } else val='…'; } }
+      else { on=!!MapCfg.airEnabled; if(on){ const n=aqNearest(), a=n?n.s.aqi:(AQ.model?AQ.model.aqi:null); if(a!=null){ val=String(a); lvl=aqCol(a)[0]; } } }
+    }catch(e){}
+    b.classList.toggle('on',on);
+    b.style.setProperty('--wc',on?col:'#6b7280'); b.style.setProperty('--wu',on?(lvl||col):'#6b7280');
+    if(val!=null){ if(wv.textContent!==val) wv.textContent=val; }
+    else if(wv.getAttribute('data-i')!==k){ wv.innerHTML=WXT_ICONS[k]; wv.setAttribute('data-i',k); }
+  });
 }
 function sportSet(on){
   SPORT.on=!!on; ls('sport_on',SPORT.on);
