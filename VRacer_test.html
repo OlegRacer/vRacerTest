@@ -1514,7 +1514,7 @@ html.th-glass #gpsBtnTop.gps-r,html.th-glass .pill.go,html.th-glass .pill.locked
   background:linear-gradient(to top,rgba(var(--pc),.62) 0%,rgba(var(--pc),.32) 30%,rgba(var(--pc),.10) 65%,rgba(var(--pc),0) 100%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;
   box-shadow:inset 0 -1px 0 rgba(var(--pc),.9),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.06)!important;}
 /* ===== 17.12.2026: СПОРТ-РЕЖИМ (html.sport-on): повноекранний спортивний дашборд поверх звичайних плиток. Верхня панель лишається. ===== */
-#sportDash{display:none;position:fixed;left:0;right:0;bottom:0;top:var(--sp-top,46px);z-index:20;background:#000;color:#f2f4f0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;flex-direction:column;gap:8px;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;}
+#sportDash{display:none;position:fixed;left:0;right:0;bottom:0;top:var(--sp-top,46px);z-index:20;background:#000;color:#f2f4f0;padding:8px 10px 4px;box-sizing:border-box;flex-direction:column;gap:8px;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
 html.sport-on #sportDash{display:flex;}
 body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-led{display:flex;gap:4px;height:12px;flex:none;}
@@ -1528,7 +1528,7 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-spd em{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:min(6cqh,4.6cqw);font-weight:700;margin-top:.5em;}
 #sportDash .sd-spd em s{text-decoration:none;font-size:.62em;font-weight:500;color:#9aa39a;margin-left:.4em;}
 #sportDash .sd-tiles{display:contents;}
-#sportDash .sd-t{--c:185,228,122;min-width:0;min-height:0;box-sizing:border-box;border-radius:9px;padding:6px 12px 9px;background:#151517;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
+#sportDash .sd-t{--c:185,228,122;container-type:size;min-width:0;min-height:0;box-sizing:border-box;border-radius:9px;padding:6px 12px 9px;background:#151517;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
 #sportDash .sd-t:nth-child(-n+3){grid-column:1;}
 #sportDash .sd-t:nth-child(n+4){grid-column:3;}
 #sportDash .sd-t:nth-child(3n+1){grid-row:1;}
@@ -1537,22 +1537,22 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-t[data-s=amber]{--c:255,183,77;background:rgba(255,183,77,.7);}
 #sportDash .sd-t[data-s=red]{--c:255,77,77;background:rgba(255,77,77,.85);}
 #sportDash .sd-t[data-s=blue]{--c:59,130,246;background:rgba(59,130,246,.7);}
-#sportDash .sd-th{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:700;letter-spacing:.14em;font-size:12px;color:#d6dccf;white-space:nowrap;}
+#sportDash .sd-th{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:700;letter-spacing:.14em;font-size:13px;color:#d6dccf;white-space:nowrap;}
 #sportDash .sd-th span:last-child{font-size:10px;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.62);}
-#sportDash .sd-tv{font-family:ui-monospace,Menlo,monospace;font-weight:700;line-height:1;font-size:clamp(20px,5.2vh,34px);display:flex;align-items:baseline;gap:5px;}
+#sportDash .sd-tv{font-family:ui-monospace,Menlo,monospace;font-weight:700;line-height:1;font-size:clamp(24px,5.2vh,34px);font-size:clamp(26px,50cqh,70px);display:flex;align-items:baseline;gap:6px;}
 #sportDash .sd-tv s{text-decoration:none;font-family:inherit;font-size:.45em;font-weight:600;color:rgba(255,255,255,.6);}
 #sportDash .sd-tb{height:4px;border-radius:2px;background:rgba(255,255,255,.12);}
 #sportDash .sd-tb i{display:block;height:4px;border-radius:2px;width:0;background:#b9e47a;}
 #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:#fff;}
-#sportDash .sd-bot{flex:none;display:flex;gap:8px;height:clamp(46px,11vh,62px);}
+#sportDash .sd-bot{flex:none;display:flex;gap:8px;height:clamp(64px,20vh,100px);}
 #sportDash .sd-c{flex:1;min-width:0;box-sizing:border-box;border-radius:9px;padding:6px 12px;background:#151517;display:flex;flex-direction:column;justify-content:center;gap:2px;}
-#sportDash .sd-c span{font-size:11px;font-weight:600;letter-spacing:.16em;color:#9aa39a;white-space:nowrap;}
-#sportDash .sd-c b{font-family:ui-monospace,Menlo,monospace;font-size:clamp(15px,3.4vh,22px);font-weight:700;line-height:1.1;white-space:nowrap;}
+#sportDash .sd-c span{font-size:12px;font-weight:600;letter-spacing:.16em;color:#9aa39a;white-space:nowrap;}
+#sportDash .sd-c b{font-family:ui-monospace,Menlo,monospace;font-size:clamp(18px,5.4vh,32px);font-weight:700;line-height:1.1;white-space:nowrap;}
 #sportDash .sd-c b s{text-decoration:none;font-size:.58em;font-weight:500;color:#9aa39a;margin-left:4px;}
 #sportDash .sd-cam{flex:1.6;flex-direction:row;align-items:center;gap:12px;}
 #sportDash .sd-cam.on{background:rgba(255,183,77,.7);}
 #sportDash .sd-cam.on span{color:#fff;}
-#sportDash .sd-sign{width:34px;height:34px;flex:none;box-sizing:border-box;border-radius:50%;border:5px solid #e53935;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;visibility:hidden;}
+#sportDash .sd-sign{width:44px;height:44px;flex:none;box-sizing:border-box;border-radius:50%;border:5px solid #e53935;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;visibility:hidden;}
 #sportDash .sd-cam.on .sd-sign{visibility:visible;}
 #sportDash .sd-cam .sd-cd{margin-left:auto;text-align:right;}
 @media (orientation:portrait){
@@ -1561,7 +1561,7 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
   #sportDash .sd-t:nth-child(n){grid-column:auto;grid-row:auto;}
   #sportDash .sd-spd{top:30%;}
   #sportDash .sd-bot{flex-wrap:wrap;height:auto;}
-  #sportDash .sd-bot .sd-c{flex:1 1 calc(50% - 4px);height:52px;}
+  #sportDash .sd-bot .sd-c{flex:1 1 calc(50% - 4px);height:64px;}
   #sportDash .sd-bot .sd-cam{flex:1 1 100%;}
 }
 /* Скло */
@@ -1624,7 +1624,7 @@ html.th-glass #sportDash .sd-cam.on{background:linear-gradient(to top,rgba(255,2
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 17.12.2026 20:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 01:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22447,7 +22447,7 @@ function sportArc(g0,g1){
 }
 function sportBuild(){
   const el=document.getElementById('sportDash'); if(!el) return;
-  let h='<div class="sd-led">'; for(let i=0;i<15;i++) h+='<i></i>'; h+='</div><div class="sd-main"><div class="sd-gauge"><svg viewBox="20 20 320 255" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+  let h='<div class="sd-main"><div class="sd-gauge"><svg viewBox="20 20 320 255" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
   h+='<path d="M50.1 255A150 150 0 1 1 309.9 255" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14" stroke-dasharray="7 3"/>';
   ['gl','ga','gr'].forEach(function(c){ h+='<path class="sd-'+c+'d" fill="none" stroke-width="14" stroke-dasharray="7 3"/><path class="sd-'+c+'" fill="none" stroke-width="14" stroke-dasharray="7 3"/>'; });
   h+='<g font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
@@ -22457,7 +22457,7 @@ function sportBuild(){
   h+='</div></div><div class="sd-bot"><div class="sd-c"><span>ПОЇЗДКА</span><b class="sd-d">0.0<s>км</s></b></div><div class="sd-c"><span>ЧАС</span><b class="sd-tm">00:00</b></div><div class="sd-c"><span>МАКС</span><b class="sd-mx">0<s>км/год</s></b></div><div class="sd-c"><span>ВИСОТА · GPS</span><b class="sd-al">--<s>м</s></b></div>';
   h+='<div class="sd-c sd-cam"><div class="sd-sign">--</div><span>КАМЕРА</span><b class="sd-cd">--</b></div></div>';
   el.innerHTML=h;
-  SPORT.led=[].slice.call(el.querySelectorAll('.sd-led i'));
+  SPORT.led=[];
   SPORT.tileEls=[].slice.call(el.querySelectorAll('.sd-t'));
   SPORT.built=true;
 }
