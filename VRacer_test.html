@@ -1529,6 +1529,9 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-spd u{text-decoration:none;font-size:min(5.2cqh,4cqw);font-weight:700;letter-spacing:.35em;color:#9aa39a;margin-top:.5em;padding-left:.35em;}
 #sportDash .sd-spd em{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:min(6cqh,4.6cqw);font-weight:700;margin-top:.5em;}
 #sportDash .sd-spd em s{text-decoration:none;font-size:.62em;font-weight:500;color:#9aa39a;margin-left:.4em;}
+#sportDash .sd-spv{display:inline-block;padding:0 .06em;}
+#sportDash .sd-spv.y{background:linear-gradient(to top,#ffc542 0%,#ffd76a 45%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+#sportDash .sd-spv.r{background:linear-gradient(to top,#ff3b3b 0%,#ff7a6a 45%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
 #sportDash .sd-tiles{display:contents;}
 #sportDash .sd-t{--c:185,228,122;container-type:size;min-width:0;min-height:0;box-sizing:border-box;border-radius:9px;padding:6px 12px 9px;background:#151517;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
 #sportDash .sd-t:nth-child(-n+3){grid-column:1;}
@@ -1575,10 +1578,15 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
   #sportDash .sd-t:nth-child(odd) .sd-tv>span:first-child{text-align:right;}
 }
 #sportDash .sd-sp{position:relative;display:block;}
-#sportDash .sd-sg{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:min(3cqw,16px);display:none;flex-direction:column;align-items:center;gap:4px;font-style:normal;font-weight:700;letter-spacing:0;line-height:1;pointer-events:none;}
-#sportDash .sd-sg.on{display:flex;}
-#sportDash .sd-sign{width:clamp(48px,20cqh,92px);height:clamp(48px,20cqh,92px);box-sizing:border-box;border-radius:50%;border:clamp(5px,2cqh,9px) solid #e53935;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(18px,7cqh,34px);font-weight:800;letter-spacing:-.04em;}
-#sportDash .sd-sd{font-family:ui-monospace,Menlo,monospace;font-size:clamp(11px,3.4cqh,16px);color:#ffc542;font-weight:700;white-space:nowrap;}
+/* 18.12.2026: знак ліміту — у верхньому лівому куті біля шкали, відстань — у верхньому правому (вільні кути поза дугою) */
+#sportDash .sd-sg{position:absolute;left:0;top:1%;display:none;pointer-events:none;z-index:2;}
+#sportDash .sd-sg.on{display:block;}
+#sportDash .sd-sd{position:absolute;right:0;top:3%;display:none;z-index:2;pointer-events:none;}
+#sportDash .sd-sd.on{display:block;}
+#sportDash .sd-sign{--s:min(17cqh,15cqw);width:var(--s);height:var(--s);box-sizing:border-box;border-radius:50%;border:calc(var(--s)*.11) solid #e53935;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:calc(var(--s)*.42);font-weight:800;letter-spacing:-.04em;}
+@media (orientation:portrait){#sportDash .sd-sign{--s:min(24cqh,15cqw);} #sportDash .sd-spd.d3 b{font-size:calc(min(46cqh,34cqw)*.7);}}
+#sportDash .sd-spd.d3 b{font-size:calc(min(46cqh,34cqw)*.78);}
+#sportDash .sd-sd{font-family:ui-monospace,Menlo,monospace;font-size:clamp(18px,7.5cqh,34px);color:#ffc542;font-weight:800;letter-spacing:0;line-height:1;white-space:nowrap;text-shadow:0 0 4px #000,0 0 8px #000;}
 #sportDash .sd-wx{container-type:inline-size;flex:2.8;flex-direction:row;align-items:stretch;gap:2px;padding:4px 4px;}
 #sportDash .sd-wb{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;padding:2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;touch-action:manipulation;font:inherit;--wc:#6b7280;--wu:#6b7280;}
 #sportDash .sd-wb .wl{font-size:clamp(10px,3vh,14px);font-weight:700;letter-spacing:.05em;color:#fff;padding-bottom:3px;border-bottom:2px solid var(--wc);text-transform:uppercase;white-space:nowrap;}
@@ -1644,7 +1652,7 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 09:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 18.12.2026 17:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22470,8 +22478,8 @@ function sportBuild(){
   h+='<path d="M50.1 255A150 150 0 1 1 309.9 255" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14" stroke-dasharray="7 3"/>';
   ['gl','ga','gr'].forEach(function(c){ h+='<path class="sd-'+c+'d" fill="none" stroke-width="14" stroke-dasharray="7 3"/><path class="sd-'+c+'" fill="none" stroke-width="14" stroke-dasharray="7 3"/>'; });
   h+='<g font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
-  for(let k=0;k<=10;k++){ const a=(150+24*k)*Math.PI/180; h+='<text x="'+(180+118*Math.cos(a)).toFixed(1)+'" y="'+(180+118*Math.sin(a)).toFixed(1)+'">'+k+'</text>'; }
-  h+='</g></svg><div class="sd-spd"><b class="sd-sp"><span class="sd-sg"><span class="sd-sign">--</span><span class="sd-sd"></span></span><span class="sd-spv">--</span></b><u>КМ/ГОД</u><em><span class="sd-rp">0</span><s>об/хв</s></em></div></div><div class="sd-tiles">';
+  for(let k=0;k<=10;k++){ const a=(150+24*k)*Math.PI/180; h+='<text class="tk tk'+k+'" x="'+(180+118*Math.cos(a)).toFixed(1)+'" y="'+(180+118*Math.sin(a)).toFixed(1)+'">'+k+'</text>'; }
+  h+='</g></svg><span class="sd-sg"><span class="sd-sign">--</span></span><span class="sd-sd"></span><div class="sd-spd"><b class="sd-sp"><span class="sd-spv">--</span></b><u>КМ/ГОД</u><em><span class="sd-rp">0</span><s>об/хв</s></em></div></div><div class="sd-tiles">';
   for(let i=0;i<6;i++) h+='<div class="sd-t" data-s="lime"><div class="sd-th"><span></span><span></span></div><div class="sd-tv"><span></span><s></s></div><div class="sd-tb"><i></i></div></div>';
   h+='</div></div><div class="sd-bot"><div class="sd-c"><span>ПОЇЗДКА</span><b class="sd-d">0.0<s>км</s></b></div><div class="sd-c"><span>ЧАС</span><b class="sd-tm">00:00</b></div><div class="sd-c"><span>МАКС</span><b class="sd-mx">0<s>км/год</s></b></div><div class="sd-c"><span>ВИСОТА · GPS</span><b class="sd-al">--<s>м</s></b></div>';
   h+='<div class="sd-c sd-wx">';
@@ -22500,7 +22508,7 @@ function sportTileState(k,v){
   if(k==='RPM'){ const z=sportZones(); if(v>=z.r) return ['red','ЛІМІТ']; if(v>=z.y) return ['amber','ВИСОКІ']; return ['lime','']; }
   return ['lime',''];
 }
-function sportFmt(k,v){ if(isNaN(v)) return '--'; if(k==='Volt'||k==='Gforce'||k==='Inj_Rate') return v.toFixed(1); return String(Math.round(v)); }
+function sportFmt(k,v){ if(isNaN(v)) return '--'; if(k==='Inj_Rate') return v.toFixed(2); if(k==='Volt'||k==='Gforce') return v.toFixed(1); return String(Math.round(v)); }
 function sportLayout(){
   try{ const tb=document.querySelector('.tb'); if(tb){ const b=Math.ceil(tb.getBoundingClientRect().bottom); const d=document.getElementById('sportDash'); if(d) d.style.setProperty('--sp-top',(b+2)+'px'); } }catch(e){}
 }
@@ -22518,9 +22526,11 @@ function sportTick(){
   const A='#ffc542',R='#ff4d4d', run=(rpm>0);
   // скляна шкала: нижня зона — напівпрозоре біле скло; жовта й червона зони кольорові лише поки двигун працює (RPM>0), інакше теж скло
   const segs=[['gl',0,g1,'#fff',.92,.14],['ga',g1,g2,run?A:'#fff',1,run?.3:.14],['gr',g2,1,run?R:'#fff',1,run?.38:.14]];
+  // 18.12.2026: вся світла лінія міняє колір разом із зоною, до якої дійшла: біла → жовта (дійшла до жовтої зони) → червона (дійшла до червоної)
+  const cc=(run&&fq>=g2-1e-9)?R:((run&&fq>=g1-1e-9)?A:'#fff'), cop=(cc==='#fff')?.92:1;
   segs.forEach(function(s){
     const lit=Math.max(s[1],Math.min(fq,s[2]));
-    set(s[0],sportArc(s[1],lit),s[3],s[4]);
+    set(s[0],sportArc(s[1],lit),cc,cop);
     const dim=el.querySelector('.sd-'+s[0]+'d');
     dim.setAttribute('d',sportArc(lit,s[2])); dim.setAttribute('stroke',s[3]); dim.setAttribute('stroke-opacity',String(s[5])); dim.setAttribute('stroke-dashoffset',off(lit));
     const litEl=el.querySelector('.sd-'+s[0]); litEl.setAttribute('stroke-dashoffset',off(s[1]));
@@ -22543,8 +22553,10 @@ function sportTick(){
   el.querySelector('.sd-mx').firstChild.textContent=String(Math.round(SPORT.max));
   const alt=parseFloat(V.Alt); el.querySelector('.sd-al').firstChild.textContent=isNaN(alt)?'--':String(Math.round(alt));
   const sg=el.querySelector('.sd-sg'), on=!!(typeof _nearestCam!=='undefined' && _nearestCam && GPSM!=='r');
-  sg.classList.toggle('on',on);
-  if(on){ sg.querySelector('.sd-sign').textContent=String(_nearestCam.limit); sg.querySelector('.sd-sd').textContent=(_camDist!=null?Math.round(_camDist)+' м':''); }
+  const sdE=el.querySelector('.sd-sd'); sg.classList.toggle('on',on); sdE.classList.toggle('on',on&&_camDist!=null);
+  el.querySelector('.sd-spd').classList.toggle('d3',el.querySelector('.sd-spv').textContent.length>=3);
+  { const sv=el.querySelector('.sd-spv'), ex=(on&&!isNaN(spd))?spd-parseFloat(_nearestCam.limit):0, c=ex>9?'r':(ex>0?'y':''); if(sv.className!=='sd-spv'+(c?' '+c:'')) sv.className='sd-spv'+(c?' '+c:''); }
+  if(on){ sg.querySelector('.sd-sign').textContent=String(_nearestCam.limit); sdE.textContent=(_camDist!=null?Math.round(_camDist)+' м':''); }
   if(((SPORT.n=(SPORT.n||0)+1)%8)===0) sportWxSync();
 }
 function sportWxSync(){
