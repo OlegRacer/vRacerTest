@@ -1199,7 +1199,7 @@ body.hide-cam-radar .cam-radar-badge{display:none !important;}
 html.th-glass{
   --bg:#07080b;--panel:#17191e;--line:rgba(255,255,255,.08);
   --text:#f4f5f7;--muted:#8b909a;
-  --cyan:#b9e47a;
+  --cyan:#f2f4f0;
 }
 html.th-glass, html.th-glass body{
   background:#07080b !important;
@@ -1217,7 +1217,7 @@ html.th-glass .tb{background:rgba(10,11,14,.72);
 html.th-glass .pill{border-radius:999px;padding:6px 13px;color:#b4b8c0;
   background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
-html.th-glass .pill.on{color:#15210a;background:linear-gradient(180deg,#c9ee93,#98c75a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
+html.th-glass .pill.on{color:#111111;background:linear-gradient(180deg,#ffffff,#d9dcd4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
 html.th-glass .pill.ok{color:#a6f5c2;background:linear-gradient(180deg,rgba(74,222,128,.24),rgba(74,222,128,.08));}
 html.th-glass .pill.err{color:#ffb0b0;background:linear-gradient(180deg,rgba(255,77,77,.26),rgba(255,77,77,.09));}
 html.th-glass .pill.go,html.th-glass .pill.locked{color:#ffd9a0;background:linear-gradient(180deg,rgba(255,183,77,.26),rgba(255,183,77,.09));}
@@ -1225,17 +1225,10 @@ html.th-glass .pill.go,html.th-glass .pill.locked{color:#ffd9a0;background:linea
 html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map):not(.cold):not(.warn):not(.alrt){
   border-radius:22px;
   /* матове скло: майже прозоре тіло + світло, що «пройшло крізь скло» і виходить через нижній ТОРЕЦЬ — яскравий край унизу, швидко гасне вгору */
-  /* 18.12.2026: зелений градієнт плиток повернуто, але вдвічі менш насичений */
-  background:
-    linear-gradient(to top,rgba(150,172,96,.17) 0%,rgba(150,172,96,.10) 16%,rgba(150,172,96,.045) 38%,rgba(150,172,96,.012) 58%,rgba(150,172,96,0) 76%),
-    linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.03) 100%);
-  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
-  box-shadow:
-    inset 0 -1px 0 rgba(205,228,140,.22),
-    inset 0 -28px 40px -22px rgba(170,196,104,.15),
-    inset 0 1px 0 rgba(255,255,255,.20),
-    inset 0 0 0 1px rgba(255,255,255,.06),
-    0 18px 34px -6px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.40);}
+  /* 19.12.2026: як у спорт-плиток — плоске напівпрозоре скло без кольору */
+  background:rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
 /* відео: контейнер має той самий радіус, що й плитки — інакше темні кути */
 html.th-glass .video-tile,html.th-glass2 .video-tile{border-radius:22px;}
 /* 10.12.2026: відео-плитка «піднята» як звичайні плитки: зовнішня тінь + світлі кромки зверху і по контуру (поверх канваса) */
@@ -1250,10 +1243,10 @@ html.th-glass .mb{background:rgba(2,3,5,.62);-webkit-backdrop-filter:blur(8px);b
 html.th-glass .ms{background:linear-gradient(180deg,#1f2228,#121418);
   border:1px solid rgba(255,255,255,.08);border-bottom:none;border-radius:28px 28px 0 0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 -12px 40px rgba(0,0,0,.5);}
-html.th-glass .tab.a{color:#c9ee93;border-bottom-color:#c9ee93;}
+html.th-glass .tab.a{color:#ffffff;border-bottom-color:#ffffff;}
 html.th-glass .ab{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
-html.th-glass .ab.pr{color:#15210a;background:linear-gradient(180deg,#c9ee93,#98c75a);}
+html.th-glass .ab.pr{color:#111111;background:linear-gradient(180deg,#ffffff,#d9dcd4);}
 html.th-glass .ab.dn{color:#ffb0b0;background:linear-gradient(180deg,rgba(255,77,77,.24),rgba(255,77,77,.08));}
 html.th-glass #camMarkFab,html.th-glass .map-fab,html.th-glass .nav-fab{
   background:#2c2d31;border:none;}
@@ -1264,7 +1257,7 @@ html.th-glass #camMarkFab,html.th-glass .map-fab,html.th-glass .nav-fab{
 html.th-glass2{
   --bg:#07080b;--panel:#17191e;--line:rgba(255,255,255,.08);
   --text:#f4f5f7;--muted:#8b909a;
-  --cyan:#b9e47a;
+  --cyan:#f2f4f0;
 }
 html.th-glass2, html.th-glass2 body{
   background:#07080b !important;
@@ -1282,7 +1275,7 @@ html.th-glass2 .tb{background:rgba(10,11,14,.72);
 html.th-glass2 .pill{border-radius:999px;padding:6px 13px;color:#b4b8c0;
   background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
-html.th-glass2 .pill.on{color:#15210a;background:linear-gradient(180deg,#c9ee93,#98c75a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
+html.th-glass2 .pill.on{color:#111111;background:linear-gradient(180deg,#ffffff,#d9dcd4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
 html.th-glass2 .pill.ok{color:#a6f5c2;background:linear-gradient(180deg,rgba(74,222,128,.24),rgba(74,222,128,.08));}
 html.th-glass2 .pill.err{color:#ffb0b0;background:linear-gradient(180deg,rgba(255,77,77,.26),rgba(255,77,77,.09));}
 html.th-glass2 .pill.go,html.th-glass2 .pill.locked{color:#ffd9a0;background:linear-gradient(180deg,rgba(255,183,77,.26),rgba(255,183,77,.09));}
@@ -1298,10 +1291,10 @@ html.th-glass2 .mb{background:rgba(2,3,5,.62);-webkit-backdrop-filter:blur(8px);
 html.th-glass2 .ms{background:linear-gradient(180deg,#1f2228,#121418);
   border:1px solid rgba(255,255,255,.08);border-bottom:none;border-radius:28px 28px 0 0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 -12px 40px rgba(0,0,0,.5);}
-html.th-glass2 .tab.a{color:#c9ee93;border-bottom-color:#c9ee93;}
+html.th-glass2 .tab.a{color:#ffffff;border-bottom-color:#ffffff;}
 html.th-glass2 .ab{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
-html.th-glass2 .ab.pr{color:#15210a;background:linear-gradient(180deg,#c9ee93,#98c75a);}
+html.th-glass2 .ab.pr{color:#111111;background:linear-gradient(180deg,#ffffff,#d9dcd4);}
 html.th-glass2 .ab.dn{color:#ffb0b0;background:linear-gradient(180deg,rgba(255,77,77,.24),rgba(255,77,77,.08));}
 html.th-glass2 #camMarkFab,html.th-glass2 .map-fab,html.th-glass2 .nav-fab{
   background:linear-gradient(180deg,#2a2d34,#1b1d22);border:1px solid rgba(255,255,255,.10);}
@@ -1310,7 +1303,7 @@ html.th-glass2 #camMarkFab,html.th-glass2 .map-fab,html.th-glass2 .nav-fab{
 html.th-glass #pip-video,html.th-glass2 #pip-video{background:#16181c !important;}
 html.th-glass #videoCover,html.th-glass2 #videoCover{border-radius:22px;background:#0a0b0e;}
 html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:calc(50% - 2.5px);border-radius:22px;overflow:hidden;}
-html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(150,172,96,.20) 0%,rgba(150,172,96,.115) 16%,rgba(150,172,96,.05) 38%,rgba(150,172,96,.015) 58%,rgba(150,172,96,0) 76%),#16181c;box-shadow:inset 0 -1px 0 rgba(205,228,140,.22);}
+html.th-glass #videoCover .vc-col{background:#16181c;box-shadow:inset 0 -1px 0 rgba(255,255,255,.10);}
 html.th-glass2 #videoCover .vc-col{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
 html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(50% - 2.5px);width:5px;background:#0a0b0e;}
 
@@ -1363,49 +1356,44 @@ html.th-glass .tile.alrt[data-k="Volt"],html.th-glass .tile.alrt[data-k="RPM"],h
 /* 06.12.2026: темі «Скло» — градієнт-торець (лаймове світло знизу) ПОВСЮДИ: кнопки верхньої панелі, кнопки плеєра, кнопки/поля в меню, шторка налаштувань, вкладки, рядки треків */
 /* 06.12.2026: кнопки верхньої панелі (З'єднання, Запис…) — старий стиль теми «Скло» (без лаймового торця) */
 html.th-glass .ab:not(.pr):not(.dn),html.th-glass2 .ab:not(.pr):not(.dn){background:
-  linear-gradient(to top,rgba(150,172,96,.34) 0%,rgba(150,172,96,.11) 45%,rgba(150,172,96,0) 88%),
   linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
-  box-shadow:inset 0 -1px 0 rgba(205,228,140,.40),inset 0 1px 0 rgba(255,255,255,.12);}
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.12);}
 html.th-glass .sb:not(.sel),html.th-glass .mt-row:not(.playing),html.th-glass .poi-grid-btn:not(.on),html.th-glass2 .sb:not(.sel),html.th-glass2 .mt-row:not(.playing),html.th-glass2 .poi-grid-btn:not(.on){background:
-  linear-gradient(to top,rgba(150,172,96,.24) 0%,rgba(150,172,96,.07) 50%,rgba(150,172,96,0) 90%),
   linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025))!important;
-  box-shadow:inset 0 -1px 0 rgba(205,228,140,.30);}
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10);}
 html.th-glass .sb.sel,html.th-glass .mt-row.playing,html.th-glass .poi-grid-btn.on,html.th-glass2 .sb.sel,html.th-glass2 .mt-row.playing,html.th-glass2 .poi-grid-btn.on{background:
-  linear-gradient(to top,rgba(150,172,96,.45) 0%,rgba(150,172,96,.15) 50%,rgba(150,172,96,0) 92%),
-  linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;border-color:rgba(205,228,140,.5)!important;color:#fff;
-  box-shadow:inset 0 -1px 0 rgba(205,228,140,.6);}
+  linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;border-color:rgba(255,255,255,.5)!important;color:#fff;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10);}
 html.th-glass .ms,html.th-glass2 .ms{background:
-  linear-gradient(to top,rgba(150,172,96,.20) 0%,rgba(150,172,96,.07) 22%,rgba(150,172,96,0) 48%),
   linear-gradient(180deg,#1f2228,#121418);}
-html.th-glass .tab.a,html.th-glass2 .tab.a{background:linear-gradient(to top,rgba(150,172,96,.30) 0%,rgba(150,172,96,.08) 55%,rgba(150,172,96,0) 100%);}
-html.th-glass .at-btn,html.th-glass2 .at-btn{color:#e4eed2;
+html.th-glass .tab.a,html.th-glass2 .tab.a{background:;}
+html.th-glass .at-btn,html.th-glass2 .at-btn{color:#f2f4f0;
   background:
-    linear-gradient(to top,rgba(150,172,96,.45) 0%,rgba(150,172,96,.16) 45%,rgba(150,172,96,0) 88%),
     linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
-  box-shadow:inset 0 -1px 0 rgba(205,228,140,.55),inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px -4px rgba(0,0,0,.6);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px -4px rgba(0,0,0,.6);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
-html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{color:#c9ee93;
+html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{color:#ffffff;
   background:
-    linear-gradient(to top,rgba(185,228,122,.62) 0%%,rgba(185,228,122,.24) 48%%,rgba(185,228,122,0) 92%%),
+    linear-gradient(to top,rgba(255,255,255,.62) 0%%,rgba(255,255,255,.24) 48%%,rgba(255,255,255,0) 92%%),
     linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
-  box-shadow:inset 0 -1px 0 rgba(215,240,160,.8),inset 0 1px 0 rgba(255,255,255,.22),0 0 14px rgba(185,228,122,.28),0 6px 14px -4px rgba(0,0,0,.6);}
-html.th-glass .at-btn.at-play svg,html.th-glass2 .at-btn.at-play svg{filter:drop-shadow(0 0 4px rgba(185,228,122,.9)) drop-shadow(0 0 9px rgba(150,190,80,.6));}
-html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:linear-gradient(to top,rgba(185,228,122,.7),rgba(185,228,122,.25) 60%,rgba(185,228,122,.05));box-shadow:0 0 14px rgba(185,228,122,.45);}
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.22),0 0 14px rgba(255,255,255,.28),0 6px 14px -4px rgba(0,0,0,.6);}
+html.th-glass .at-btn.at-play svg,html.th-glass2 .at-btn.at-play svg{filter:drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 9px rgba(255,255,255,.6));}
+html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:linear-gradient(to top,rgba(255,255,255,.7),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05));box-shadow:0 0 14px rgba(255,255,255,.45);}
 
 /* 06.12.2026: кнопки плеєра, список треків (вибір треку і налаштування) — скло БЕЗ градієнта (плоске напівпрозоре) */
 html.th-glass .at-btn,html.th-glass2 .at-btn{background:rgba(255,255,255,.09)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06),0 6px 14px -4px rgba(0,0,0,.6)!important;}
-html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{background:rgba(185,228,122,.16)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(205,228,140,.22),0 0 12px rgba(185,228,122,.22),0 6px 14px -4px rgba(0,0,0,.6)!important;}
+html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{background:rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.22),0 0 12px rgba(255,255,255,.22),0 6px 14px -4px rgba(0,0,0,.6)!important;}
 html.th-glass .at-btn:active,html.th-glass2 .at-btn:active{background:rgba(255,255,255,.18)!important;}
 html.th-glass .mt-row,html.th-glass .mt-row:not(.playing),html.th-glass label.ab,html.th-glass2 .mt-row,html.th-glass2 .mt-row:not(.playing),html.th-glass2 label.ab{background:rgba(255,255,255,.07)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
-html.th-glass .mt-row.playing,html.th-glass2 .mt-row.playing{background:rgba(185,228,122,.12)!important;border-color:rgba(205,228,140,.45)!important;
+html.th-glass .mt-row.playing,html.th-glass2 .mt-row.playing{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.45)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;}
 
 /* 06.12.2026: верхні кнопки (.pill) — скло без градієнта, стани — плоскі напівпрозорі кольори */
 html.th-glass .pill,html.th-glass2 .pill{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
-html.th-glass .pill.on,html.th-glass2 .pill.on{background:#b9e47a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;}
+html.th-glass .pill.on,html.th-glass2 .pill.on{background:#f2f4f0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;}
 html.th-glass .pill.ok,html.th-glass .pill.on#sndBtnTop,html.th-glass2 .pill.ok,html.th-glass2 .pill.on#sndBtnTop{background:rgba(74,222,128,.22)!important;}
 html.th-glass .pill.err,html.th-glass .pill.rec,html.th-glass .pill.rain-active,html.th-glass2 .pill.err,html.th-glass2 .pill.rec,html.th-glass2 .pill.rain-active{background:rgba(255,77,77,.26)!important;}
 html.th-glass .pill.go,html.th-glass .pill.locked,html.th-glass .pill.snd-y,html.th-glass2 .pill.go,html.th-glass2 .pill.locked,html.th-glass2 .pill.snd-y{background:rgba(255,183,77,.24)!important;}
@@ -1427,7 +1415,7 @@ html.th-glass #tripViewModal #tripPlayBtn,html.th-glass #tripViewModal #tripSpee
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05)!important;}
 html.th-glass #tripViewModal #tripViewStats > div,html.th-glass #tripViewModal #tripTiles > div,html.th-glass #tripViewModal .tripFallRow,html.th-glass2 #tripViewModal #tripViewStats > div,html.th-glass2 #tripViewModal #tripTiles > div,html.th-glass2 #tripViewModal .tripFallRow{background:rgba(255,255,255,.06)!important;border:none!important;border-radius:20px!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 22px -8px rgba(0,0,0,.55)!important;}
-html.th-glass #tripViewModal .tripStat.on,html.th-glass2 #tripViewModal .tripStat.on{box-shadow:inset 0 0 0 2px var(--sc,#b9e47a),inset 0 1px 0 rgba(255,255,255,.14)!important;}
+html.th-glass #tripViewModal .tripStat.on,html.th-glass2 #tripViewModal .tripStat.on{box-shadow:inset 0 0 0 2px var(--sc,#f2f4f0),inset 0 1px 0 rgba(255,255,255,.14)!important;}
 html.th-glass #tripViewModal .mc2,html.th-glass2 #tripViewModal .mc2{background:rgba(255,255,255,.10)!important;}
 
 /* ═══ 07.12.2026: МАТОВЕ СКЛО (як Liquid Glass в iOS) на всіх скляних поверхнях ═══
@@ -1438,7 +1426,6 @@ html.th-glass .tb,html.th-glass2 .tb{background:rgba(16,18,22,.46)!important;-we
 html.th-glass .mb,html.th-glass2 .mb{background:rgba(6,7,10,.44)!important;-webkit-backdrop-filter:blur(44px) saturate(190%);backdrop-filter:blur(44px) saturate(190%);}
 html.th-glass .mb.sh.kb-open,html.th-glass2 .mb.sh.kb-open{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.94)!important;}
 html.th-glass .ms,html.th-glass2 .ms{background:
-  linear-gradient(to top,rgba(150,172,96,.20) 0%,rgba(150,172,96,.07) 22%,rgba(150,172,96,0) 48%),
   linear-gradient(180deg,rgba(46,49,57,.72),rgba(24,26,31,.82))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07),0 -14px 44px rgba(0,0,0,.55)!important;}
 html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map)::after,html.th-glass .ms::after,html.th-glass .video-tile::after,html.th-glass2 .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map)::after,html.th-glass2 .ms::after,html.th-glass2 .video-tile::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
@@ -1470,9 +1457,9 @@ html.th-glass .ab:not(.pr):not(.dn),html.th-glass label.ab,html.th-glass .sb:not
   background:rgba(255,255,255,.08)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05)!important;
   -webkit-backdrop-filter:blur(32px) saturate(190%);backdrop-filter:blur(32px) saturate(190%);}
-html.th-glass .sb.sel,html.th-glass .poi-grid-btn.on{background:rgba(185,228,122,.20)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(205,228,140,.50)!important;}
-html.th-glass .ab.pr{background:#b9e47a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;}
+html.th-glass .sb.sel,html.th-glass .poi-grid-btn.on{background:rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 0 1px rgba(255,255,255,.50)!important;}
+html.th-glass .ab.pr{background:#f2f4f0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;}
 html.th-glass .ab.dn{background:rgba(255,77,77,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,120,120,.25)!important;}
 html.th-glass .map-nav-fab:not(.on),html.th-glass .map-nav-zoom-btn,html.th-glass .map-weather-switch:not(.active),html.th-glass .map-now-switch:not(.active),
 html.th-glass .map-wind-switch:not(.active),html.th-glass .map-trash-switch:not(.active),html.th-glass .map-nav-hud{
@@ -1504,8 +1491,8 @@ html.th-glass .pill,html.th-glass #eb:not(.a){
   -webkit-backdrop-filter:blur(32px) saturate(190%);backdrop-filter:blur(32px) saturate(190%);}
 html.th-glass #eb{border-radius:999px;padding:6px 13px;color:#f2f2f0;}
 html.ar-landscape.th-glass #eb{padding:3px 9px;}
-html.th-glass #eb.a{--pc:185,228,122;color:#e9f7cf;background:rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07)!important;color:#fff!important;}
-html.th-glass .pill.on{--pc:185,228,122;color:#e9f7cf!important;}
+html.th-glass #eb.a{--pc:255,255,255;color:#ffffff;background:rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07)!important;color:#fff!important;}
+html.th-glass .pill.on{--pc:255,255,255;color:#ffffff!important;}
 html.th-glass .pill.ok,html.th-glass #sndBtnTop.on,html.th-glass #gpsBtnTop.gps-g{--pc:74,222,128;}
 html.th-glass .pill.err,html.th-glass .pill.rec,html.th-glass .pill.rain-active,html.th-glass #gpsBtnTop.gps-r{--pc:255,77,77;}
 html.th-glass .pill.go,html.th-glass .pill.locked{--pc:255,183,77;}
@@ -1689,7 +1676,7 @@ html:not(.th-glass) #sdPlayer .sdp-b.sdp-play{background:#35373c;box-shadow:inse
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 10:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 12:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -21423,9 +21410,6 @@ function drawPipFrame(){
       if(_glass2){ const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(x0,0,w,H); }
       else {
         pctx.fillStyle='#16181c'; pctx.fillRect(x0,0,w,H);
-        const eg=pctx.createLinearGradient(0,H,0,0); eg.addColorStop(0,'rgba(150,172,96,0.20)'); eg.addColorStop(0.16,'rgba(150,172,96,0.115)'); eg.addColorStop(0.38,'rgba(150,172,96,0.05)'); eg.addColorStop(0.58,'rgba(150,172,96,0.015)'); eg.addColorStop(0.76,'rgba(150,172,96,0)');
-        pctx.fillStyle=eg; pctx.fillRect(x0,0,w,H);
-        pctx.fillStyle='rgba(205,228,140,0.28)'; pctx.fillRect(x0,H-Math.max(1,Math.round(_k)),w,Math.max(1,Math.round(_k)));
       }
       pctx.restore();
     } else if(false){ // (стара гілка)
