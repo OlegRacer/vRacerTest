@@ -1226,9 +1226,10 @@ html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map):not(.col
   border-radius:22px;
   /* матове скло: майже прозоре тіло + світло, що «пройшло крізь скло» і виходить через нижній ТОРЕЦЬ — яскравий край унизу, швидко гасне вгору */
   /* 19.12.2026: як у спорт-плиток — плоске напівпрозоре скло без кольору */
-  background:rgba(255,255,255,.06);
+  /* 19.12.2026: градієнт задає інструмент Налаштування → Тест → «Градієнт скла» (змінні --gg колір, --gi інтенсивність; 0 = без градієнта) */
+  background:linear-gradient(to top,rgba(var(--gg,185,228,122),calc(0.340*var(--gi,0))) 0%,rgba(var(--gg,185,228,122),calc(0.200*var(--gi,0))) 16%,rgba(var(--gg,185,228,122),calc(0.090*var(--gi,0))) 38%,rgba(var(--gg,185,228,122),calc(0.025*var(--gi,0))) 58%,rgba(var(--gg,185,228,122),0) 76%),rgba(255,255,255,.06);
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(var(--gg,185,228,122),calc(.45*var(--gi,0))),inset 0 -28px 40px -22px rgba(var(--gg,185,228,122),calc(.30*var(--gi,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
 /* відео: контейнер має той самий радіус, що й плитки — інакше темні кути */
 html.th-glass .video-tile,html.th-glass2 .video-tile{border-radius:22px;}
 /* 10.12.2026: відео-плитка «піднята» як звичайні плитки: зовнішня тінь + світлі кромки зверху і по контуру (поверх канваса) */
@@ -1303,7 +1304,7 @@ html.th-glass2 #camMarkFab,html.th-glass2 .map-fab,html.th-glass2 .nav-fab{
 html.th-glass #pip-video,html.th-glass2 #pip-video{background:#16181c !important;}
 html.th-glass #videoCover,html.th-glass2 #videoCover{border-radius:22px;background:#0a0b0e;}
 html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:calc(50% - 2.5px);border-radius:22px;overflow:hidden;}
-html.th-glass #videoCover .vc-col{background:#16181c;box-shadow:inset 0 -1px 0 rgba(255,255,255,.10);}
+html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(var(--gg,185,228,122),calc(0.401*var(--gi,0))) 0%,rgba(var(--gg,185,228,122),calc(0.236*var(--gi,0))) 16%,rgba(var(--gg,185,228,122),calc(0.106*var(--gi,0))) 38%,rgba(var(--gg,185,228,122),calc(0.029*var(--gi,0))) 58%,rgba(var(--gg,185,228,122),0) 76%),#16181c;box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(var(--gg,185,228,122),calc(.45*var(--gi,0)));}
 html.th-glass2 #videoCover .vc-col{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
 html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(50% - 2.5px);width:5px;background:#0a0b0e;}
 
@@ -1627,6 +1628,22 @@ html:not(.th-glass) #sdPlayer .at-btn{background:#26282c;color:#f2f4f0;box-shado
 html:not(.th-glass) #sdPlayer .at-btn.at-play{background:#35373c;color:#f2f4f0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
 html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 #sdPlayer .at-btn:disabled{opacity:.35;}
+/* 19.12.2026: інструмент «Градієнт скла» (Налаштування → Тест): шматок скла для попереднього перегляду */
+.gg-prev{position:relative;height:104px;border-radius:22px;margin:4px 0 10px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(to top,rgba(var(--gg,185,228,122),calc(0.340*var(--gi,0))) 0%,rgba(var(--gg,185,228,122),calc(0.200*var(--gi,0))) 16%,rgba(var(--gg,185,228,122),calc(0.090*var(--gi,0))) 38%,rgba(var(--gg,185,228,122),calc(0.025*var(--gi,0))) 58%,rgba(var(--gg,185,228,122),0) 76%),rgba(255,255,255,.06);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(var(--gg,185,228,122),calc(.45*var(--gi,0))),inset 0 -28px 40px -22px rgba(var(--gg,185,228,122),calc(.30*var(--gi,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06);}
+.gg-prev .ggl{font-size:11px;letter-spacing:2px;font-weight:700;color:#9aa39a;text-transform:uppercase;}
+.gg-prev .ggv{font-size:42px;font-weight:800;color:#f2f4f0;line-height:1;font-family:ui-monospace,Menlo,monospace;}
+.gg-prev .ggv small{font-size:16px;font-weight:600;color:#9aa39a;margin-left:5px;}
+.gg-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;}
+.gg-sw button{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.14);padding:0;}
+.gg-sw button.on{border-color:#fff;}
+.gg-sw input[type=color]{width:46px;height:34px;border:2px solid rgba(255,255,255,.14);border-radius:10px;background:none;padding:0;}
+.gg-row{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;font-weight:600;}
+.gg-row span{width:104px;flex:none;}
+.gg-row input[type=range]{flex:1;min-width:0;height:30px;}
+.gg-row b{width:46px;text-align:right;flex:none;font-family:ui-monospace,Menlo,monospace;}
+.gg-st{font-size:12px;color:var(--muted);margin:2px 0 8px;min-height:15px;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1677,7 +1694,7 @@ html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 13:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 14:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -21091,7 +21108,8 @@ function simSetEnabled(on){
 function renderTestSettingsTab(body){
   const bs='flex:1;padding:10px;border:none;border-radius:9px;background:#222;color:#fff;font-size:13px;font-weight:600;'; // 13.10.2026: єдиний стиль кнопок меню (як .ab)
   body.innerHTML=
-    '<div class="gt">🖥 Консоль</div>'
+    ggBlockHtml()
+    +'<div class="gt">🖥 Консоль</div>'
     +'<div style="padding:0 5px 12px;"><button type="button" class="ab" style="margin:0;background:#222;color:#fff;" onclick="toggleConsolePanel()">Відкрити консоль</button></div>'
     +'<div class="gt">🗺 Карта</div>'
     +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
@@ -21411,6 +21429,12 @@ function drawPipFrame(){
       if(_glass2){ const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(x0,0,w,H); }
       else {
         pctx.fillStyle='#16181c'; pctx.fillRect(x0,0,w,H);
+        if(window.GGV && GGV.k>0){ // градієнт з інструмента «Градієнт скла»
+          const eg=pctx.createLinearGradient(0,H,0,0), c=GGV.r+','+GGV.g+','+GGV.b, kk=GGV.k*1.18;
+          eg.addColorStop(0,'rgba('+c+','+Math.min(1,.34*kk)+')'); eg.addColorStop(.16,'rgba('+c+','+Math.min(1,.20*kk)+')'); eg.addColorStop(.38,'rgba('+c+','+Math.min(1,.09*kk)+')'); eg.addColorStop(.58,'rgba('+c+','+Math.min(1,.025*kk)+')'); eg.addColorStop(.76,'rgba('+c+',0)');
+          pctx.fillStyle=eg; pctx.fillRect(x0,0,w,H);
+          pctx.fillStyle='rgba('+c+','+Math.min(1,.45*GGV.k)+')'; pctx.fillRect(x0,H-Math.max(1,Math.round(_k)),w,Math.max(1,Math.round(_k)));
+        }
       }
       pctx.restore();
     } else if(false){ // (стара гілка)
@@ -22687,6 +22711,47 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   // зміна режиму/орієнтації/виходу зі спорту — ховаємо
   setInterval(function(){ if(root.classList.contains('sd-pl-open') && (!SPORT.on||!isLand())) close(); },500);
 })();
+
+/* ===== 19.12.2026: інструмент «Градієнт скла» (основний дашборд, тема «Скло»). Налаштування → Тест. Чернетка видна на шматку скла, на дашборд іде лише після «Застосувати» ===== */
+let GG=(function(){ const g=lg('glass_grad'); return (g&&typeof g.hex==='string')?{hex:g.hex,sat:+g.sat,int:+g.int}:{hex:'#b9e47a',sat:100,int:0}; })();
+let GGD=null;
+const GG_SW=['#b9e47a','#4ade80','#37e0e6','#3b82f6','#a78bfa','#f472b6','#ffb74d','#ff4d4d','#ffffff'];
+function ggRgb(hex,sat){
+  const m=/^#?([0-9a-f]{6})$/i.exec(hex||''); const n=parseInt(m?m[1]:'b9e47a',16);
+  let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,sl=0,l=(mx+mn)/2;
+  if(mx!==mn){ const d=mx-mn; sl=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4); h/=6; }
+  sl=Math.max(0,Math.min(1,sl*(sat/100)));
+  const q=l<.5?l*(1+sl):l+sl-l*sl, p=2*l-q, f=function(t){ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; };
+  return sl===0?[Math.round(l*255),Math.round(l*255),Math.round(l*255)]:[Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)];
+}
+function ggPush(){ const c=ggRgb(GG.hex,GG.sat), r=document.documentElement.style;
+  r.setProperty('--gg',c.join(',')); r.setProperty('--gi',String(GG.int/100)); window.GGV={r:c[0],g:c[1],b:c[2],k:GG.int/100}; }
+function ggBlockHtml(){
+  GGD={hex:GG.hex,sat:GG.sat,int:GG.int}; const c=ggRgb(GGD.hex,GGD.sat);
+  return '<div class="gt">🎨 Градієнт скла (основний дашборд)</div><div style="padding:0 5px 14px;">'
+   +'<div id="ggPrev" class="gg-prev" style="--gg:'+c.join(',')+';--gi:'+(GGD.int/100)+'"><span class="ggl">T_ENG</span><span class="ggv">84<small>°C</small></span></div>'
+   +'<div class="gg-sw">'+GG_SW.map(function(h){ return '<button type="button" data-h="'+h+'" style="background:'+h+'" onclick="ggSw(\''+h+'\')"></button>'; }).join('')+'<input type="color" id="ggCol" value="'+GGD.hex+'" oninput="ggUi()"></div>'
+   +'<div class="gg-row"><span>Насиченість</span><input type="range" id="ggSat" min="0" max="100" value="'+GGD.sat+'" oninput="ggUi()"><b id="ggSatV"></b></div>'
+   +'<div class="gg-row"><span>Інтенсивність</span><input type="range" id="ggInt" min="0" max="150" value="'+GGD.int+'" oninput="ggUi()"><b id="ggIntV"></b></div>'
+   +'<div class="gg-st" id="ggSt"></div>'
+   +'<div style="display:flex;gap:6px;"><button type="button" class="ab" style="flex:1;margin:0;" onclick="ggSave()">Застосувати</button>'
+   +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="ggRst()">Без градієнта</button></div></div>';
+}
+function ggSw(h){ const e=document.getElementById('ggCol'); if(e){ e.value=h; ggUi(); } }
+function ggUi(){
+  const col=document.getElementById('ggCol'), sat=document.getElementById('ggSat'), it=document.getElementById('ggInt'), pv=document.getElementById('ggPrev'); if(!col||!pv) return;
+  GGD={hex:col.value,sat:+sat.value,int:+it.value}; const c=ggRgb(GGD.hex,GGD.sat);
+  pv.style.setProperty('--gg',c.join(',')); pv.style.setProperty('--gi',String(GGD.int/100));
+  document.getElementById('ggSatV').textContent=GGD.sat+'%'; document.getElementById('ggIntV').textContent=GGD.int+'%';
+  document.querySelectorAll('.gg-sw button').forEach(function(b){ b.classList.toggle('on',b.dataset.h.toLowerCase()===GGD.hex.toLowerCase()); });
+  const same=(GGD.hex.toLowerCase()===GG.hex.toLowerCase()&&GGD.sat===GG.sat&&GGD.int===GG.int);
+  const st=document.getElementById('ggSt'); if(st) st.textContent=same?'Застосовано на дашборді':'Чернетка — натисни «Застосувати», щоб побачити на дашборді';
+}
+function ggSave(){ if(!GGD) return; GG={hex:GGD.hex,sat:GGD.sat,int:GGD.int}; ls('glass_grad',GG); ggPush(); ggUi(); try{ sht('Градієнт застосовано'); }catch(e){} }
+function ggRst(){ const it=document.getElementById('ggInt'); if(it){ it.value=0; ggUi(); } ggSave(); }
+ggPush();
+setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getElementById('ggPrev').dataset.i){ document.getElementById('ggPrev').dataset.i='1'; ggUi(); } },400);
 </script>
 </body>
 </html>
