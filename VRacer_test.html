@@ -1676,6 +1676,10 @@ html.sport-on #sdPick.on{display:block;position:fixed;inset:0;z-index:60;}
 #sdPick .skf .sko{background:rgba(255,255,255,.22);}
 html:not(.th-glass) #sdPick .skp{background:#151517;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:9px;box-shadow:none;}
 html:not(.th-glass) #sdPick .skc{border-radius:9px;}
+
+/* 19.12.2026: значок «повтор треку» на кнопці Play (довге утримання Play вмикає/вимикає) */
+.at-btn.at-play{position:relative;}
+html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;top:-.12em;width:.5em;height:.5em;border-radius:50%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%232a2d33'/%3E%3Cg transform='translate(4 4) scale(.67)'%3E%3Cpath fill='%23fff' d='M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;box-shadow:0 0 0 1.5px rgba(255,255,255,.35);}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1726,7 +1730,7 @@ html:not(.th-glass) #sdPick .skc{border-radius:9px;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 17:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 20:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2913,7 +2917,9 @@ class vRacerAudioPlayer{
     if(AUDIO_COVER_ON){ const self=this; audioEnsureCover(track).then(function(){ if(self.tracks[self.currentIndex]===track){ updateAudioTilesUI(); self._updateMediaSessionMetadata(); } }); }
   }
   pause(){ this.audio.pause(); }
-  toggle(){ if(this.audio.paused) this.play(); else this.pause(); }
+  toggle(){ if(this._lpPending){ this._lpPending=false; return; } if(this.audio.paused) this.play(); else this.pause(); } // 19.12.2026: клік одразу після довгого утримання (повтор треку) не перемикає плей/паузу
+  setRepeat(on){ this.repeat=!!on; this.audio.loop=this.repeat; ls('aud_repeat',this.repeat); document.documentElement.classList.toggle('aud-rep',this.repeat); }
+  _trackEnd(){ if(this.repeat){ this._endFired=false; try{ this.audio.currentTime=0; const pr=this.audio.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} } else this.next(); }
   stop(){
     this.audio.pause();
     try{ this.audio.removeAttribute('src'); this.audio.load(); }catch(e){}
@@ -2942,12 +2948,12 @@ class vRacerAudioPlayer{
     this.audio.addEventListener('timeupdate',()=>{
       // якщо <audio> завищує тривалість (хвіст «тиші»), а реальний кінець треку вже настав — переходимо далі
       const a=this.audio.duration, t=this.trueDur||0;
-      if(t>0 && !this._endFired && isFinite(a) && a-t>1 && this.audio.currentTime>=t-0.15){ this._endFired=true; this.next(); return; }
+      if(t>0 && !this._endFired && isFinite(a) && a-t>1 && this.audio.currentTime>=t-0.15){ this._endFired=true; this._trackEnd(); return; }
       updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('loadedmetadata',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('play',()=>{ setAudioSess('playback'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
     this.audio.addEventListener('pause',()=>{ audSessApply('пауза плеєра'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
-    this.audio.addEventListener('ended',()=>{ this.next(); });
+    this.audio.addEventListener('ended',()=>{ this._trackEnd(); });
     this.audio.addEventListener('error',()=>{ if(this.audio.error) console.error('[vRacerAudio] Помилка відтворення:',this.audio.error); });
   }
   _wireMediaSession(){
@@ -22831,6 +22837,26 @@ setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getEleme
     document.documentElement.classList.toggle('sd-edit',on);
     if(!on && el && el.classList.contains('on')) close(false);
   },200);
+})();
+
+/* ===== 19.12.2026: довге утримання Play (плитка «Музика», плеєр на карті, плеєр спорт-екрана) = повтор поточного треку по колу; значок на кнопці Play ===== */
+(function(){
+  let tm=0,sx=0,sy=0,btn=null;
+  function clr(){ clearTimeout(tm); tm=0; btn=null; }
+  document.addEventListener('pointerdown',function(e){
+    const b=e.target&&e.target.closest&&e.target.closest('.at-play'); if(!b||b.disabled) return;
+    btn=b; sx=e.clientX; sy=e.clientY; clearTimeout(tm);
+    tm=setTimeout(function(){
+      tm=0; if(!btn) return;
+      vAudio._lpPending=true; vAudio.setRepeat(!vAudio.repeat);
+      try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e2){}
+      try{ sht(vAudio.repeat?'🔁 Повтор треку: увімкнено':'Повтор треку: вимкнено'); }catch(e3){}
+    },600);
+  },true);
+  document.addEventListener('pointermove',function(e){ if(tm && Math.hypot(e.clientX-sx,e.clientY-sy)>12) clr(); },true);
+  const up=function(){ const had=!!(vAudio&&vAudio._lpPending); clr(); if(had) setTimeout(function(){ vAudio._lpPending=false; },450); };
+  document.addEventListener('pointerup',up,true); document.addEventListener('pointercancel',function(){ clr(); setTimeout(function(){ vAudio._lpPending=false; },450); },true);
+  try{ vAudio.setRepeat(!!lg('aud_repeat')); }catch(e){}
 })();
 </script>
 </body>
