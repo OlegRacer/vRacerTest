@@ -1227,9 +1227,9 @@ html.th-glass .tile:not(.map-tile):not(.map-fullscreen):not(.ghost-map):not(.col
   /* матове скло: майже прозоре тіло + світло, що «пройшло крізь скло» і виходить через нижній ТОРЕЦЬ — яскравий край унизу, швидко гасне вгору */
   /* 19.12.2026: як у спорт-плиток — плоске напівпрозоре скло без кольору */
   /* 19.12.2026: градієнт задає інструмент Налаштування → Тест → «Градієнт скла» (змінні --gg колір, --gi інтенсивність; 0 = без градієнта) */
-  background:linear-gradient(to top,rgba(var(--gg,185,228,122),calc(0.340*var(--gi,0))) 0%,rgba(var(--gg,185,228,122),calc(0.200*var(--gi,0))) 16%,rgba(var(--gg,185,228,122),calc(0.090*var(--gi,0))) 38%,rgba(var(--gg,185,228,122),calc(0.025*var(--gi,0))) 58%,rgba(var(--gg,185,228,122),0) 76%),rgba(255,255,255,.06);
+  background-image:var(--gbg,none);background-color:rgba(255,255,255,.06);
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(var(--gg,185,228,122),calc(.45*var(--gi,0))),inset 0 -28px 40px -22px rgba(var(--gg,185,228,122),calc(.30*var(--gi,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),var(--gsh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
 /* відео: контейнер має той самий радіус, що й плитки — інакше темні кути */
 html.th-glass .video-tile,html.th-glass2 .video-tile{border-radius:22px;}
 /* 10.12.2026: відео-плитка «піднята» як звичайні плитки: зовнішня тінь + світлі кромки зверху і по контуру (поверх канваса) */
@@ -1304,7 +1304,7 @@ html.th-glass2 #camMarkFab,html.th-glass2 .map-fab,html.th-glass2 .nav-fab{
 html.th-glass #pip-video,html.th-glass2 #pip-video{background:#16181c !important;}
 html.th-glass #videoCover,html.th-glass2 #videoCover{border-radius:22px;background:#0a0b0e;}
 html.th-glass #videoCover .vc-col,html.th-glass2 #videoCover .vc-col{width:calc(50% - 2.5px);border-radius:22px;overflow:hidden;}
-html.th-glass #videoCover .vc-col{background:linear-gradient(to top,rgba(var(--gg,185,228,122),calc(0.401*var(--gi,0))) 0%,rgba(var(--gg,185,228,122),calc(0.236*var(--gi,0))) 16%,rgba(var(--gg,185,228,122),calc(0.106*var(--gi,0))) 38%,rgba(var(--gg,185,228,122),calc(0.029*var(--gi,0))) 58%,rgba(var(--gg,185,228,122),0) 76%),#16181c;box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(var(--gg,185,228,122),calc(.45*var(--gi,0)));}
+html.th-glass #videoCover .vc-col{background-image:var(--gbgv,none);background-color:#16181c;box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),var(--gshl,inset 0 0 0 0 transparent);}
 html.th-glass2 #videoCover .vc-col{background:linear-gradient(160deg,#2a2d34 0%,#1d1f25 55%,#16181c 100%);}
 html.th-glass #videoCover .vc-div,html.th-glass2 #videoCover .vc-div{left:calc(50% - 2.5px);width:5px;background:#0a0b0e;}
 
@@ -1630,8 +1630,8 @@ html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 #sdPlayer .at-btn:disabled{opacity:.35;}
 /* 19.12.2026: інструмент «Градієнт скла» (Налаштування → Тест): шматок скла для попереднього перегляду */
 .gg-prev{position:relative;height:104px;border-radius:22px;margin:4px 0 10px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-sizing:border-box;overflow:hidden;
-  background:linear-gradient(to top,rgba(var(--gg,185,228,122),calc(0.340*var(--gi,0))) 0%,rgba(var(--gg,185,228,122),calc(0.200*var(--gi,0))) 16%,rgba(var(--gg,185,228,122),calc(0.090*var(--gi,0))) 38%,rgba(var(--gg,185,228,122),calc(0.025*var(--gi,0))) 58%,rgba(var(--gg,185,228,122),0) 76%),rgba(255,255,255,.06);
-  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(var(--gg,185,228,122),calc(.45*var(--gi,0))),inset 0 -28px 40px -22px rgba(var(--gg,185,228,122),calc(.30*var(--gi,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06);}
+  background-image:var(--gbg,none);background-color:rgba(255,255,255,.06);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),var(--gsh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06);}
 .gg-prev .ggl{font-size:11px;letter-spacing:2px;font-weight:700;color:#9aa39a;text-transform:uppercase;}
 .gg-prev .ggv{font-size:42px;font-weight:800;color:#f2f4f0;line-height:1;font-family:ui-monospace,Menlo,monospace;}
 .gg-prev .ggv small{font-size:16px;font-weight:600;color:#9aa39a;margin-left:5px;}
@@ -1645,14 +1645,15 @@ html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 .gg-row b{width:46px;text-align:right;flex:none;font-family:ui-monospace,Menlo,monospace;}
 .gg-st{font-size:12px;color:var(--muted);margin:2px 0 8px;min-height:15px;}
 
-/* 19.12.2026: градієнт спорт-екрана (--sg/--si з інструмента «Градієнт скла», перемикач «Спорт») + карусель вибору параметра плитки */
-html.th-glass #sportDash .sd-t[data-s=lime]{background:linear-gradient(to top,rgba(var(--sg,185,228,122),calc(.34*var(--si,0))) 0%,rgba(var(--sg,185,228,122),calc(.2*var(--si,0))) 16%,rgba(var(--sg,185,228,122),calc(.09*var(--si,0))) 38%,rgba(var(--sg,185,228,122),calc(.025*var(--si,0))) 58%,rgba(var(--sg,185,228,122),0) 76%),rgba(255,255,255,.05);box-shadow:inset 0 -1px 0 rgba(var(--sg,185,228,122),calc(.45*var(--si,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
-html.th-glass #sportDash .sd-c{background:linear-gradient(to top,rgba(var(--sg,185,228,122),calc(.34*var(--si,0))) 0%,rgba(var(--sg,185,228,122),calc(.2*var(--si,0))) 16%,rgba(var(--sg,185,228,122),calc(.09*var(--si,0))) 38%,rgba(var(--sg,185,228,122),calc(.025*var(--si,0))) 58%,rgba(var(--sg,185,228,122),0) 76%),rgba(255,255,255,.06);box-shadow:inset 0 -1px 0 rgba(var(--sg,185,228,122),calc(.45*var(--si,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+/* 20.12.2026: градієнт (колір, кут, вигляд) будує JS інструмента «Градієнт скла»: --gbg/--gsh (скло), --sbg/--ssh (спорт). Карусель вибору параметра плитки */
+html.th-glass #sportDash .sd-t[data-s=lime]{background-image:var(--sbg,none);background-color:rgba(255,255,255,.05);box-shadow:var(--ssh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+html.th-glass #sportDash .sd-c{background-image:var(--sbg,none);background-color:rgba(255,255,255,.06);box-shadow:var(--ssh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
 @media (orientation:landscape){
-  html.th-glass.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{background:linear-gradient(to top,rgba(var(--sg,185,228,122),calc(.34*var(--si,0))) 0%,rgba(var(--sg,185,228,122),calc(.2*var(--si,0))) 16%,rgba(var(--sg,185,228,122),calc(.09*var(--si,0))) 38%,rgba(var(--sg,185,228,122),calc(.025*var(--si,0))) 58%,rgba(var(--sg,185,228,122),0) 76%),rgba(255,255,255,.06);box-shadow:inset 0 -1px 0 rgba(var(--sg,185,228,122),calc(.45*var(--si,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+  html.th-glass.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{background-image:var(--sbg,none);background-color:rgba(255,255,255,.06);box-shadow:var(--ssh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
 }
 .gg-tg{display:flex;gap:6px;margin:2px 0 8px;}
 .gg-tg button{flex:1;min-height:40px;border-radius:12px;border:none;background:rgba(255,255,255,.07);color:#ccc;font-size:13px;font-weight:600;}
+.gg-md button,.gg-dir button{font-size:12px;}
 .gg-tg button.on{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);}
 #sportDash .sd-t{position:relative;}
 html.sport-on.sd-edit #sdZone{display:none!important;}
@@ -1730,7 +1731,7 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 20:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 20.12.2026 01:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -21466,12 +21467,7 @@ function drawPipFrame(){
       if(_glass2){ const g2=pctx.createLinearGradient(x0,0,x0+w*0.4,H); g2.addColorStop(0,'#2a2d34'); g2.addColorStop(0.55,'#1d1f25'); g2.addColorStop(1,'#16181c'); pctx.fillStyle=g2; pctx.fillRect(x0,0,w,H); }
       else {
         pctx.fillStyle='#16181c'; pctx.fillRect(x0,0,w,H);
-        if(window.GGV && GGV.k>0){ // градієнт з інструмента «Градієнт скла»
-          const eg=pctx.createLinearGradient(0,H,0,0), c=GGV.r+','+GGV.g+','+GGV.b, kk=GGV.k*1.18;
-          eg.addColorStop(0,'rgba('+c+','+Math.min(1,.34*kk)+')'); eg.addColorStop(.16,'rgba('+c+','+Math.min(1,.20*kk)+')'); eg.addColorStop(.38,'rgba('+c+','+Math.min(1,.09*kk)+')'); eg.addColorStop(.58,'rgba('+c+','+Math.min(1,.025*kk)+')'); eg.addColorStop(.76,'rgba('+c+',0)');
-          pctx.fillStyle=eg; pctx.fillRect(x0,0,w,H);
-          pctx.fillStyle='rgba('+c+','+Math.min(1,.45*GGV.k)+')'; pctx.fillRect(x0,H-Math.max(1,Math.round(_k)),w,Math.max(1,Math.round(_k)));
-        }
+        if(window.GGV && GGV.k>0) ggCanvas(pctx,x0,0,w,H,_k); // градієнт з інструмента «Градієнт скла» (колір, кут, вигляд)
       }
       pctx.restore();
     } else if(false){ // (стара гілка)
@@ -22743,7 +22739,8 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
 })();
 
 /* ===== 19.12.2026: інструмент «Градієнт скла» (основний дашборд, тема «Скло»). Налаштування → Тест. Чернетка видна на шматку скла, на дашборд іде лише після «Застосувати» ===== */
-function ggLoad(k){ const g=lg(k==='sport'?'sport_grad':'glass_grad'); return (g&&typeof g.hex==='string')?{hex:g.hex,sat:+g.sat,int:+g.int}:{hex:'#b9e47a',sat:100,int:0}; }
+function ggLoad(k){ const g=lg(k==='sport'?'sport_grad':'glass_grad'); const ok=(g&&typeof g.hex==='string');
+  return {hex:ok?g.hex:'#b9e47a',sat:ok?+g.sat:100,int:ok?+g.int:0,ang:(ok&&isFinite(g.ang))?(((+g.ang)%360)+360)%360:180,mode:(ok&&(g.mode==='out'||g.mode==='in'))?g.mode:'lin'}; }
 let GG=ggLoad('glass'), GS=ggLoad('sport'), GGT='glass', GGD=null;
 function ggCur(){ return GGT==='sport'?GS:GG; }
 const GG_SW=['#b9e47a','#4ade80','#37e0e6','#3b82f6','#a78bfa','#f472b6','#ffb74d','#ff4d4d','#ffffff'];
@@ -22756,14 +22753,55 @@ function ggRgb(hex,sat){
   const q=l<.5?l*(1+sl):l+sl-l*sl, p=2*l-q, f=function(t){ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; };
   return sl===0?[Math.round(l*255),Math.round(l*255),Math.round(l*255)]:[Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)];
 }
-function ggPush(){ const c=ggRgb(GG.hex,GG.sat), sc=ggRgb(GS.hex,GS.sat), r=document.documentElement.style;
-  r.setProperty('--gg',c.join(',')); r.setProperty('--gi',String(GG.int/100));
-  r.setProperty('--sg',sc.join(',')); r.setProperty('--si',String(GS.int/100));
-  window.GGV={r:c[0],g:c[1],b:c[2],k:GG.int/100}; }
+// Будує CSS: bg — градієнт плитки, bgv — те саме ×1.18 для відео, sh — торець+світіння, shl — лише тонка лінія. «ang» — з якого боку йде світло (0 зверху, 90 праворуч, 180 знизу, 270 ліворуч)
+function ggBuild(o){
+  const c=ggRgb(o.hex,o.sat).join(','), k=o.int/100, al=function(v,m){ return 'rgba('+c+','+Math.min(1,v*k*(m||1)).toFixed(3)+')'; };
+  const lin=[[.34,0],[.2,16],[.09,38],[.025,58],[0,76]];
+  const mk=function(m){
+    if(o.mode==='out') return 'radial-gradient(ellipse at 50% 50%,'+[[.34,0],[.2,12],[.09,28],[.025,44],[0,60]].map(function(x){ return al(x[0],m)+' '+x[1]+'%'; }).join(',')+')';
+    if(o.mode==='in') return 'radial-gradient(ellipse at 50% 50%,'+[[0,22],[.025,40],[.09,58],[.2,78],[.34,100]].map(function(x){ return al(x[0],m)+' '+x[1]+'%'; }).join(',')+')';
+    return 'linear-gradient('+((o.ang+180)%360)+'deg,'+lin.map(function(x){ return al(x[0],m)+' '+x[1]+'%'; }).join(',')+')';
+  };
+  let sh,shl;
+  if(o.mode==='out'){ sh=shl='inset 0 0 0 0 transparent'; }
+  else if(o.mode==='in'){ shl='inset 0 0 0 1px '+al(.4); sh=shl+',inset 0 0 36px -14px '+al(.3); }
+  else { const F=o.ang*Math.PI/180, dx=Math.sin(F), dy=-Math.cos(F), mm=Math.max(Math.abs(dx),Math.abs(dy))||1, ox=-dx/mm, oy=-dy/mm;
+    shl='inset '+ox.toFixed(3)+'px '+oy.toFixed(3)+'px 0 '+al(.45); sh=shl+',inset '+(ox*28).toFixed(1)+'px '+(oy*28).toFixed(1)+'px 40px -22px '+al(.3); }
+  return {bg:mk(1),bgv:mk(1.18),sh:sh,shl:shl};
+}
+function ggPush(){ const r=document.documentElement.style, g=ggBuild(GG), sp=ggBuild(GS);
+  r.setProperty('--gbg',g.bg); r.setProperty('--gbgv',g.bgv); r.setProperty('--gsh',g.sh); r.setProperty('--gshl',g.shl);
+  r.setProperty('--sbg',sp.bg); r.setProperty('--ssh',sp.sh);
+  const c=ggRgb(GG.hex,GG.sat); window.GGV={c:c.join(','),k:GG.int/100,mode:GG.mode,ang:GG.ang}; }
+// Те саме для кадру відео (канвас PiP): x,y,w,h — картка, px — масштаб css-px → px канвасу
+function ggCanvas(ctx,x,y,w,h,px){
+  const G=window.GGV; if(!G||!(G.k>0)) return; const c=G.c, al=function(v,m){ return 'rgba('+c+','+Math.min(1,v*G.k*(m||1)).toFixed(3)+')'; };
+  ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+  const t=Math.max(1,Math.round(px));
+  if(G.mode==='out'||G.mode==='in'){
+    ctx.translate(x+w/2,y+h/2); ctx.scale(w/2,h/2);
+    const g=ctx.createRadialGradient(0,0,0,0,0,Math.SQRT2);
+    (G.mode==='out'?[[0,.34],[.12,.2],[.28,.09],[.44,.025],[.6,0]]:[[.22,0],[.4,.025],[.58,.09],[.78,.2],[1,.34]]).forEach(function(q){ g.addColorStop(q[0],al(q[1],1.18)); });
+    ctx.fillStyle=g; ctx.fillRect(-1,-1,2,2); ctx.restore();
+    if(G.mode==='in'){ ctx.save(); ctx.strokeStyle=al(.4); ctx.lineWidth=t; ctx.strokeRect(x+t/2,y+t/2,w-t,h-t); ctx.restore(); }
+    return;
+  }
+  const A=((G.ang+180)%360)*Math.PI/180, sx=Math.sin(A), sy=-Math.cos(A), L=Math.abs(w*sx)+Math.abs(h*sy), cx=x+w/2, cy=y+h/2;
+  const g=ctx.createLinearGradient(cx-sx*L/2,cy-sy*L/2,cx+sx*L/2,cy+sy*L/2);
+  [[0,.34],[.16,.2],[.38,.09],[.58,.025],[.76,0]].forEach(function(q){ g.addColorStop(q[0],al(q[1],1.18)); });
+  ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+  const F=G.ang*Math.PI/180, dx=Math.sin(F), dy=-Math.cos(F); ctx.fillStyle=al(.45);
+  if(dy>.3) ctx.fillRect(x,y+h-t,w,t); if(dy<-.3) ctx.fillRect(x,y,w,t); if(dx>.3) ctx.fillRect(x+w-t,y,t,h); if(dx<-.3) ctx.fillRect(x,y,t,h);
+  ctx.restore();
+}
+function ggDirName(a){ return ['зверху','зверху-праворуч','праворуч','знизу-праворуч','знизу','знизу-ліворуч','ліворуч','зверху-ліворуч'][Math.round(a/45)%8]; }
 function ggInner(){
-  const cur=ggCur(); GGD={hex:cur.hex,sat:cur.sat,int:cur.int}; const c=ggRgb(GGD.hex,GGD.sat);
+  const cur=ggCur(); GGD={hex:cur.hex,sat:cur.sat,int:cur.int,ang:cur.ang,mode:cur.mode};
   return '<div class="gg-tg"><button type="button" class="'+(GGT==='glass'?'on':'')+'" onclick="ggTarget(\'glass\')">Скло · дашборд</button><button type="button" class="'+(GGT==='sport'?'on':'')+'" onclick="ggTarget(\'sport\')">Спорт</button></div>'
-   +'<div id="ggPrev" class="gg-prev" style="--gg:'+c.join(',')+';--gi:'+(GGD.int/100)+'"><span class="ggl">T_ENG</span><span class="ggv">84<small>°C</small></span></div>'
+   +'<div id="ggPrev" class="gg-prev"><span class="ggl">T_ENG</span><span class="ggv">84<small>°C</small></span></div>'
+   +'<div class="gg-tg gg-md"><button type="button" data-m="lin" onclick="ggMode(\'lin\')">Лінійний</button><button type="button" data-m="out" onclick="ggMode(\'out\')">Від центру</button><button type="button" data-m="in" onclick="ggMode(\'in\')">До центру</button></div>'
+   +'<div id="ggAngBox"><div class="gg-row"><span>Кут</span><input type="range" id="ggAng" min="0" max="359" value="'+GGD.ang+'" oninput="ggUi()"><b id="ggAngV"></b></div>'
+   +'<div class="gg-tg gg-dir"><button type="button" onclick="ggDir(0)">↑ Зверху</button><button type="button" onclick="ggDir(90)">→ Праворуч</button><button type="button" onclick="ggDir(180)">↓ Знизу</button><button type="button" onclick="ggDir(270)">← Ліворуч</button></div></div>'
    +'<div class="gg-sw">'+GG_SW.map(function(h){ return '<button type="button" data-h="'+h+'" style="background:'+h+'" onclick="ggSw(\''+h+'\')"></button>'; }).join('')+'<input type="color" id="ggCol" value="'+GGD.hex+'" oninput="ggUi()"></div>'
    +'<div class="gg-row"><span>Насиченість</span><input type="range" id="ggSat" min="0" max="100" value="'+GGD.sat+'" oninput="ggUi()"><b id="ggSatV"></b></div>'
    +'<div class="gg-row"><span>Інтенсивність</span><input type="range" id="ggInt" min="0" max="150" value="'+GGD.int+'" oninput="ggUi()"><b id="ggIntV"></b></div>'
@@ -22775,17 +22813,22 @@ function ggBlockHtml(){
   return '<div class="gt" style="margin-top:16px;">🎨 Градієнт скла</div><div id="ggWrap" style="padding:0 5px 14px;">'+ggInner()+'</div>';
 }
 function ggTarget(t){ GGT=(t==='sport')?'sport':'glass'; const w=document.getElementById('ggWrap'); if(w){ w.innerHTML=ggInner(); ggUi(); } }
+function ggMode(m){ if(!GGD) return; GGD.mode=m; ggUi(); }
+function ggDir(a){ const e=document.getElementById('ggAng'); if(e){ e.value=a; ggUi(); } }
 function ggSw(h){ const e=document.getElementById('ggCol'); if(e){ e.value=h; ggUi(); } }
 function ggUi(){
-  const col=document.getElementById('ggCol'), sat=document.getElementById('ggSat'), it=document.getElementById('ggInt'), pv=document.getElementById('ggPrev'); if(!col||!pv) return;
-  GGD={hex:col.value,sat:+sat.value,int:+it.value}; const c=ggRgb(GGD.hex,GGD.sat);
-  pv.style.setProperty('--gg',c.join(',')); pv.style.setProperty('--gi',String(GGD.int/100));
+  const col=document.getElementById('ggCol'), sat=document.getElementById('ggSat'), it=document.getElementById('ggInt'), an=document.getElementById('ggAng'), pv=document.getElementById('ggPrev'); if(!col||!pv||!GGD) return;
+  GGD={hex:col.value,sat:+sat.value,int:+it.value,ang:+an.value,mode:GGD.mode};
+  const b=ggBuild(GGD); pv.style.setProperty('--gbg',b.bg); pv.style.setProperty('--gsh',b.sh);
   document.getElementById('ggSatV').textContent=GGD.sat+'%'; document.getElementById('ggIntV').textContent=GGD.int+'%';
-  document.querySelectorAll('.gg-sw button').forEach(function(b){ b.classList.toggle('on',b.dataset.h.toLowerCase()===GGD.hex.toLowerCase()); });
-  const cu=ggCur(), same=(GGD.hex.toLowerCase()===cu.hex.toLowerCase()&&GGD.sat===cu.sat&&GGD.int===cu.int);
+  document.getElementById('ggAngV').textContent=GGD.ang+'° · '+ggDirName(GGD.ang);
+  const ab=document.getElementById('ggAngBox'); if(ab) ab.style.display=(GGD.mode==='lin')?'':'none';
+  document.querySelectorAll('.gg-md button').forEach(function(x){ x.classList.toggle('on',x.dataset.m===GGD.mode); });
+  document.querySelectorAll('.gg-sw button').forEach(function(x){ x.classList.toggle('on',x.dataset.h.toLowerCase()===GGD.hex.toLowerCase()); });
+  const cu=ggCur(), same=(GGD.hex.toLowerCase()===cu.hex.toLowerCase()&&GGD.sat===cu.sat&&GGD.int===cu.int&&GGD.ang===cu.ang&&GGD.mode===cu.mode);
   const st=document.getElementById('ggSt'); if(st) st.textContent=same?(GGT==='sport'?'Застосовано на спорт-екрані':'Застосовано на дашборді'):'Чернетка — натисни «Застосувати», щоб побачити '+(GGT==='sport'?'на спорт-екрані':'на дашборді');
 }
-function ggSave(){ if(!GGD) return; const o={hex:GGD.hex,sat:GGD.sat,int:GGD.int}; if(GGT==='sport'){ GS=o; ls('sport_grad',GS); } else { GG=o; ls('glass_grad',GG); } ggPush(); ggUi(); try{ sht(GGT==='sport'?'Градієнт спорту застосовано':'Градієнт скла застосовано'); }catch(e){} }
+function ggSave(){ if(!GGD) return; const o={hex:GGD.hex,sat:GGD.sat,int:GGD.int,ang:GGD.ang,mode:GGD.mode}; if(GGT==='sport'){ GS=o; ls('sport_grad',GS); } else { GG=o; ls('glass_grad',GG); } ggPush(); ggUi(); try{ if(typeof drawPipFrame==='function') drawPipFrame(); }catch(e){} try{ sht(GGT==='sport'?'Градієнт спорту застосовано':'Градієнт скла застосовано'); }catch(e){} }
 function ggRst(){ const it=document.getElementById('ggInt'); if(it){ it.value=0; ggUi(); } ggSave(); }
 ggPush();
 setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getElementById('ggPrev').dataset.i){ document.getElementById('ggPrev').dataset.i='1'; ggUi(); } },400);
