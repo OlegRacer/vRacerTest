@@ -1644,6 +1644,38 @@ html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 .gg-row input[type=range]{flex:1;min-width:0;height:30px;}
 .gg-row b{width:46px;text-align:right;flex:none;font-family:ui-monospace,Menlo,monospace;}
 .gg-st{font-size:12px;color:var(--muted);margin:2px 0 8px;min-height:15px;}
+
+/* 19.12.2026: градієнт спорт-екрана (--sg/--si з інструмента «Градієнт скла», перемикач «Спорт») + карусель вибору параметра плитки */
+html.th-glass #sportDash .sd-t[data-s=lime]{background:linear-gradient(to top,rgba(var(--sg,185,228,122),calc(.34*var(--si,0))) 0%,rgba(var(--sg,185,228,122),calc(.2*var(--si,0))) 16%,rgba(var(--sg,185,228,122),calc(.09*var(--si,0))) 38%,rgba(var(--sg,185,228,122),calc(.025*var(--si,0))) 58%,rgba(var(--sg,185,228,122),0) 76%),rgba(255,255,255,.05);box-shadow:inset 0 -1px 0 rgba(var(--sg,185,228,122),calc(.45*var(--si,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+html.th-glass #sportDash .sd-c{background:linear-gradient(to top,rgba(var(--sg,185,228,122),calc(.34*var(--si,0))) 0%,rgba(var(--sg,185,228,122),calc(.2*var(--si,0))) 16%,rgba(var(--sg,185,228,122),calc(.09*var(--si,0))) 38%,rgba(var(--sg,185,228,122),calc(.025*var(--si,0))) 58%,rgba(var(--sg,185,228,122),0) 76%),rgba(255,255,255,.06);box-shadow:inset 0 -1px 0 rgba(var(--sg,185,228,122),calc(.45*var(--si,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+@media (orientation:landscape){
+  html.th-glass.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{background:linear-gradient(to top,rgba(var(--sg,185,228,122),calc(.34*var(--si,0))) 0%,rgba(var(--sg,185,228,122),calc(.2*var(--si,0))) 16%,rgba(var(--sg,185,228,122),calc(.09*var(--si,0))) 38%,rgba(var(--sg,185,228,122),calc(.025*var(--si,0))) 58%,rgba(var(--sg,185,228,122),0) 76%),rgba(255,255,255,.06);box-shadow:inset 0 -1px 0 rgba(var(--sg,185,228,122),calc(.45*var(--si,0))),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+}
+.gg-tg{display:flex;gap:6px;margin:2px 0 8px;}
+.gg-tg button{flex:1;min-height:40px;border-radius:12px;border:none;background:rgba(255,255,255,.07);color:#ccc;font-size:13px;font-weight:600;}
+.gg-tg button.on{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);}
+#sportDash .sd-t{position:relative;}
+html.sport-on.sd-edit #sdZone{display:none!important;}
+html.sport-on.sd-edit #sportDash .sd-t{outline:2px dashed rgba(255,255,255,.5);outline-offset:-4px;cursor:pointer;}
+html.sport-on #sportDash .sd-t.sd-pk{outline:2px solid #fff;outline-offset:-3px;}
+#sdPick{display:none;}
+html.sport-on #sdPick.on{display:block;position:fixed;inset:0;z-index:60;}
+#sdPick .skb{position:absolute;inset:0;background:rgba(0,0,0,.4);}
+#sdPick .skp{position:absolute;left:50%;transform:translateX(-50%);width:min(300px,88vw);box-sizing:border-box;padding:12px;border-radius:22px;background:rgba(20,21,24,.86);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 40px -10px rgba(0,0,0,.8);color:#f2f4f0;font-family:-apple-system,system-ui,sans-serif;}
+#sdPick .skh{font-size:11px;letter-spacing:2px;font-weight:700;color:#9aa39a;text-transform:uppercase;text-align:center;padding:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#sdPick .skwrap{position:relative;}
+#sdPick .skc{position:absolute;left:0;right:0;top:50%;height:52px;margin-top:-26px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);pointer-events:none;}
+#sdPick .skw{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26%,#000 74%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 26%,#000 74%,transparent 100%);}
+#sdPick .skw::-webkit-scrollbar{display:none;}
+#sdPick .ski{height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;scroll-snap-align:center;font-size:17px;font-weight:600;opacity:.4;transform:scale(.94);transition:opacity .12s,transform .12s;cursor:pointer;}
+#sdPick .ski.sel{opacity:1;transform:none;}
+#sdPick .skv{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:500;color:#9aa39a;white-space:nowrap;}
+#sdPick .ski.sel .skv{color:#fff;}
+#sdPick .skf{display:flex;gap:8px;padding-top:10px;}
+#sdPick .skf button{flex:1;height:44px;border-radius:12px;border:none;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);}
+#sdPick .skf .sko{background:rgba(255,255,255,.22);}
+html:not(.th-glass) #sdPick .skp{background:#151517;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:9px;box-shadow:none;}
+html:not(.th-glass) #sdPick .skc{border-radius:9px;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1694,7 +1726,7 @@ html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 14:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 17:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -1922,7 +1954,7 @@ document.addEventListener('touchmove', function(e){
   if(e.touches && e.touches.length===1 && Math.hypot(e.touches[0].clientX-_tmX, e.touches[0].clientY-_tmY)<14) return;
   if(e.touches && e.touches.length>1) return; // pinch не чіпаємо
   const tg=e.target;
-  if(tg && tg.closest && tg.closest('.mbody,.dbgc-body,.tb,.poi-edit-form-bar,.place-search-cards,#blog,input,select,textarea,[style*="overflow"],.map-tile-viewport')) return;
+  if(tg && tg.closest && tg.closest('.mbody,.dbgc-body,.tb,.poi-edit-form-bar,.place-search-cards,#blog,input,select,textarea,[style*="overflow"],.map-tile-viewport,#sdPick .skw')) return;
   e.preventDefault();
 }, {passive:false});
 
@@ -21108,8 +21140,7 @@ function simSetEnabled(on){
 function renderTestSettingsTab(body){
   const bs='flex:1;padding:10px;border:none;border-radius:9px;background:#222;color:#fff;font-size:13px;font-weight:600;'; // 13.10.2026: єдиний стиль кнопок меню (як .ab)
   body.innerHTML=
-    ggBlockHtml()
-    +'<div class="gt">🖥 Консоль</div>'
+    '<div class="gt">🖥 Консоль</div>'
     +'<div style="padding:0 5px 12px;"><button type="button" class="ab" style="margin:0;background:#222;color:#fff;" onclick="toggleConsolePanel()">Відкрити консоль</button></div>'
     +'<div class="gt">🗺 Карта</div>'
     +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
@@ -21832,19 +21863,6 @@ function bmain(){
     });
     d.appendChild(thRow);
 
-    // 18.12.2026: спорт-стіл перемикається кнопкою «Екрани» (останній у циклі); тут — вибір його плиток
-    {
-      const tt=document.createElement('div');tt.className='gt';tt.textContent='Плитки спорт-столу (кнопка «Екрани»)';d.appendChild(tt);
-      const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 0 4px;';
-      ['1','2','3','4','5','6'].forEach(function(n,i){
-        const sel=document.createElement('select'); sel.style.cssText='padding:8px 6px;border-radius:10px;font-size:12px;background:#161616;color:#ccc;border:none;min-height:36px;';
-        SPORT_OPTS.forEach(function(k){ const o=document.createElement('option'); o.value=k; o.textContent=n+': '+((P[k]&&P[k].n)||k); if(SPORT.tiles[i]===k) o.selected=true; sel.appendChild(o); });
-        sel.addEventListener('change',function(){ sportSetTile(i,sel.value); });
-        grid.appendChild(sel);
-      });
-      d.appendChild(grid);
-    }
-
     const wsTitle=document.createElement('div');wsTitle.className='gt';wsTitle.textContent='Робочі столи';
     d.appendChild(wsTitle);
 
@@ -21919,6 +21937,11 @@ function bmain(){
       render();
     });
     d.appendChild(btn);
+    {
+      const hint=document.createElement('div'); hint.style.cssText='font-size:12px;color:var(--muted);padding:6px 5px 4px;line-height:1.45;';
+      hint.textContent='Спорт-стіл: увімкни «Змінити розташування», повернись на спорт-екран, тапни плитку й обери параметр колесом.'; d.appendChild(hint);
+      const ggw=document.createElement('div'); ggw.innerHTML=ggBlockHtml(); d.appendChild(ggw);
+    }
 
     const tc=document.createElement('button');tc.className='ab';tc.style.background='#222';tc.style.color='#fff';
     tc.textContent='📱 Калібрувати TPS';
@@ -22544,6 +22567,7 @@ function sportBuild(){
     });
   });
   SPORT.tileEls=[].slice.call(el.querySelectorAll('.sd-t'));
+  SPORT.tileEls.forEach(function(t,i){ t.addEventListener('click',function(){ if(typeof editMode!=='undefined' && editMode && SPORT.on && typeof sportPickOpen==='function') sportPickOpen(i); }); });
   SPORT.built=true;
 }
 function sportTileState(k,v){
@@ -22713,8 +22737,9 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
 })();
 
 /* ===== 19.12.2026: інструмент «Градієнт скла» (основний дашборд, тема «Скло»). Налаштування → Тест. Чернетка видна на шматку скла, на дашборд іде лише після «Застосувати» ===== */
-let GG=(function(){ const g=lg('glass_grad'); return (g&&typeof g.hex==='string')?{hex:g.hex,sat:+g.sat,int:+g.int}:{hex:'#b9e47a',sat:100,int:0}; })();
-let GGD=null;
+function ggLoad(k){ const g=lg(k==='sport'?'sport_grad':'glass_grad'); return (g&&typeof g.hex==='string')?{hex:g.hex,sat:+g.sat,int:+g.int}:{hex:'#b9e47a',sat:100,int:0}; }
+let GG=ggLoad('glass'), GS=ggLoad('sport'), GGT='glass', GGD=null;
+function ggCur(){ return GGT==='sport'?GS:GG; }
 const GG_SW=['#b9e47a','#4ade80','#37e0e6','#3b82f6','#a78bfa','#f472b6','#ffb74d','#ff4d4d','#ffffff'];
 function ggRgb(hex,sat){
   const m=/^#?([0-9a-f]{6})$/i.exec(hex||''); const n=parseInt(m?m[1]:'b9e47a',16);
@@ -22725,19 +22750,25 @@ function ggRgb(hex,sat){
   const q=l<.5?l*(1+sl):l+sl-l*sl, p=2*l-q, f=function(t){ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; };
   return sl===0?[Math.round(l*255),Math.round(l*255),Math.round(l*255)]:[Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)];
 }
-function ggPush(){ const c=ggRgb(GG.hex,GG.sat), r=document.documentElement.style;
-  r.setProperty('--gg',c.join(',')); r.setProperty('--gi',String(GG.int/100)); window.GGV={r:c[0],g:c[1],b:c[2],k:GG.int/100}; }
-function ggBlockHtml(){
-  GGD={hex:GG.hex,sat:GG.sat,int:GG.int}; const c=ggRgb(GGD.hex,GGD.sat);
-  return '<div class="gt">🎨 Градієнт скла (основний дашборд)</div><div style="padding:0 5px 14px;">'
+function ggPush(){ const c=ggRgb(GG.hex,GG.sat), sc=ggRgb(GS.hex,GS.sat), r=document.documentElement.style;
+  r.setProperty('--gg',c.join(',')); r.setProperty('--gi',String(GG.int/100));
+  r.setProperty('--sg',sc.join(',')); r.setProperty('--si',String(GS.int/100));
+  window.GGV={r:c[0],g:c[1],b:c[2],k:GG.int/100}; }
+function ggInner(){
+  const cur=ggCur(); GGD={hex:cur.hex,sat:cur.sat,int:cur.int}; const c=ggRgb(GGD.hex,GGD.sat);
+  return '<div class="gg-tg"><button type="button" class="'+(GGT==='glass'?'on':'')+'" onclick="ggTarget(\'glass\')">Скло · дашборд</button><button type="button" class="'+(GGT==='sport'?'on':'')+'" onclick="ggTarget(\'sport\')">Спорт</button></div>'
    +'<div id="ggPrev" class="gg-prev" style="--gg:'+c.join(',')+';--gi:'+(GGD.int/100)+'"><span class="ggl">T_ENG</span><span class="ggv">84<small>°C</small></span></div>'
    +'<div class="gg-sw">'+GG_SW.map(function(h){ return '<button type="button" data-h="'+h+'" style="background:'+h+'" onclick="ggSw(\''+h+'\')"></button>'; }).join('')+'<input type="color" id="ggCol" value="'+GGD.hex+'" oninput="ggUi()"></div>'
    +'<div class="gg-row"><span>Насиченість</span><input type="range" id="ggSat" min="0" max="100" value="'+GGD.sat+'" oninput="ggUi()"><b id="ggSatV"></b></div>'
    +'<div class="gg-row"><span>Інтенсивність</span><input type="range" id="ggInt" min="0" max="150" value="'+GGD.int+'" oninput="ggUi()"><b id="ggIntV"></b></div>'
    +'<div class="gg-st" id="ggSt"></div>'
    +'<div style="display:flex;gap:6px;"><button type="button" class="ab" style="flex:1;margin:0;" onclick="ggSave()">Застосувати</button>'
-   +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="ggRst()">Без градієнта</button></div></div>';
+   +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="ggRst()">Без градієнта</button></div>';
 }
+function ggBlockHtml(){
+  return '<div class="gt" style="margin-top:16px;">🎨 Градієнт скла</div><div id="ggWrap" style="padding:0 5px 14px;">'+ggInner()+'</div>';
+}
+function ggTarget(t){ GGT=(t==='sport')?'sport':'glass'; const w=document.getElementById('ggWrap'); if(w){ w.innerHTML=ggInner(); ggUi(); } }
 function ggSw(h){ const e=document.getElementById('ggCol'); if(e){ e.value=h; ggUi(); } }
 function ggUi(){
   const col=document.getElementById('ggCol'), sat=document.getElementById('ggSat'), it=document.getElementById('ggInt'), pv=document.getElementById('ggPrev'); if(!col||!pv) return;
@@ -22745,13 +22776,62 @@ function ggUi(){
   pv.style.setProperty('--gg',c.join(',')); pv.style.setProperty('--gi',String(GGD.int/100));
   document.getElementById('ggSatV').textContent=GGD.sat+'%'; document.getElementById('ggIntV').textContent=GGD.int+'%';
   document.querySelectorAll('.gg-sw button').forEach(function(b){ b.classList.toggle('on',b.dataset.h.toLowerCase()===GGD.hex.toLowerCase()); });
-  const same=(GGD.hex.toLowerCase()===GG.hex.toLowerCase()&&GGD.sat===GG.sat&&GGD.int===GG.int);
-  const st=document.getElementById('ggSt'); if(st) st.textContent=same?'Застосовано на дашборді':'Чернетка — натисни «Застосувати», щоб побачити на дашборді';
+  const cu=ggCur(), same=(GGD.hex.toLowerCase()===cu.hex.toLowerCase()&&GGD.sat===cu.sat&&GGD.int===cu.int);
+  const st=document.getElementById('ggSt'); if(st) st.textContent=same?(GGT==='sport'?'Застосовано на спорт-екрані':'Застосовано на дашборді'):'Чернетка — натисни «Застосувати», щоб побачити '+(GGT==='sport'?'на спорт-екрані':'на дашборді');
 }
-function ggSave(){ if(!GGD) return; GG={hex:GGD.hex,sat:GGD.sat,int:GGD.int}; ls('glass_grad',GG); ggPush(); ggUi(); try{ sht('Градієнт застосовано'); }catch(e){} }
+function ggSave(){ if(!GGD) return; const o={hex:GGD.hex,sat:GGD.sat,int:GGD.int}; if(GGT==='sport'){ GS=o; ls('sport_grad',GS); } else { GG=o; ls('glass_grad',GG); } ggPush(); ggUi(); try{ sht(GGT==='sport'?'Градієнт спорту застосовано':'Градієнт скла застосовано'); }catch(e){} }
 function ggRst(){ const it=document.getElementById('ggInt'); if(it){ it.value=0; ggUi(); } ggSave(); }
 ggPush();
 setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getElementById('ggPrev').dataset.i){ document.getElementById('ggPrev').dataset.i='1'; ggUi(); } },400);
+
+/* ===== 19.12.2026: карусель вибору параметра спорт-плитки. Режим «Змінити розташування» → тап по плитці спорт-екрана → вертикальне колесо; зміна видна на плитці одразу; «Готово» лишає, «Скасувати» повертає ===== */
+(function(){
+  const RH=52; let el=null,wh=null,hd=null,ti=-1,orig=null,ap=-1,tm=0,vt=0,rf=0;
+  const lab=function(k){ const p=P[k]; return (p&&p.n)||k; };
+  function build(){
+    el=document.createElement('div'); el.id='sdPick';
+    el.innerHTML='<div class="skb"></div><div class="skp"><div class="skh"></div><div class="skwrap"><div class="skc"></div><div class="skw"></div></div><div class="skf"><button type="button" class="skx">Скасувати</button><button type="button" class="sko">Готово</button></div></div>';
+    document.body.appendChild(el); wh=el.querySelector('.skw'); hd=el.querySelector('.skh');
+    el.querySelector('.skb').addEventListener('click',function(){ close(false); });
+    el.querySelector('.sko').addEventListener('click',function(){ close(false); });
+    el.querySelector('.skx').addEventListener('click',function(){ close(true); });
+    wh.addEventListener('scroll',onScroll,{passive:true});
+    wh.addEventListener('click',function(e){ const it=e.target.closest&&e.target.closest('.ski'); if(it) wh.scrollTo({top:(+it.dataset.j)*RH,behavior:'smooth'}); });
+  }
+  function curIdx(){ return Math.max(0,Math.min(SPORT_OPTS.length-1,Math.round(wh.scrollTop/RH))); }
+  function mark(j){ [].forEach.call(wh.querySelectorAll('.ski'),function(e,x){ e.classList.toggle('sel',x===j); }); hd.textContent='Плитка '+(ti+1)+' · '+lab(SPORT_OPTS[j]); }
+  function apply(j){ if(j===ap||ti<0) return; ap=j; sportSetTile(ti,SPORT_OPTS[j]); }
+  function onScroll(){ if(rf) return; rf=requestAnimationFrame(function(){ rf=0; const j=curIdx(); mark(j); clearTimeout(tm); tm=setTimeout(function(){ apply(j); },150); }); }
+  function updVals(){ [].forEach.call(wh.querySelectorAll('.ski'),function(e,x){ const k=SPORT_OPTS[x], p=P[k]||{}, v=parseFloat(V[k]); e.querySelector('.skv').textContent=sportFmt(k,v)+(isNaN(v)||!p.u?'':' '+p.u); }); }
+  function place(){
+    const pn=el.querySelector('.skp'), ph=pn.offsetHeight, sd=document.getElementById('sportDash');
+    const top0=(sd&&parseInt(getComputedStyle(sd).getPropertyValue('--sp-top')))||48;
+    if(window.innerWidth>window.innerHeight){ pn.style.bottom='auto'; pn.style.top=Math.max(top0+4,Math.round((window.innerHeight-ph)/2))+'px'; }
+    else { const r=SPORT.tileEls[ti].getBoundingClientRect(); if(r.top+r.height/2<window.innerHeight/2){ pn.style.top='auto'; pn.style.bottom='12px'; } else { pn.style.bottom='auto'; pn.style.top=(top0+8)+'px'; } }
+  }
+  function close(cancel){
+    if(!el||ti<0){ return; }
+    clearTimeout(tm); clearInterval(vt);
+    if(cancel){ ap=-2; sportSetTile(ti,orig); } else apply(curIdx());
+    if(SPORT.tileEls&&SPORT.tileEls[ti]) SPORT.tileEls[ti].classList.remove('sd-pk');
+    el.classList.remove('on'); ti=-1;
+  }
+  window.sportPickOpen=function(i){
+    if(!SPORT.tileEls||!SPORT.tileEls[i]) return;
+    if(!el) build(); if(ti>=0) close(false);
+    ti=i; orig=SPORT.tiles[i];
+    const n=(window.innerHeight<560)?3:5, pad=(n-1)/2, idx=Math.max(0,SPORT_OPTS.indexOf(orig)); ap=idx;
+    wh.style.height=(n*RH)+'px';
+    wh.innerHTML='<div class="sks" style="height:'+(pad*RH)+'px"></div>'+SPORT_OPTS.map(function(k,j){ return '<div class="ski" data-j="'+j+'"><span>'+lab(k)+'</span><span class="skv"></span></div>'; }).join('')+'<div class="sks" style="height:'+(pad*RH)+'px"></div>';
+    el.classList.add('on'); SPORT.tileEls[i].classList.add('sd-pk');
+    place(); wh.scrollTop=idx*RH; mark(idx); updVals(); vt=setInterval(updVals,350);
+  };
+  setInterval(function(){
+    const on=!!(typeof editMode!=='undefined' && editMode && SPORT.on);
+    document.documentElement.classList.toggle('sd-edit',on);
+    if(!on && el && el.classList.contains('on')) close(false);
+  },200);
+})();
 </script>
 </body>
 </html>
