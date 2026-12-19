@@ -1608,16 +1608,17 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
 @media (orientation:landscape){
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdZone{display:block;position:fixed;left:0;bottom:0;width:38vw;height:46vh;z-index:21;touch-action:none;background:transparent;-webkit-tap-highlight-color:transparent;}
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{display:block;position:fixed;left:10px;right:10px;bottom:4px;height:clamp(64px,20vh,100px);z-index:41;border-radius:18px;overflow:hidden;
-    background:#1b1d22;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);
+    background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
     transform:translate(-24px,115%);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease;touch-action:none;}
   html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;}
   html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);}
   html.sport-on.sd-pl-open #sdZone{display:none!important;}
 }
-html:not(.th-glass) #sdPlayer{border-radius:9px;background:#151517!important;box-shadow:none!important;}
+html.sd-pl-open #sportDash .sd-bot{visibility:hidden;}
+html:not(.th-glass) #sdPlayer{border-radius:9px!important;background:#151517!important;box-shadow:none!important;}
 #sdPlayer{box-sizing:border-box;padding:0 16px;}
 #sdPlayer .sdp{display:flex;align-items:center;gap:16px;min-width:0;height:100%;}
-#sdPlayer .sdp-art{width:min(56px,70%);aspect-ratio:1;height:auto;max-height:70%;flex:none;border-radius:14px;background:#2a2d33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b9e47a'%3E%3Cpath d='M9 18V6l10-2v12.2A3 3 0 1 1 17 14V7.3L11 8.5V18a3 3 0 1 1-2-2.8z' transform='translate(-1 1)'/%3E%3C/svg%3E") center/52% no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);}
+#sdPlayer .sdp-art{width:min(56px,70%);aspect-ratio:1;height:auto;max-height:70%;flex:none;border-radius:14px;background:#2a2d33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239aa39a'%3E%3Cpath d='M9 18V6l10-2v12.2A3 3 0 1 1 17 14V7.3L11 8.5V18a3 3 0 1 1-2-2.8z' transform='translate(-1 1)'/%3E%3C/svg%3E") center/52% no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);}
 #sdPlayer .sdp-art.cv{background-size:cover;}
 #sdPlayer .sdp-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:0 1 240px;width:240px;}
 #sdPlayer .sdp-t{font-size:clamp(20px,6.2vh,26px);font-weight:700;letter-spacing:.6px;color:#f2f4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
@@ -1627,17 +1628,17 @@ html:not(.th-glass) #sdPlayer{border-radius:9px;background:#151517!important;box
 #sdPlayer .sdp-b:active{background:rgba(255,255,255,.2);}
 #sdPlayer .sdp-b:disabled{opacity:.35;}
 #sdPlayer .sdp-b svg{width:22px;height:22px;fill:currentColor;}
-#sdPlayer .sdp-b.sdp-play{background:#b9e47a;box-shadow:none;color:#12140f;}
+#sdPlayer .sdp-b.sdp-play{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#f2f4f0;}
 #sdPlayer .sdp-b.sdp-play svg{width:24px;height:24px;}
 #sdPlayer .sdp-pr{flex:1 1 120px;min-width:90px;display:flex;align-items:center;gap:10px;}
 #sdPlayer .sdp-tm{font-family:ui-monospace,Menlo,monospace;font-size:clamp(12px,3.6vh,15px);font-weight:500;color:#9aa39a;flex:none;}
 #sdPlayer .sdp-bar{flex:1;height:30px;display:flex;align-items:center;touch-action:none;}
 #sdPlayer .sdp-bar i{display:block;position:relative;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.12);}
-#sdPlayer .sdp-bar b{display:block;height:6px;border-radius:3px;width:0;background:#b9e47a;}
+#sdPlayer .sdp-bar b{display:block;height:6px;border-radius:3px;width:0;background:#e6e9e2;}
 #sdPlayer.empty .sdp-btns,#sdPlayer.empty .sdp-pr{opacity:.4;pointer-events:none;}
 html:not(.th-glass) #sdPlayer .sdp-art{border-radius:9px;background-color:#26282c;}
 html:not(.th-glass) #sdPlayer .sdp-b{border-radius:9px;background:#26282c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
-html:not(.th-glass) #sdPlayer .sdp-b.sdp-play{background:#b9e47a;box-shadow:none;}
+html:not(.th-glass) #sdPlayer .sdp-b.sdp-play{background:#35373c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1688,7 +1689,7 @@ html:not(.th-glass) #sdPlayer .sdp-b.sdp-play{background:#b9e47a;box-shadow:none
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 10:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 10:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
