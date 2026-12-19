@@ -1610,22 +1610,23 @@ html:not(.th-glass) #sdPlayer{border-radius:9px!important;background:#151517!imp
 #sdPlayer .sdp-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:0 1 240px;width:240px;}
 #sdPlayer .sdp-t{font-size:clamp(20px,6.2vh,26px);font-weight:700;letter-spacing:.6px;color:#f2f4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
 #sdPlayer .sdp-a{font-size:clamp(12px,3.6vh,15px);font-weight:600;letter-spacing:1.6px;color:#9aa39a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;line-height:1.1;}
-#sdPlayer .sdp-btns{display:flex;gap:10px;flex:none;}
-#sdPlayer .sdp-b{width:clamp(44px,13vh,54px);height:clamp(44px,13vh,54px);flex:none;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#f2f4f0;-webkit-tap-highlight-color:transparent;}
-#sdPlayer .sdp-b:active{background:rgba(255,255,255,.2);}
-#sdPlayer .sdp-b:disabled{opacity:.35;}
-#sdPlayer .sdp-b svg{width:22px;height:22px;fill:currentColor;}
-#sdPlayer .sdp-b.sdp-play{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#f2f4f0;}
-#sdPlayer .sdp-b.sdp-play svg{width:24px;height:24px;}
 #sdPlayer .sdp-pr{flex:1 1 120px;min-width:90px;display:flex;align-items:center;gap:10px;}
 #sdPlayer .sdp-tm{font-family:ui-monospace,Menlo,monospace;font-size:clamp(12px,3.6vh,15px);font-weight:500;color:#9aa39a;flex:none;}
+#sdPlayer.empty .sdp-btns,#sdPlayer.empty .sdp-pr{opacity:.4;pointer-events:none;}
+html:not(.th-glass) #sdPlayer .sdp-art{border-radius:9px;background-color:#26282c;}
+/* 19.12.2026: кнопки плеєра спорт-екрана — ті самі квадратні .at-btn, що й у звичайному режимі; Play без світіння */
+#sdPlayer .sdp-btns{display:flex;align-items:center;gap:10px;flex:none;}
 #sdPlayer .sdp-bar{flex:1;height:30px;display:flex;align-items:center;touch-action:none;}
 #sdPlayer .sdp-bar i{display:block;position:relative;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.12);}
 #sdPlayer .sdp-bar b{display:block;height:6px;border-radius:3px;width:0;background:#e6e9e2;}
-#sdPlayer.empty .sdp-btns,#sdPlayer.empty .sdp-pr{opacity:.4;pointer-events:none;}
-html:not(.th-glass) #sdPlayer .sdp-art{border-radius:9px;background-color:#26282c;}
-html:not(.th-glass) #sdPlayer .sdp-b{border-radius:9px;background:#26282c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
-html:not(.th-glass) #sdPlayer .sdp-b.sdp-play{background:#35373c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+#sdPlayer .at-btn{font-size:clamp(30px,8.4vh,38px);}
+#sdPlayer .at-btn.at-play{font-size:clamp(34px,9.4vh,44px);}
+html.th-glass .at-btn.at-play,html.th-glass2 .at-btn.at-play{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 14px -4px rgba(0,0,0,.6)!important;}
+html.th-glass .at-btn.at-play svg,html.th-glass2 .at-btn.at-play svg{filter:none!important;}
+html:not(.th-glass) #sdPlayer .at-btn{background:#26282c;color:#f2f4f0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html:not(.th-glass) #sdPlayer .at-btn.at-play{background:#35373c;color:#f2f4f0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
+#sdPlayer .at-btn:disabled{opacity:.35;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1676,7 +1677,7 @@ html:not(.th-glass) #sdPlayer .sdp-b.sdp-play{background:#35373c;box-shadow:inse
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 12:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 19.12.2026 13:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22618,9 +22619,9 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   const scrim=document.createElement('div'); scrim.id='sdScrim';
   const pl=document.createElement('div'); pl.id='sdPlayer';
   pl.innerHTML='<div class="sdp"><div class="sdp-art"></div><div class="sdp-txt"><span class="sdp-t">Немає треків</span><span class="sdp-a"></span></div>'+
-    '<div class="sdp-btns"><button type="button" class="sdp-b sdp-prev" aria-label="Попередній"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/></svg></button>'+
-    '<button type="button" class="sdp-b sdp-play" aria-label="Відтворити / пауза"><svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg></button>'+
-    '<button type="button" class="sdp-b sdp-next" aria-label="Наступний"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5l10.5 7L4 19z"/></svg></button></div>'+
+    '<div class="sdp-btns"><button type="button" class="at-btn at-prev sdp-prev" aria-label="Попередній"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="11,18 11,6 2.5,12"/><polygon points="20.5,18 20.5,6 12,12"/></svg></button>'+
+    '<button type="button" class="at-btn at-play sdp-play" aria-label="Відтворити / пауза"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg></button>'+
+    '<button type="button" class="at-btn at-next sdp-next" aria-label="Наступний"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13,6 13,18 21.5,12"/><polygon points="3.5,6 3.5,18 12,12"/></svg></button></div>'+
     '<div class="sdp-pr"><span class="sdp-tm sdp-cur">0:00</span><div class="sdp-bar"><i><b></b></i></div><span class="sdp-tm sdp-dur">0:00</span></div></div>';
   const q=function(sel){ return pl.querySelector(sel); };
   q('.sdp-prev').addEventListener('click',function(e){ e.stopPropagation(); arm(); vAudio.prev(); sdpUpd(); });
@@ -22636,7 +22637,7 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   (function(){ let lt=null; const el=q('.sdp-txt'), art=q('.sdp-art');
     [el,art].forEach(function(n){ n.addEventListener('pointerdown',function(){ lt=setTimeout(function(){ lt=null; if(navigator.vibrate) try{navigator.vibrate(30);}catch(e){} try{ openTrackListModal(); }catch(e){} },500); });
       ['pointerup','pointerleave','pointercancel'].forEach(function(t){ n.addEventListener(t,function(){ if(lt){ clearTimeout(lt); lt=null; } }); }); }); })();
-  const ICO_PL='<svg viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z"/></svg>', ICO_PA='<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
+  const ICO_PL='<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>', ICO_PA='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
   function fm(t){ t=Math.max(0,Math.floor(t||0)); return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2); }
   function sdpUpd(){
     try{
