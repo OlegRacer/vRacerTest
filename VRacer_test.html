@@ -1681,6 +1681,11 @@ html:not(.th-glass) #sdPick .skc{border-radius:9px;}
 /* 19.12.2026: значок «повтор треку» на кнопці Play (довге утримання Play вмикає/вимикає) */
 .at-btn.at-play{position:relative;}
 html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;top:-.12em;width:.5em;height:.5em;border-radius:50%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%232a2d33'/%3E%3Cg transform='translate(4 4) scale(.67)'%3E%3Cpath fill='%23fff' d='M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;box-shadow:0 0 0 1.5px rgba(255,255,255,.35);}
+
+/* 23.12.2026: скид плиток поїздка/час/макс (два тапи) */
+#sportDash .sd-c[data-rs]{cursor:pointer;touch-action:manipulation;}
+#sportDash .sd-c.sd-arm{outline:2px solid rgba(255,90,77,.95);outline-offset:-3px;}
+#sportDash .sd-c.sd-arm span{color:#ff8a80;overflow:hidden;text-overflow:ellipsis;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1731,7 +1736,7 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 20.12.2026 01:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 08:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5504,6 +5509,8 @@ function gpsForcedWhy(){
   let c=false; try{ c=!!bConn; }catch(e){}
   if(!c) return 'немає ECU';
   if(document.querySelector('.tile.map-fullscreen, .tile.map-tile:not(.ghost-map)')) return 'карта';
+  // 23.12.2026: активний маршрут (навігація) = GPS зелений і на дашборді, інакше після виходу з карти режим падав у червоний/жовтий і навігація (прогрес по маршруту, голос) ставала на паузу, а при поверненні на карту «наздоганяла» позицію
+  try{ if(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length>1 && (typeof routeVisible==='undefined' || routeVisible)) return 'маршрут'; }catch(e){}
   return '';
 }
 function gpsAuto(force){
@@ -6519,17 +6526,39 @@ function scooterApply(st){
   // Раніше кут = курс мотоцикла (компас) − курс карти: на старті, поки GPS-курсу ще нема, карта стоїть, а компас уже дає значення —
   // скутер сам розвертався (і з розтягненням вздовж осі виглядав жахливо). Тепер поворот = 0 завжди (один раз скидаємо).
   if(st._scRel!==0){ st._scRel=0; st._scAbs=0; rot.style.transition='none'; rot.style.transform='none'; }
-  // 15.10.2026: СТОП-СИГНАЛ — при помітному уповільненні задній вогонь яскравіший (клас sc-brake), тримається 0.7 с; 17.10: за падінням швидкості ≥2 км/год, на зупинці гасне
-  { const now=performance.now(), sp=(typeof _lastSpeedMps==='number') ? _lastSpeedMps : 0, b=st._scBr||(st._scBr={t:now,v:sp,on:false,hold:0});
-    // 17.10.2026: СТОП за ПАДІННЯМ ШВИДКОСТІ: горить, коли швидкість впала щонайменше на 2 км/год (0.556 м/с) відносно максимуму за останні 1.5 с
-    // (раніше — за прискоренням >0.8 м/с², що залежало від того, як часто приходить GPS). Тримається 0.7 с після останнього такого падіння; гасне одразу,
-    // коли зупинились (швидкість < 0.3 м/с ≈ 1 км/год), щоб на нулі не спалахувало. Історія швидкості — кожні ≥150 мс, 1.5 с.
-    const h=b.h||(b.h=[]);
-    if(!h.length || now-h[h.length-1].t>=150) h.push({t:now,v:sp});
-    while(h.length && now-h[0].t>1500) h.shift();
-    let pk=0; for(let i=0;i<h.length;i++){ if(h[i].v>pk) pk=h[i].v; }
-    if(pk-sp>=0.55 && sp>0.3) b.hold=now+700; // 0.55 м/с ≈ 1.98 км/год (запас на округлення рівно 2 км/год)
-    const on=(now<b.hold) && sp>0.3; if(on!==b.on){ b.on=on; mm.el.classList.toggle('sc-brake',on); } }
+  // 22.12.2026: СТОП-СИГНАЛ — за ШВИДКІСТЮ ПАДІННЯ швидкості колеса (див. BRK/brkTick нижче); тут лише показ на цьому скутері. Старе правило «упала на 2 км/год за 1.5 с» (за GPS) прибрано
+  if(mm.el.classList.contains('sc-brake')!==BRK.on) mm.el.classList.toggle('sc-brake',BRK.on);
+}
+/* ===== 22.12.2026: СТОП-СИГНАЛ скутера на карті (режим 45°) за ШВИДКІСТЮ ПАДІННЯ швидкості колеса (V.GPS з ECU).
+   Різке падіння (≥ BRAKE_THR км/год за секунду) → червоний вогонь; плавне (скинув газ, їдеш накатом) → не горить. Фіксованого порогу «упала на N км/год» більше нема.
+   Падіння = нахил прямої (МНК) по вибірках швидкості за останні 0.8 с; вибірка додається з кожним пакетом ECU (spdApply). ===== */
+let BRAKE_THR=(function(){ try{ const v=lg('brake_thr'); return (typeof v==='number' && !isNaN(v)) ? Math.max(3,Math.min(25,v)) : 8; }catch(e){ return 8; } })();
+const BRK={h:[],on:false,hold:0,slope:0};
+function brkPush(kmh){ const v=parseFloat(kmh); if(isNaN(v)) return; const t=performance.now(); BRK.h.push({t:t,v:v}); while(BRK.h.length && t-BRK.h[0].t>1500) BRK.h.shift(); }
+function brkSlope(now){ // км/год за с (мінус = швидкість падає)
+  const L=BRK.h, w=L.filter(function(q){ return now-q.t<=800; });
+  if(w.length<2){ // рідкі дані (GPS ≈1 Гц): беремо дві останні вибірки, якщо вони свіжі
+    if(L.length>=2){ const a=L[L.length-2], b=L[L.length-1], dt=b.t-a.t; if(now-b.t<=1200 && dt>=400 && dt<=2500) return (b.v-a.v)/dt*1000; }
+    return 0; }
+  if(w[w.length-1].t-w[0].t<400) return 0;
+  let st=0,sv=0; w.forEach(function(q){ st+=q.t; sv+=q.v; }); const mt=st/w.length, mv=sv/w.length; let num=0,den=0;
+  w.forEach(function(q){ num+=(q.t-mt)*(q.v-mv); den+=(q.t-mt)*(q.t-mt); });
+  return den>0?(num/den)*1000:0;
+}
+function brkRender(){ Object.keys(mapInstances).forEach(function(id){ try{ scooterApply(mapInstances[id]); }catch(e){} }); }
+function brkTick(){
+  const now=performance.now(), cur=parseFloat(V.GPS), moving=!isNaN(cur) && cur>=2, sl=brkSlope(now); BRK.slope=sl;
+  if(moving && sl<=-BRAKE_THR) BRK.hold=now+600;                                           // різке падіння — вмикаємо й утримуємо 0.6 с
+  else if(moving && BRK.on && sl<=-BRAKE_THR*0.6) BRK.hold=Math.max(BRK.hold,now+250);   // гістерезис: поки падіння ще помітне — не гасимо
+  const on=(now<BRK.hold) && moving;                                                       // на зупинці (<2 км/год) вогонь гасне
+  if(on!==BRK.on){ BRK.on=on; brkRender(); try{ dbgEv('стоп-сигнал '+(on?'УВІМК':'вимк')+' · падіння '+(-sl).toFixed(1)+' км/год/с · швидкість '+Math.round(cur)); }catch(e){} }
+}
+setInterval(function(){ try{ brkTick(); }catch(e){} },100);
+setInterval(function(){ const e=document.getElementById('brkNow'); if(e) e.textContent=Math.max(0,-BRK.slope).toFixed(1); },300);
+function setBrakeThr(v){
+  BRAKE_THR=Math.max(3,Math.min(25,Math.round(+v||8))); try{ ls('brake_thr',BRAKE_THR); }catch(e){}
+  const lb=document.getElementById('brkThrVal'); if(lb) lb.textContent=BRAKE_THR+' км/год за с';
+  const sl=document.getElementById('ai_brake_thr'); if(sl && +sl.value!==BRAKE_THR){ sl.value=BRAKE_THR; try{ rangeFill(sl); }catch(e){} }
 }
 // 14.10.2026: МАСШТАБ СКУТЕРА (замість інструмента нахилу): 50…250%, налаштовується в Налаштування → Тест, зберігається.
 let SCOOTER_SCALE=(function(){ try{ const v=lg('scooter_scale'); return (typeof v==='number' && !isNaN(v)) ? Math.max(0.5,Math.min(2.5,v)) : 1; }catch(e){ return 1; } })();
@@ -6989,7 +7018,7 @@ function spdApply(fromGps,gpsKmhNow){
   if(window._simRun) return;
   const r=spdPick(gpsKmhNow); if(!r) return;
   if(SPD.src!==r.src){ SPD.src=r.src; try{ spdLabelUpdate(); }catch(e){} }
-  if(r.src==='ecu' || r.src==='raw' || fromGps){ V.GPS=r.kmh; try{ applySpeedZoom(V.GPS); }catch(e){} }
+  if(r.src==='ecu' || r.src==='raw' || fromGps){ V.GPS=r.kmh; try{ brkPush(r.kmh); }catch(e){} try{ applySpeedZoom(V.GPS); }catch(e){} }
 }
 setInterval(function(){ try{ if(SPD.mode==='raw') spdApply(false); if(SPD.mode==='auto' && SPD.gpsTs && Date.now()-SPD.gpsTs>=4000 && SPD.raw!=null) spdApply(false); }catch(e){} },2000);
 // 22.11.2026: підпис плитки/відео залежить від джерела швидкості: GPS / ECU (з корекцією) / RAW (сирий байт ×1)
@@ -21181,6 +21210,11 @@ function renderTestSettingsTab(body){
     +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setScooterStretch(130)">130%</button></div>'
     +'<input type="range" id="ai_scooter_stretch" min="100" max="150" step="5" value="'+Math.round(SCOOTER_STRETCH*100)+'" style="width:100%;--p:'+((Math.round(SCOOTER_STRETCH*100)-100)/50*100)+'%;" oninput="setScooterStretch(this.value)">'
     +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>коротший</span><span>довший (141% = як без нахилу)</span></div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin:10px 0 2px;"><span>Стоп-сигнал, гальмування від: <span id="brkThrVal" style="color:var(--cyan);">'+BRAKE_THR+' км/год за с</span></span>'
+    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setBrakeThr(8)">8</button></div>'
+    +'<input type="range" id="ai_brake_thr" min="3" max="25" step="1" value="'+BRAKE_THR+'" style="width:100%;--p:'+((BRAKE_THR-3)/22*100)+'%;" oninput="setBrakeThr(this.value)">'
+    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>горить частіше</span><span>лише при різкому гальмуванні</span></div>'
+    +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Червоний вогонь скутера горить, лише коли швидкість колеса падає швидше за це значення. Плавне падіння (скинув газ) не вмикає його. Падіння зараз: <b id="brkNow" style="color:var(--cyan);">0.0</b> км/год за с.</div>'
     +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Скутер видно лише при ввімкненому нахилі 45°; без нахилу — червона крапка.</div>'
     +'<div class="gt" style="margin-top:16px;">🚦 Затори (TDX) — тест API</div>'
     +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Одноразова перевірка: чи віддає TDX живі дані про затори (швидкісні, провінційні, Таоюань, Тайбей) і опис ділянок/форму ліній. ~10 запитів з паузами (ліміт 429), ≈15 с. Нічого не змінює в програмі; результат — у журнал і сюди, можна скопіювати.</div>'
@@ -22543,6 +22577,20 @@ function sportArc(g0,g1){
   const p0=sportPt(g0),p1=sportPt(g1);
   return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'A150 150 0 '+((g1-g0)*240>180?1:0)+' 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1);
 }
+// 23.12.2026: СКИД «Поїздка / Час / Макс» на спорт-екрані. Перший тап по плитці лише показує підказку «ТАП ЩЕ РАЗ» (3 с), другий тап скидає саме цю плитку. Три плитки скидаються окремо.
+const SD_RS={d:{lab:'ПОЇЗДКА',msg:'Поїздку скинуто'},t:{lab:'ЧАС',msg:'Час скинуто'},m:{lab:'МАКС',msg:'Максимум скинуто'}};
+function sportResetTap(cell){
+  if(typeof editMode!=='undefined' && editMode) return;
+  const k=cell.dataset.rs, sp=cell.querySelector('span'); if(!SD_RS[k]||!sp) return;
+  if(cell._arm){
+    clearTimeout(cell._armT); cell._arm=false; cell.classList.remove('sd-arm'); sp.textContent=SD_RS[k].lab;
+    if(k==='d') SPORT.dist=0; else if(k==='m') SPORT.max=0; else SPORT.t0=(typeof bConn!=='undefined' && bConn)?Date.now():0;
+    try{ sportTick(); }catch(e){} try{ sht(SD_RS[k].msg); }catch(e){}
+    return;
+  }
+  cell._arm=true; cell.classList.add('sd-arm'); sp.textContent='ТАП ЩЕ РАЗ';
+  clearTimeout(cell._armT); cell._armT=setTimeout(function(){ cell._arm=false; cell.classList.remove('sd-arm'); sp.textContent=SD_RS[k].lab; },3000);
+}
 function sportBuild(){
   const el=document.getElementById('sportDash'); if(!el) return;
   let h='<div class="sd-main"><div class="sd-gauge"><svg viewBox="20 20 320 255" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
@@ -22552,7 +22600,7 @@ function sportBuild(){
   for(let k=0;k<=10;k++){ const a=(150+24*k)*Math.PI/180; h+='<text class="tk tk'+k+'" x="'+(180+118*Math.cos(a)).toFixed(1)+'" y="'+(180+118*Math.sin(a)).toFixed(1)+'">'+k+'</text>'; }
   h+='</g></svg><span class="sd-sg"><span class="sd-sign">--</span></span><span class="sd-sd"></span><div class="sd-spd"><b class="sd-sp"><span class="sd-spv">--</span></b><u>КМ/ГОД</u><em><span class="sd-rp">--:--</span></em></div></div><div class="sd-tiles">';
   for(let i=0;i<6;i++) h+='<div class="sd-t" data-s="lime"><div class="sd-th"><span></span><span></span></div><div class="sd-tv"><span></span><s></s></div><div class="sd-tb"><i></i></div></div>';
-  h+='</div></div><div class="sd-bot"><div class="sd-c"><span>ПОЇЗДКА</span><b class="sd-d">0.0<s>км</s></b></div><div class="sd-c"><span>ЧАС</span><b class="sd-tm">00:00</b></div><div class="sd-c"><span>МАКС</span><b class="sd-mx">0<s>км/год</s></b></div><div class="sd-c"><span>ВИСОТА · GPS</span><b class="sd-al">--<s>м</s></b></div>';
+  h+='</div></div><div class="sd-bot"><div class="sd-c" data-rs="d"><span>ПОЇЗДКА</span><b class="sd-d">0.0<s>км</s></b></div><div class="sd-c" data-rs="t"><span>ЧАС</span><b class="sd-tm">00:00</b></div><div class="sd-c" data-rs="m"><span>МАКС</span><b class="sd-mx">0<s>км/год</s></b></div><div class="sd-c"><span>ВИСОТА · GPS</span><b class="sd-al">--<s>м</s></b></div>';
   h+='<div class="sd-c sd-wx">';
   [['rain','Дощ','#3b82f6'],['wind','Вітер','#37e0e6'],['tmp','Темпер.','#ff9f43'],['air','Повітря','#4ade80']].forEach(function(w){ h+='<button type="button" class="sd-wb" data-k="'+w[0]+'" data-c="'+w[2]+'"><span class="wl">'+w[1]+'</span><span class="wv"></span></button>'; });
   h+='</div></div>';
@@ -22570,6 +22618,7 @@ function sportBuild(){
   });
   SPORT.tileEls=[].slice.call(el.querySelectorAll('.sd-t'));
   SPORT.tileEls.forEach(function(t,i){ t.addEventListener('click',function(){ if(typeof editMode!=='undefined' && editMode && SPORT.on && typeof sportPickOpen==='function') sportPickOpen(i); }); });
+  [].forEach.call(el.querySelectorAll('.sd-c[data-rs]'),function(c){ c.addEventListener('click',function(){ sportResetTap(c); }); });   // 23.12.2026: скид поїздки / часу / максимуму: перший тап — підказка, другий — скид
   SPORT.built=true;
 }
 function sportTileState(k,v){
@@ -22720,7 +22769,12 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
     const dx=e.clientX-g.x, dy=e.clientY-g.y;
     if((-dy>=36 && Math.abs(dx)<=Math.max(70,-dy*1.6)) || (dx>=60 && dy<=24)){ g.done=true; if(navigator.vibrate) try{navigator.vibrate(15);}catch(err){} open(); }
   });
-  const end=function(e){ if(g&&e.pointerId===g.id) g=null; };
+  // 23.12.2026: зона жесту лежить поверх нижньої лівої частини екрана і «ковтала» тапи по плитках «Поїздка / Час / Макс» — короткий тап (без руху) передаємо плитці, що під зоною
+  const end=function(e){ if(g&&e.pointerId===g.id){
+    if(e.type==='pointerup' && !g.done && Math.hypot(e.clientX-g.x,e.clientY-g.y)<12){
+      try{ zone.style.pointerEvents='none'; const u=document.elementFromPoint(e.clientX,e.clientY); zone.style.pointerEvents=''; const c=u&&u.closest&&u.closest('.sd-c[data-rs]'); if(c) sportResetTap(c); }catch(err){ zone.style.pointerEvents=''; }
+    }
+    g=null; } };
   zone.addEventListener('pointerup',end); zone.addEventListener('pointercancel',end);
   // закриття: тап поза плеєром
   scrim.addEventListener('pointerdown',function(e){ e.preventDefault(); close(); });
