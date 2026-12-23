@@ -1736,7 +1736,7 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 08:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 12:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -21197,6 +21197,11 @@ function renderTestSettingsTab(body){
     +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Повітря: без ключа — грубий модельний AQI (Open-Meteo); з ключем data.moenv.gov.tw — реальні станції МОЕ.</div>'
     +'<pre id="tileDiagOut" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
     +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Відкрий карту там, де видно проблему, потім у «Тест» натисни «Діагностика тайлів» і «Копіювати» → надішли мені. «Підсвітка джерела»: колір рамки = зум тайла (z16 фіолетова, z17 червона, z18 помаранчева, z19 зелена, інші сірі), пунктир = тайл з офлайн-бази.</div></div>'
+    +'<div class="gt">📺 PiP-відео</div>'
+    +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 4px;">'
+    +'<label class="tsw"><input type="checkbox" id="ai_pip_live" '+(PIPLIVE?'checked':'')+' onchange="setPipLive(this.checked)"><span class="sldr"></span></label>'
+    +'<span style="font-size:14px;font-weight:600;min-width:0;">Постійне оновлення PiP</span></div>'
+    +'<div id="pipLiveSt" style="font-size:11px;color:var(--muted);padding:0 5px 12px;">'+(PIPLIVE?'Увімкнено: кадр малюється щосекунди (PiP живий)':'Вимкнено: кадр малюється лише при подіях (PiP може завмерти)')+'</div>'
     +'<div class="gt">🛵 Скутер на карті</div>'
     +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
     +'<label class="tsw"><input type="checkbox" id="ai_scooter_on" '+(SCOOTER_ON?'checked':'')+' onchange="toggleScooterIcon()"><span class="sldr"></span></label>'
@@ -21556,8 +21561,19 @@ function drawPipFrame(){
 // НЕ гальмується і НЕ призупиняється iOS Safari, коли вкладка йде у фон
 // (а саме це відбувається під час активного PiP — сторінка вважається "прихованою").
 let _pipWorker=null;
+// 23.12.2026: перемикач «Постійне оновлення PiP» (Налаштування → Тест). Вимкнено — ні воркер, ні щосекундна синхронізація кадр не малюють
+var PIPLIVE = (function(){ try{ return localStorage.getItem('ar_pip_live')!=='0'; }catch(e){ return true; } })();
+function setPipLive(on){
+  PIPLIVE=!!on; try{ localStorage.setItem('ar_pip_live', PIPLIVE?'1':'0'); }catch(e){}
+  if(PIPLIVE){ if(pipInitialized && !_pipFrozen){ try{ startPipWorkerTimer(); }catch(e){ if(!pipDrawInterval) pipDrawInterval=setInterval(drawPipFrame,1000); } } }
+  else stopPipWorkerTimer();
+  try{ drawPipFrame(); }catch(e){}
+  var t=document.getElementById('pipLiveSt'); if(t) t.textContent=PIPLIVE?'Увімкнено: кадр малюється щосекунди (PiP живий)':'Вимкнено: кадр малюється лише при подіях (PiP може завмерти)';
+  try{ sht(PIPLIVE?'Постійне оновлення PiP: увімкнено':'Постійне оновлення PiP: вимкнено'); }catch(e){}
+}
 function startPipWorkerTimer(){
   if(_pipWorker)return;
+  if(!PIPLIVE) return;
   const workerCode=`setInterval(()=>postMessage(1),${PIP_FRAME_MS});`;
   const blob=new Blob([workerCode],{type:'application/javascript'});
   _pipWorker=new Worker(URL.createObjectURL(blob));
@@ -21668,7 +21684,7 @@ function initPipStream(){
   catch(e){
     // Fallback, якщо Worker з якоїсь причини недоступний
     if(pipDrawInterval) clearInterval(pipDrawInterval);
-    pipDrawInterval = setInterval(drawPipFrame, 1000);
+    if(PIPLIVE) pipDrawInterval = setInterval(drawPipFrame, 1000);
   }
 }
 
@@ -21692,7 +21708,7 @@ function stopPipWorkerTimer(){
   if(_pipWorker){ try{ _pipWorker.terminate(); }catch(e){} _pipWorker=null; }
   if(pipDrawInterval){ clearInterval(pipDrawInterval); pipDrawInterval=null; }
 }
-function syncPipActiveClass(){
+function syncPipActiveClass(tick){
   const dashTile = document.getElementById('dash-video-tile');
   if(!dashTile) return;
   let inPip = (document.pictureInPictureElement === pipVideo) ||
@@ -21718,7 +21734,7 @@ function syncPipActiveClass(){
 
   dashTile.classList.toggle('pip-active', !!inPip);
   if(!inPip) stopPipWorkerTimer();
-  if(typeof drawPipFrame === 'function') drawPipFrame();
+  if(typeof drawPipFrame === 'function' && !(tick===true && !PIPLIVE)) drawPipFrame(); // 23.12.2026: щосекундний тік не малює, коли постійне оновлення вимкнене
   if(!inPip && typeof pipEnsurePlaying === 'function') pipEnsurePlaying();
   // 01.10.2026: щосекундна перевірка Wake Lock прибрана (її робить 20-секундний fsAwakeNudge) — тут лише дешевий прапорець
   if(_fsOpen && !inPip && !_pipFrozen && !document.hidden && _wakeLock!==null) pipFreeze();
@@ -21730,7 +21746,7 @@ document.addEventListener('visibilitychange', ()=>{
   // затримкою після самої події — повторна перевірка ловить це надійніше.
   setTimeout(syncPipActiveClass, 300);
 });
-setInterval(syncPipActiveClass, 1000);
+setInterval(function(){ syncPipActiveClass(true); }, 1000);
 
 async function togglePipMode(){
   _pipNoFreezeUntil=Date.now()+5000; pipUnfreeze(); // 01.10.2026: PiP потребує живого відео
