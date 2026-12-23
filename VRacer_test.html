@@ -1736,7 +1736,7 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 12:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 13:50)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -7244,7 +7244,7 @@ document.addEventListener('visibilitychange', ()=>{
   // visible:
   window._resumeCount=(window._resumeCount||0)+1; window._resumeTs=Date.now(); // 11.10.2026: діагностика «лаги після повернення»
   resumeTripFromBackground();
-  if(_wakeLock===null && (bConn || _fsOpen)) requestWakeLock(); // 01.10.2026: і для fullscreen-карти (без BLE теж)
+  if(_wakeLock===null && (bConn || _vidIdleOn())) requestWakeLock(); // 01.10.2026: і для fullscreen-карти (без BLE теж)
   // Аудіо-контекст теж може "заснути" разом з рештою сторінки у фоні —
   // відновлюємо його одразу, як тільки додаток знову видимий.
   if(audioCtx && audioCtx.state==='suspended'){ try{ audioCtx.resume(); }catch(e){} }
@@ -11427,26 +11427,17 @@ function diagTiles(st, tag){
 // 21.11.2026: анімацію розкриття/закриття з плитки прибрано (малої плитки нема); вихід — миттєвий.
 function exitMapFullscreenAnimated(st){ if(st.routeViewMode) exitMapFullscreen(st); }
 var _fsOpen=false;
+// 23.12.2026: «відео не потрібне» = fullscreen-карта АБО спорт-стіл (плитки з відео під ним не видно) → відео заморожуємо так само, як під картою
+function _vidIdleOn(){ try{ return !!_fsOpen || !!(SPORT && SPORT.on); }catch(e){ return !!_fsOpen; } }
 // 01.10.2026: «поштовх» проти засинання екрана кожні 20с, поки відкрита fullscreen-карта (мінімальне автоблокування iOS = 30с).
 // Якщо відео заморожене — на ~2с його будимо (відео, що грає, скидає таймер сну), потім знову заморожуємо.
 // Заодно перезапитуємо Wake Lock, якщо його втрачено.
 let _fsAwakeTimer=null;
 function fsAwakeNudge(){
-  if(!_fsOpen || document.hidden) return;
-  try{
-    if(_wakeLock===null){
-      requestWakeLock().then(function(){
-        // Wake Lock не вдалося отримати — розморожуємо відео назавжди (до виходу з карти): воно саме тримає екран
-        if(_fsOpen && _wakeLock===null && _pipFrozen) pipUnfreeze();
-      });
-    }
-  }catch(e){}
-  try{
-    if(_pipFrozen){
-      pipUnfreeze();
-      setTimeout(function(){ if(_fsOpen) pipFreeze(); }, 2000);
-    }
-  }catch(e){}
+  if(!_vidIdleOn() || document.hidden) return;
+  // 23.12.2026: відео-поштовх і розморожування «за запасним варіантом» ПРИБРАНО повністю (і на карті, і на спорт-столі): активне відео
+  // перебивало звук сторонньої програми радарів камер. Тут лише перезапит Wake Lock, якщо його загублено.
+  try{ if(_wakeLock===null) requestWakeLock(); }catch(e){}
 }
 function fsAwakeStart(){ fsAwakeStop(); _fsAwakeTimer=setInterval(fsAwakeNudge, 20000); }
 function fsAwakeStop(){ if(_fsAwakeTimer){ clearInterval(_fsAwakeTimer); _fsAwakeTimer=null; } } // 01.10.2026: відкрита fullscreen-карта → плитки дашборда під нею не оновлюємо, відео заморожене
@@ -21737,7 +21728,7 @@ function syncPipActiveClass(tick){
   if(typeof drawPipFrame === 'function' && !(tick===true && !PIPLIVE)) drawPipFrame(); // 23.12.2026: щосекундний тік не малює, коли постійне оновлення вимкнене
   if(!inPip && typeof pipEnsurePlaying === 'function') pipEnsurePlaying();
   // 01.10.2026: щосекундна перевірка Wake Lock прибрана (її робить 20-секундний fsAwakeNudge) — тут лише дешевий прапорець
-  if(_fsOpen && !inPip && !_pipFrozen && !document.hidden && _wakeLock!==null) pipFreeze();
+  if(_vidIdleOn() && !inPip && !_pipFrozen && !document.hidden && _wakeLock!==null) pipFreeze();
 }
 document.addEventListener('visibilitychange', ()=>{
   if(!document.hidden){ try{ pipResumeIfPaused(); }catch(e){} } // повернулись у застосунок — перевірити, що відео живе
@@ -22718,14 +22709,19 @@ function sportWxSync(){
 function sportSet(on){
   SPORT.on=!!on; ls('sport_on',SPORT.on);
   document.documentElement.classList.toggle('sport-on',SPORT.on);
-  if(SPORT.on){ SPORT.last=0; sportLayout(); sportTick(); }
+  if(SPORT.on){ SPORT.last=0; sportLayout(); sportTick();
+    // 23.12.2026: у спорт-столі відео-плитку не видно — заморожуємо відео (Wake Lock тримає екран), 20-с поштовх як під картою
+    try{ fsAwakeStart(); requestWakeLock().then(function(){ if(_vidIdleOn()) pipFreeze(); }); }catch(e){}
+  } else {
+    if(!_fsOpen){ try{ fsAwakeStop(); }catch(e){} try{ pipUnfreeze(); }catch(e){} }
+  }
 }
 function sportSetTile(i,k){ if(SPORT_OPTS.indexOf(k)<0) return; SPORT.tiles[i]=k; ls('sport_tiles',SPORT.tiles); sportTick(); }
 setInterval(sportTick,125);
 setInterval(function(){ if(SPORT.on) sportLayout(); },1000);
 window.addEventListener('resize',function(){ if(SPORT.on) setTimeout(sportLayout,60); });
 window.addEventListener('orientationchange',function(){ if(SPORT.on) setTimeout(sportLayout,300); });
-if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(sportLayout,0); }
+if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(sportLayout,0); setTimeout(function(){ try{ fsAwakeStart(); requestWakeLock().then(function(){ if(_vidIdleOn()) pipFreeze(); }); }catch(e){} },1500); }
 
 /* ===== 18.12.2026: плеєр спорт-екрана. Жест у ландшафті: від лівого нижнього кута вгору або до центру → плеєр виїжджає; вниз/вліво по плеєру, тап поза ним або 10 с без дотиків → ховається ===== */
 (function(){
