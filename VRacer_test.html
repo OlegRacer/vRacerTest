@@ -384,7 +384,7 @@ html.ar-landscape .tile.s23{grid-column:span 4;grid-row:span 3;}
   cursor:pointer;animation:none!important;}
 
 /* TILE CONTENT */
-.tl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+.tl{font-size:11px;letter-spacing:.4px;text-transform:none;
   color:var(--pc,var(--muted));margin-bottom:1px;text-align:center;
   white-space:normal;word-break:break-word;line-height:1.2;font-weight:700;}
 .tv{font-family:'JetBrains Mono','Courier New',monospace;font-weight:700;
@@ -393,7 +393,7 @@ html.ar-landscape .tile.s23{grid-column:span 4;grid-row:span 3;}
 .tun{width:50%;height:1px;background:var(--pc,var(--cyan));opacity:0.45;margin:3px 0;}
 .s22 .tv{font-size:clamp(35px,8.5vw,60px);}
 .s21 .tv{font-size:clamp(24px,6.5vw,43px);}
-html.ar-landscape .tl{font-size:11px;}
+html.ar-landscape .tl{font-size:12px;}
 html.ar-landscape .tv{font-size:clamp(20px,5vw,35px);}
 html.ar-landscape .s22 .tv{font-size:clamp(28px,6.5vw,47px);}
 html.ar-landscape .s41 .tv{font-size:clamp(24px,6vw,42px);}
@@ -401,7 +401,7 @@ html.ar-landscape .s41 .tv{font-size:clamp(24px,6vw,42px);}
    інакше цифри/довгі підписи (напр. "CYL1_AP") не влазять і переносяться. */
 html.ar-landscape .s21 .tv{font-size:clamp(15px,4vw,26px);}
 html.ar-landscape .s1 .tv{font-size:clamp(14px,4vw,24px);}
-html.ar-landscape .tile.s1 .tl,html.ar-landscape .tile.s21 .tl{font-size:9px;}
+html.ar-landscape .tile.s1 .tl,html.ar-landscape .tile.s21 .tl{font-size:10px;}
 
 /* GAUGE */
 .gw{position:relative;width:100%;height:100%;min-height:50px;
@@ -485,7 +485,7 @@ html body .map-tile-viewport.map-inverted .leaflet-container{background:#ddd;}
 #videoCover .vc-col{position:absolute;top:0;bottom:0;width:calc(50% - 3px);background:#151517;border-radius:9px;} /* 13.10.2026: шторка — як нове відео: дві світліші заокруглені картки (#151517) з проміжком 6px */
 #videoCover .vc-col.l{left:0;} #videoCover .vc-col.r{right:0;}
 #videoCover .vc-div{position:absolute;top:0;bottom:0;left:calc(50% - 3px);width:6px;background:#000;}
-#videoCover .vc-lbl{position:absolute;left:0;right:0;top:var(--vl-y,25%);transform:translateY(-50%);text-align:center;font:700 11px 'Rajdhani','Segoe UI',sans-serif;font-size:max(9px,7.5cqh);letter-spacing:2px;line-height:1;color:var(--c);text-transform:uppercase;font-family:var(--vl-fam,'Rajdhani','Segoe UI',sans-serif);font-weight:var(--vl-w,700);}
+#videoCover .vc-lbl{position:absolute;left:0;right:0;top:var(--vl-y,25%);transform:translateY(-50%);text-align:center;font:700 11px 'Rajdhani','Segoe UI',sans-serif;font-size:max(9px,7.5cqh);letter-spacing:1px;line-height:1;color:var(--c);text-transform:none;font-family:var(--vl-fam,'Rajdhani','Segoe UI',sans-serif);font-weight:var(--vl-w,700);}
 #videoCover[style*='--vl-px'] .vc-lbl{font-size:var(--vl-px);letter-spacing:var(--vl-ls);}
 #videoCover .vc-ln{position:absolute;top:var(--vln-y,35%);left:calc((100% - var(--vln-w,18%))/2);right:calc((100% - var(--vln-w,18%))/2);height:1px;background:var(--c);opacity:.45;}
 #videoCover .vc-val{position:absolute;left:0;right:0;top:var(--vv-y,63%);transform:translateY(-50%);text-align:center;font-family:var(--vv-fam,'JetBrains Mono','Courier New',monospace);font-weight:var(--vv-w,700);font-size:32px;font-size:32cqh;line-height:1;color:#fff;}
@@ -1511,6 +1511,10 @@ html.th-glass #cb::before{display:none!important;}
 /* ===== 17.12.2026: СПОРТ-РЕЖИМ (html.sport-on): повноекранний спортивний дашборд поверх звичайних плиток. Верхня панель лишається. ===== */
 #sportDash{display:none;position:fixed;left:0;right:0;bottom:0;top:var(--sp-top,46px);z-index:20;background:#000;color:#f2f4f0;padding:8px 10px 4px;box-sizing:border-box;flex-direction:column;gap:8px;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
 html.sport-on #sportDash{display:flex;}
+/* 24.12.2026: під спорт-столом основний дашборд НЕ малюється (visibility:hidden). Виняток — відео-плитка (її елемент потрібен автоPiP, вона заморожена й нічого не коштує)
+   і режим великої карти (карта лежить усередині #gi) */
+html.sport-on #gi:not(:has(.tile.map-fullscreen)){visibility:hidden;}
+html.sport-on #gi:not(:has(.tile.map-fullscreen)) #dash-video-tile{visibility:visible;}
 body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-led{display:flex;gap:4px;height:12px;flex:none;}
 #sportDash .sd-led i{flex:1;border-radius:3px;background:rgba(255,255,255,.09);transition:background .08s;}
@@ -1535,8 +1539,9 @@ body:has(.tile.map-fullscreen) #sportDash{display:none !important;}
 #sportDash .sd-t[data-s=amber]{--c:255,183,77;background:rgba(255,183,77,.7);}
 #sportDash .sd-t[data-s=red]{--c:255,77,77;background:rgba(255,77,77,.85);}
 #sportDash .sd-t[data-s=blue]{--c:59,130,246;background:rgba(59,130,246,.7);}
-#sportDash .sd-th{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:700;letter-spacing:.14em;font-size:13px;color:#d6dccf;white-space:nowrap;}
-#sportDash .sd-th span:last-child{font-size:10px;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.62);}
+#sportDash .sd-th{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:700;letter-spacing:.03em;font-size:11px;color:#b9c0b4;white-space:nowrap;} /* 24.12.2026: назва дрібніша — головне цифри */
+#sportDash .sd-th span:first-child{text-transform:uppercase;} /* 24.12.2026: назви параметрів на спорт-столі — великими, розмір 11px лишено */
+#sportDash .sd-th span:last-child{font-size:9px;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.62);}
 #sportDash .sd-tv{font-family:ui-monospace,Menlo,monospace;font-weight:700;line-height:1;font-size:clamp(24px,5.2vh,34px);font-size:clamp(26px,50cqh,70px);display:flex;align-items:baseline;gap:6px;}
 #sportDash .sd-tv s{text-decoration:none;font-family:inherit;font-size:.45em;font-weight:600;color:rgba(255,255,255,.6);}
 #sportDash .sd-tv>span:first-child{display:inline-block;min-width:4.3ch;text-align:left;}
@@ -1601,7 +1606,7 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdZone{display:block;position:fixed;left:0;bottom:0;width:38vw;height:46vh;z-index:21;touch-action:none;background:transparent;-webkit-tap-highlight-color:transparent;}
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{display:block;position:fixed;left:10px;right:10px;bottom:4px;height:clamp(64px,20vh,100px);z-index:41;border-radius:18px;overflow:hidden;
     background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-    transform:translate(-24px,115%);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease;touch-action:none;}
+    transform:translate(-48px,120%) scale(.94);transform-origin:0 100%;opacity:0;pointer-events:none;transition:transform .46s cubic-bezier(.18,.9,.28,1.1),opacity .26s ease;touch-action:none;}
   html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;}
   html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);}
   html.sport-on.sd-pl-open #sdZone{display:none!important;}
@@ -1636,7 +1641,7 @@ html:not(.th-glass) #sdPlayer .at-btn.at-play svg{filter:none;}
 .gg-prev{position:relative;height:104px;border-radius:22px;margin:4px 0 10px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-sizing:border-box;overflow:hidden;
   background-image:var(--gbg,none);background-color:rgba(255,255,255,.06);
   box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),var(--gsh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06);}
-.gg-prev .ggl{font-size:11px;letter-spacing:2px;font-weight:700;color:#9aa39a;text-transform:uppercase;}
+.gg-prev .ggl{font-size:12px;letter-spacing:.5px;font-weight:700;color:#9aa39a;text-transform:none;}
 .gg-prev .ggv{font-size:42px;font-weight:800;color:#f2f4f0;line-height:1;font-family:ui-monospace,Menlo,monospace;}
 .gg-prev .ggv small{font-size:16px;font-weight:600;color:#9aa39a;margin-left:5px;}
 .gg-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;}
@@ -1691,11 +1696,25 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 #sportDash .sd-c.sd-arm{outline:2px solid rgba(255,90,77,.95);outline-offset:-3px;}
 #sportDash .sd-c.sd-arm span{color:#ff8a80;overflow:hidden;text-overflow:ellipsis;}
 
-/* 23.12.2026: анімація каруселі екранів (короткий зсув і поява) */
-@keyframes wsInL{from{transform:translateX(36px);opacity:.15}to{transform:none;opacity:1}}
-@keyframes wsInR{from{transform:translateX(-36px);opacity:.15}to{transform:none;opacity:1}}
-html.ws-go-l #gi, html.ws-go-l #sportDash{animation:wsInL .26s ease-out;}
-html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .26s ease-out;}
+/* 24.12.2026: анімація каруселі екранів: стіл виїжджає (out) і новий заїжджає з протилежного боку (go) */
+@keyframes wsInL{from{transform:translateX(56px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+@keyframes wsInR{from{transform:translateX(-56px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+html.ws-out-l #gi, html.ws-out-l #sportDash{transform:translateX(-56px) scale(.985);opacity:0;transition:transform .15s ease-in,opacity .15s ease-in;}
+html.ws-out-r #gi, html.ws-out-r #sportDash{transform:translateX(56px) scale(.985);opacity:0;transition:transform .15s ease-in,opacity .15s ease-in;}
+html.sport-on.ws-go-l #gi, html.sport-on.ws-go-r #gi{visibility:hidden;} /* під час заїзду спорт-столу старий стіл не просвічує крізь нього */
+html.ws-go-l #gi, html.ws-go-l #sportDash{animation:wsInL .3s cubic-bezier(.2,.8,.2,1) both;}
+html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .3s cubic-bezier(.2,.8,.2,1) both;}
+/* 24.12.2026: поява плеєра спорт-столу: виїжджає знизу зліва з легким відскоком, фон затемнюється плавно, кнопки по черзі «спливають» */
+@keyframes sdScrimIn{from{opacity:0}to{opacity:1}}
+@keyframes sdpPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:none;opacity:1}}
+@keyframes sdpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html.sd-pl-open #sdScrim{animation:sdScrimIn .3s ease-out both;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn{animation:sdpPop .42s cubic-bezier(.2,.9,.3,1.2) both;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(1){animation-delay:.12s;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(2){animation-delay:.18s;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(3){animation-delay:.24s;}
+html.sd-pl-open #sdPlayer .sdp-txt, html.sd-pl-open #sdPlayer .sdp-art{animation:sdpFade .34s ease-out .08s both;}
+html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .34s ease-out .2s both;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1728,7 +1747,7 @@ html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .26s ease-out;}
       <video id="pip-video" playsinline muted style="width:100%; height:100%; object-fit:cover; background:#000;"></video>
       <!-- 29.09.2026: чорна шторка ПОВЕРХ відео — ховає стрибки розміру картинки/цифр при відкритті програми,
            поверненні з великої карти та повороті екрана; потім плавно «проявляє» відео. Стартує чорною. -->
-      <div id="videoCover" class="vc-on"><div class="vc-col l" style="--c:#3b82f6"><div class="vc-lbl">T_ENG</div><div class="vc-ln"></div><div class="vc-val">--</div></div><div class="vc-div"></div><div class="vc-col r" style="--c:#37e0e6"><div class="vc-lbl">GPS</div><div class="vc-ln"></div><div class="vc-val">--</div></div></div>
+      <div id="videoCover" class="vc-on"><div class="vc-col l" style="--c:#3b82f6"><div class="vc-lbl">Двигун</div><div class="vc-ln"></div><div class="vc-val">--</div></div><div class="vc-div"></div><div class="vc-col r" style="--c:#37e0e6"><div class="vc-lbl">GPS</div><div class="vc-ln"></div><div class="vc-val">--</div></div></div>
     </div>
   </div>
 </div>
@@ -1746,7 +1765,7 @@ html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .26s ease-out;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 20:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 08:45)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2595,14 +2614,14 @@ _dbgSave(); // одразу фіксуємо нову сесію
 _pushConsoleLine('ev',['СТАРТ сесії. Минула: '+(_dbgPrev?(_DBG_VERDICT[_dbgPrev.verdict]||'?'):'немає запису')]);
 
 const P={
-  RPM:      {n:'RPM',      o:-1, s:0,sc:1,    b:0,  u:'rpm', mn:0,   mx:9000,c:'#ffd23f',src:'ble'},
-  T_Eng:    {n:'T_Eng',   o:-1, s:0,sc:1,    b:0,  u:'°C',  mn:0,   mx:130, c:'#3b82f6',src:'ble'},
-  TPS:      {n:'TPS%',    o:-1, s:0,sc:1,    b:0,  u:'%',   mn:0,   mx:100, c:'#37e0e6',src:'ble'},
+  RPM:      {n:'Оберти',   o:-1, s:0,sc:1,    b:0,  u:'rpm', mn:0,   mx:9000,c:'#ffd23f',src:'ble'},
+  T_Eng:    {n:'Двигун',  o:-1, s:0,sc:1,    b:0,  u:'°C',  mn:0,   mx:130, c:'#3b82f6',src:'ble'},
+  TPS:      {n:'Дросель', o:-1, s:0,sc:1,    b:0,  u:'%',   mn:0,   mx:100, c:'#37e0e6',src:'ble'},
   GPS:      {n:'GPS',     o:-1, s:0,sc:1,    b:0,  u:'km/h',mn:0,   mx:300, c:'#ffffff',src:'gps'},
-  Volt:     {n:'Volt',    o:-1, s:0,sc:1,    b:0,  u:'V',   mn:10,  mx:16,  c:'#4ade80',src:'ble'},
-  T_Air:    {n:'T_Air',   o:-1, s:0,sc:1,    b:0,  u:'°C',  mn:-20, mx:80,  c:'#06b6d4',src:'ble'},
-  Inj_Rate: {n:'Inj Rate',o:-1, s:0,sc:1,    b:0,  u:'мс',   mn:0,   mx:25,  c:'#ff9f43',src:'ble'},
-  MAP:      {n:'Cyl1 AP',  o:-1, s:0,sc:1,    b:0,  u:'psi',  mn:0,  mx:100, c:'#a29bfe',src:'ble'},
+  Volt:     {n:'Батарея', o:-1, s:0,sc:1,    b:0,  u:'V',   mn:10,  mx:16,  c:'#4ade80',src:'ble'},
+  T_Air:    {n:'Впуск',   o:-1, s:0,sc:1,    b:0,  u:'°C',  mn:-20, mx:80,  c:'#06b6d4',src:'ble'},
+  Inj_Rate: {n:'Форсунка',o:-1, s:0,sc:1,    b:0,  u:'мс',   mn:0,   mx:25,  c:'#ff9f43',src:'ble'},
+  MAP:      {n:'Тиск',     o:-1, s:0,sc:1,    b:0,  u:'psi',  mn:0,  mx:100, c:'#a29bfe',src:'ble'},
   Alt:      {n:'GPS H',    o:-1, s:0,sc:1,    b:0,  u:'м',    mn:0,  mx:3000,c:'#37e0e6',src:'gps'},
   Gforce:   {n:'G-Сила',   o:-1, s:0,sc:1,    b:0,  u:'G',    mn:-1,  mx:2,   c:'#ff6b6b',src:'sensor'},
   Lean:     {n:'Кут нахилу',o:-1,s:0,sc:1,    b:0,  u:'°',    mn:0, mx:90,  c:'#f472b6',src:'sensor'},
@@ -5817,13 +5836,13 @@ function haversineDist(lat1,lon1,lat2,lon2){
 // Ті самі кольори, що й у P (для візуальної узгодженості з тайлами дашборду).
 const TRIP_PARAMS=[
   {key:'spd',  label:'Швидкість',   unit:'км/год', color:P.GPS.c,      dec:0, get:p=>p.spd!=null?p.spd*3.6:null},
-  {key:'rpm',  label:'RPM',         unit:'',       color:P.RPM.c,      dec:0, get:p=>p.rpm},
-  {key:'tps',  label:'TPS',         unit:'%',      color:P.TPS.c,      dec:0, get:p=>p.tps},
-  {key:'volt', label:'Напруга',     unit:'В',      color:P.Volt.c,     dec:1, get:p=>p.volt},
-  {key:'tEng', label:'T Двигуна',   unit:'°C',     color:P.T_Eng.c,    dec:0, get:p=>p.tEng},
-  {key:'tAir', label:'T Повітря',   unit:'°C',     color:P.T_Air.c,    dec:0, get:p=>p.tAir},
-  {key:'map',  label:'MAP',         unit:'',       color:P.MAP.c,      dec:0, get:p=>p.map},
-  {key:'inj',  label:'Inj Rate',    unit:'',       color:P.Inj_Rate.c, dec:0, get:p=>p.inj},
+  {key:'rpm',  label:'Оберти',         unit:'',       color:P.RPM.c,      dec:0, get:p=>p.rpm},
+  {key:'tps',  label:'Дросель',         unit:'%',      color:P.TPS.c,      dec:0, get:p=>p.tps},
+  {key:'volt', label:'Батарея',     unit:'В',      color:P.Volt.c,     dec:1, get:p=>p.volt},
+  {key:'tEng', label:'Двигун',       unit:'°C',     color:P.T_Eng.c,    dec:0, get:p=>p.tEng},
+  {key:'tAir', label:'Впуск',        unit:'°C',     color:P.T_Air.c,    dec:0, get:p=>p.tAir},
+  {key:'map',  label:'Тиск',         unit:'',       color:P.MAP.c,      dec:0, get:p=>p.map},
+  {key:'inj',  label:'Форсунка',    unit:'',       color:P.Inj_Rate.c, dec:0, get:p=>p.inj},
   {key:'lean', label:'Кут нахилу',  unit:'°',      color:P.Lean.c,     dec:0, get:p=>{
     if(p.lean==null) return null;
     const a=Math.abs(p.lean);
@@ -8156,6 +8175,7 @@ function ug(id,k){
 }
 
 let prevV={};
+function _sportActive(){ try{ return !!SPORT.on; }catch(e){ return false; } } // SPORT оголошено нижче (let) — захист від TDZ
 function ud(){
   if(_dashMask){ // 30.09.2026: під час маски — лише прочерки, реальні V не чіпаємо
     document.querySelectorAll('[data-lid]').forEach(el=>{ if(el.textContent!=='--') el.textContent='--'; });
@@ -8164,7 +8184,7 @@ function ud(){
     updateEngineOffIndicator();
     return;
   }
-  if(_fsOpen){
+  if(_fsOpen || _sportActive()){ // 24.12.2026: і спорт-стіл закриває дашборд — гілка та сама
     // 01.10.2026: fullscreen-карта закриває дашборд — пишемо в DOM лише те, що поза сіткою плиток або всередині карти
     // (HUD). Повне оновлення плиток відбудеться при виході: exitMapFullscreen → startBootMask → prevV={} + ud().
     document.querySelectorAll('[data-lid]').forEach(el=>{
@@ -21400,7 +21420,7 @@ function drawTileLikeColumn(cx, W, H, label, baseColor, value, state, isPip){
   pctx.font = `${_lblW} ${labelFont}px ${_lblFam}`;
   pctx.textBaseline = 'middle';
   const spacing = _lblLs;
-  const chars = (_R ? String(label).toUpperCase() : String(label)).split('');
+  const chars = String(label).split(''); // 24.12.2026: підписи параметрів — лише перша літера велика (як у P.n)
   let totalW = 0;
   chars.forEach(c=>{ totalW += pctx.measureText(c).width + spacing; });
   totalW -= spacing;
@@ -21575,7 +21595,7 @@ function drawPipFrame(){
   const dashTileEl = document.getElementById('dash-video-tile');
   const isPip = !!(dashTileEl && dashTileEl.classList.contains('pip-active'));
 
-  drawTileLikeColumn(cardW/2, cardW, H, 'T_ENG', '#3b82f6', temp, tEngState, isPip);
+  drawTileLikeColumn(cardW/2, cardW, H, P.T_Eng.n, '#3b82f6', temp, tEngState, isPip);
   if(isPip){
     drawTileLikeColumn(cardW + gap + cardW/2, cardW, H, spdLabel(), '#37e0e6', speed, gpsState, isPip);
     drawCamRadarBadge(cardW+gap, cardW, H);
@@ -22705,7 +22725,7 @@ function sportTick(){
     const k=SPORT.tiles[i], p=P[k]; if(!p) return;
     const v=parseFloat(V[k]), st=sportTileState(k,v);
     if(t.dataset.s!==st[0]) t.dataset.s=st[0];
-    const sp=t.querySelectorAll('.sd-th span'); sp[0].textContent=(p.n||k).toUpperCase(); sp[1].textContent=st[1];
+    const sp=t.querySelectorAll('.sd-th span'); sp[0].textContent=(p.n||k); sp[1].textContent=st[1];
     const tv=t.querySelector('.sd-tv'); tv.firstChild.textContent=sportFmt(k,v); tv.lastChild.textContent=p.u||'';
     const w=isNaN(v)||p.mx===p.mn?0:Math.max(0,Math.min(1,(v-p.mn)/(p.mx-p.mn))); t.querySelector('.sd-tb i').style.width=Math.round(w*100)+'%';
   });
@@ -22748,6 +22768,7 @@ function sportSet(on){
     try{ fsAwakeStart(); requestWakeLock().then(function(){ if(_vidIdleOn()) pipFreeze(); }); }catch(e){}
   } else {
     if(!_fsOpen){ try{ fsAwakeStop(); }catch(e){} try{ pipUnfreeze(); }catch(e){} }
+    try{ prevV={}; ud(); }catch(e){} // 24.12.2026: плитки не оновлювались під спортом — повне оновлення при виході
   }
 }
 function sportSetTile(i,k){ if(SPORT_OPTS.indexOf(k)<0) return; SPORT.tiles[i]=k; ls('sport_tiles',SPORT.tiles); sportTick(); }
@@ -22898,7 +22919,7 @@ function ggDirName(a){ return ['зверху','зверху-праворуч','�
 function ggInner(){
   const cur=ggCur(); GGD={hex:cur.hex,sat:cur.sat,int:cur.int,ang:cur.ang,mode:cur.mode};
   return '<div class="gg-tg"><button type="button" class="'+(GGT==='glass'?'on':'')+'" onclick="ggTarget(\'glass\')">Скло · дашборд</button><button type="button" class="'+(GGT==='sport'?'on':'')+'" onclick="ggTarget(\'sport\')">Спорт</button></div>'
-   +'<div id="ggPrev" class="gg-prev"><span class="ggl">T_ENG</span><span class="ggv">84<small>°C</small></span></div>'
+   +'<div id="ggPrev" class="gg-prev"><span class="ggl">Двигун</span><span class="ggv">84<small>°C</small></span></div>'
    +'<div class="gg-tg gg-md"><button type="button" data-m="lin" onclick="ggMode(\'lin\')">Лінійний</button><button type="button" data-m="out" onclick="ggMode(\'out\')">Від центру</button><button type="button" data-m="in" onclick="ggMode(\'in\')">До центру</button></div>'
    +'<div id="ggAngBox"><div class="gg-row"><span>Кут</span><input type="range" id="ggAng" min="0" max="359" value="'+GGD.ang+'" oninput="ggUi()"><b id="ggAngV"></b></div>'
    +'<div class="gg-tg gg-dir"><button type="button" onclick="ggDir(0)">↑ Зверху</button><button type="button" onclick="ggDir(90)">→ Праворуч</button><button type="button" onclick="ggDir(180)">↓ Знизу</button><button type="button" onclick="ggDir(270)">← Ліворуч</button></div></div>'
@@ -23007,16 +23028,28 @@ setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getEleme
    жест плеєра спорт-столу, поля вводу, меню, режим редагування, дощ, велику карту. ===== */
 function wsOrderIds(){ return workspaces.map(function(w){ return w.id; }).concat(['__sport']); }
 function wsCurIndex(){ const ids=wsOrderIds(); if(typeof SPORT!=='undefined' && SPORT.on) return ids.length-1; const i=ids.indexOf(activeWsId); return i<0?0:i; }
+var _wsBusy=false;
 function stepWorkspace(dir){
+  if(_wsBusy) return;
   const ids=wsOrderIds(), n=ids.length; if(n<2) return;
-  const to=(wsCurIndex()+dir+n)%n, id=ids[to];
-  document.documentElement.classList.remove('ws-go-l','ws-go-r'); void document.documentElement.offsetWidth;
-  document.documentElement.classList.add(dir>0?'ws-go-l':'ws-go-r');
-  setTimeout(function(){ document.documentElement.classList.remove('ws-go-l','ws-go-r'); }, 320);
-  if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); return; }
-  if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
-  activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
-  sht('Стіл: '+activeWs().name);
+  const to=(wsCurIndex()+dir+n)%n, id=ids[to], R=document.documentElement;
+  _wsBusy=true;
+  R.classList.remove('ws-go-l','ws-go-r','ws-out-l','ws-out-r');
+  R.classList.add(dir>0?'ws-out-l':'ws-out-r');            // 24.12.2026: фаза 1 — поточний стіл виїжджає й гасне (150 мс)
+  setTimeout(function(){
+    R.classList.remove('ws-out-l','ws-out-r');
+    try{
+      if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); }
+      else {
+        if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
+        activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
+        sht('Стіл: '+activeWs().name);
+      }
+    }catch(err){ console.warn('[ws-step]',err); }
+    void R.offsetWidth;
+    R.classList.add(dir>0?'ws-go-l':'ws-go-r');             // фаза 2 — новий стіл заїжджає з протилежного боку (300 мс)
+    setTimeout(function(){ R.classList.remove('ws-go-l','ws-go-r'); _wsBusy=false; }, 320);
+  }, 150);
 }
 (function(){
   let a=false, sx=0, sy=0, fired=false;
