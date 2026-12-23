@@ -867,6 +867,10 @@ html.ar-landscape .desc-row span{order:1;}
   display:none;
 }
 #camMarkFab.has-pending::after{display:block;}
+#camMarkFab{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+/* 23.12.2026: показ попереджень про камери вимкнено довгим натисканням — кнопка тьмяна з червоною рискою */
+#camMarkFab.cam-off{opacity:.55;}
+#camMarkFab.cam-off::before{content:'';position:absolute;left:10px;right:10px;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:#ff453a;transform:rotate(-45deg);box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;}
 
 /* ── HUD планування маршруту (дистанція + чіпи альтернатив) ── Один
    спільний елемент на весь застосунок (не прив'язаний до конкретної
@@ -1686,6 +1690,12 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 #sportDash .sd-c[data-rs]{cursor:pointer;touch-action:manipulation;}
 #sportDash .sd-c.sd-arm{outline:2px solid rgba(255,90,77,.95);outline-offset:-3px;}
 #sportDash .sd-c.sd-arm span{color:#ff8a80;overflow:hidden;text-overflow:ellipsis;}
+
+/* 23.12.2026: анімація каруселі екранів (короткий зсув і поява) */
+@keyframes wsInL{from{transform:translateX(36px);opacity:.15}to{transform:none;opacity:1}}
+@keyframes wsInR{from{transform:translateX(-36px);opacity:.15}to{transform:none;opacity:1}}
+html.ws-go-l #gi, html.ws-go-l #sportDash{animation:wsInL .26s ease-out;}
+html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .26s ease-out;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1736,7 +1746,7 @@ html.aud-rep .at-btn.at-play::after{content:'';position:absolute;right:-.12em;to
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 13:50)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 23.12.2026 20:30)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -3958,6 +3968,16 @@ function quickAddCamFromDashboard(){
 // великій карті 📷 тепер вмикає/вимикає ПОВНОЦІННИЙ РЕДАКТОР камер —
 // див. розділ "🚩+📷 РЕДАКТОР КАМЕР НА КАРТІ" нижче.
 
+// 23.12.2026: довге натискання на 📷 вмикає/вимикає ПОКАЗ попереджень про камери (AL.Cam_show); коротке — як і було (мітка камери)
+function camsShowOn(){ return AL.Cam_show!==false; }
+function camFabApplyState(){ const el=document.getElementById('camMarkFab'); if(el) el.classList.toggle('cam-off', !camsShowOn()); }
+function toggleCamsShow(){
+  AL.Cam_show = !camsShowOn(); try{ ls('al',AL); }catch(e){}
+  if(!camsShowOn()){ try{ camsClear(); }catch(e){} }
+  camFabApplyState();
+  try{ if(navigator.vibrate) navigator.vibrate(camsShowOn()?[25]:[25,60,25]); }catch(e){}
+  try{ sht(camsShowOn() ? 'Попередження про камери: увімкнено' : 'Попередження про камери: вимкнено'); }catch(e){}
+}
 function updateCamMarkFabBadge(){
   const el=document.getElementById('camMarkFab');
   if(!el) return;
@@ -4018,9 +4038,22 @@ function makeCamMarkFabDraggable(el){
   }
   el.addEventListener('pointerup', stop);
   el.addEventListener('pointercancel', stop);
+  // 23.12.2026: довге натискання (0,6 с без руху) → вмик/вимк показ попереджень про камери; наступний click гасимо
+  (function(){
+    let t=null, sx=0, sy=0;
+    const cancel=function(){ if(t){ clearTimeout(t); t=null; } };
+    el.addEventListener('pointerdown', function(e){
+      el._lp=false; cancel(); sx=e.clientX; sy=e.clientY;
+      t=setTimeout(function(){ t=null; el._lp=true; toggleCamsShow(); }, 600);
+    });
+    el.addEventListener('pointermove', function(e){ if(t && (Math.abs(e.clientX-sx)>8 || Math.abs(e.clientY-sy)>8)) cancel(); });
+    el.addEventListener('pointerup', cancel); el.addEventListener('pointercancel', cancel);
+    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  })();
   // capture:true — перехоплюємо клік РАНІШЕ за звичайну обробку, щоб
   // погасити його, якщо це щойно був драг, а не тап.
   el.addEventListener('click', function(e){
+    if(el._lp){ e.preventDefault(); e.stopPropagation(); el._lp=false; moved=false; return; } // 23.12.2026: це було довге натискання — мітку не додаємо
     if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; return; }
     quickAddCamFromDashboard();
   }, true);
@@ -4042,7 +4075,7 @@ function ensureCamMarkFab(){
   updateCamMarkFabBadge();
   return el;
 }
-try{ ensureCamMarkFab(); }catch(e){ console.error('ensureCamMarkFab init failed:', e); }
+try{ ensureCamMarkFab(); camFabApplyState(); }catch(e){ console.error('ensureCamMarkFab init failed:', e); }
 
 function deletePendingCam(id){
   PENDING_CAMS=PENDING_CAMS.filter(function(p){ return p.id!==id; });
@@ -5258,7 +5291,7 @@ function camsClear(){
   try{ syncNavHudCam(); applyNavHudAlerts(); }catch(e){}
   try{ ca(); }catch(e){}
 }
-function updateCameraRadar(lat1, lon1){ if(GPSM==='r'){ camsClear(); return; } _updateCameraRadarCore(lat1, lon1); syncNavHudCam(); applyNavHudAlerts(); }
+function updateCameraRadar(lat1, lon1){ if(GPSM==='r' || AL.Cam_show===false){ camsClear(); return; } _updateCameraRadarCore(lat1, lon1); syncNavHudCam(); applyNavHudAlerts(); }
 function _updateCameraRadarCore(lat1, lon1){
   let targetCam=null, minD=Infinity;
   for(const cam of CAMERAS_DB){
@@ -19634,7 +19667,7 @@ function askEnableSoundDialog(){
       '</div>';
     function finish(enable){
       _soundDialogDone=true;
-      try{ AL.Sound_enabled=!!enable; ls('al',AL); if(enable) ls('voice_lvl','off'); }catch(e){} // 05.12.2026: «Увімкнути» у діалозі підключення = жовтий режим (лише біпи, без голосу)
+      try{ AL.Sound_enabled=!!enable; ls('al',AL); if(enable){ const last=lg('snd_last'); if(last===2){ const cur=lg('voice_lvl'); ls('voice_lvl',(cur==='all'||cur==='nav')?cur:'nav'); } else ls('voice_lvl','off'); } }catch(e){} // 23.12.2026: «Увімкнути» бере ОСТАННІЙ режим кнопки (зелений — з голосом, жовтий — лише біпи; за замовчуванням жовтий) // 05.12.2026: «Увімкнути» у діалозі підключення = жовтий режим (лише біпи, без голосу)
       try{ updateSoundBtnUI(); }catch(e){}
       if(enable){
         try{ unlockAudioOnGesture(); }catch(e){}
@@ -19663,6 +19696,7 @@ function toggleSoundBtn(){
 }
 function updateSoundBtnUI(){
   const m=sndMode();
+  if(m>0){ try{ if(lg('snd_last')!==m) ls('snd_last',m); }catch(e){} } // 23.12.2026: запамʼятовуємо останній УВІМКНЕНИЙ режим (1 — жовтий, 2 — зелений)
   const b=document.getElementById('sndBtnTop');
   if(b){
     b.classList.toggle('on', m===2);
@@ -22966,6 +23000,52 @@ setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getEleme
   const up=function(){ const had=!!(vAudio&&vAudio._lpPending); clr(); if(had) setTimeout(function(){ vAudio._lpPending=false; },450); };
   document.addEventListener('pointerup',up,true); document.addEventListener('pointercancel',function(){ clr(); setTimeout(function(){ vAudio._lpPending=false; },450); },true);
   try{ vAudio.setRepeat(!!lg('aud_repeat')); }catch(e){}
+})();
+
+/* ===== 23.12.2026: КАРУСЕЛЬ ЕКРАНІВ. Горизонтальний свайп від центру екрана вліво/вправо міняє стіл (…→ Спорт → перший стіл), лише коли скрол
+   заблоковано (body.no-scroll). Кнопка «Екрани» лишається. НЕ чіпає: нижню смугу яскравості (150 px), карту, прогрес-бар і кнопки плеєра,
+   жест плеєра спорт-столу, поля вводу, меню, режим редагування, дощ, велику карту. ===== */
+function wsOrderIds(){ return workspaces.map(function(w){ return w.id; }).concat(['__sport']); }
+function wsCurIndex(){ const ids=wsOrderIds(); if(typeof SPORT!=='undefined' && SPORT.on) return ids.length-1; const i=ids.indexOf(activeWsId); return i<0?0:i; }
+function stepWorkspace(dir){
+  const ids=wsOrderIds(), n=ids.length; if(n<2) return;
+  const to=(wsCurIndex()+dir+n)%n, id=ids[to];
+  document.documentElement.classList.remove('ws-go-l','ws-go-r'); void document.documentElement.offsetWidth;
+  document.documentElement.classList.add(dir>0?'ws-go-l':'ws-go-r');
+  setTimeout(function(){ document.documentElement.classList.remove('ws-go-l','ws-go-r'); }, 320);
+  if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); return; }
+  if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
+  activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
+  sht('Стіл: '+activeWs().name);
+}
+(function(){
+  let a=false, sx=0, sy=0, fired=false;
+  const BLOCK='.tile.map-tile, .tile.map-fullscreen, .leaflet-container, .map-tile-viewport, .at-progress, .at-btn, input, select, textarea, #sdPlayer, #sdZone, #sdScrim, #sdPick, .mb, .dbgc, #camMarkFab, .tb';
+  function ok(e){
+    if(!document.body.classList.contains('no-scroll')) return false;
+    if(typeof editMode!=='undefined' && editMode) return false;
+    if(document.body.classList.contains('rain-mode-active')) return false;
+    if(document.querySelector('.mb.sh, .dbgc.sh, .tile.map-fullscreen')) return false;
+    if(document.documentElement.classList.contains('sd-edit')) return false;
+    return true;
+  }
+  document.addEventListener('touchstart', function(e){
+    a=false; fired=false;
+    if(e.touches.length!==1 || !ok(e)) return;
+    const t=e.touches[0], W=window.innerWidth, H=window.innerHeight;
+    if(t.clientX<W*0.12 || t.clientX>W*0.88) return;       // від центру, не від країв (системний жест «назад»)
+    if(t.clientY>H-150) return;                              // нижня смуга — свайп яскравості
+    if(e.target && e.target.closest && e.target.closest(BLOCK)) return;
+    a=true; sx=t.clientX; sy=t.clientY;
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(!a || fired || e.touches.length!==1) return;
+    const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.abs(dy)>50 && Math.abs(dy)>Math.abs(dx)){ a=false; return; }
+    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*2){ fired=true; a=false; try{ stepWorkspace(dx<0?1:-1); }catch(err){ console.warn('[ws-swipe]',err); } }
+  }, {passive:true});
+  document.addEventListener('touchend', function(){ a=false; }, {passive:true});
+  document.addEventListener('touchcancel', function(){ a=false; }, {passive:true});
 })();
 </script>
 </body>
