@@ -1606,10 +1606,10 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdZone{display:block;position:fixed;left:0;bottom:0;width:38vw;height:46vh;z-index:21;touch-action:none;background:transparent;-webkit-tap-highlight-color:transparent;}
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{display:block;position:fixed;left:10px;right:10px;bottom:4px;height:clamp(64px,20vh,100px);z-index:41;border-radius:18px;overflow:hidden;
     background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-    transform:translate(-48px,120%) scale(.94);transform-origin:0 100%;opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .32s ease .04s;touch-action:none;}
-  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;transition:transform .72s cubic-bezier(.32,.72,0,1),opacity .5s ease;}
-  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:1;pointer-events:auto;transition:opacity .5s ease;}
-  html.sport-on:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .4s ease;}
+    transform:translate(-48px,120%) scale(.94);transform-origin:0 100%;opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .4s ease .05s;touch-action:none;will-change:transform,opacity;}
+  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;transition:transform .95s cubic-bezier(.25,.85,.25,1),opacity .65s ease;}
+  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:1;pointer-events:auto;transition:opacity .7s ease;}
+  html.sport-on:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .5s ease;}
   html.sport-on.sd-pl-open #sdZone{display:none!important;}
 }
 html.sd-pl-open #sportDash .sd-bot{visibility:hidden;}
@@ -1707,26 +1707,26 @@ html.ws-go-l #gi, html.ws-go-l #sportDash{animation:wsInL .3s cubic-bezier(.2,.8
 html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .3s cubic-bezier(.2,.8,.2,1) both;}
 /* 24.12.2026: поява плеєра спорт-столу: виїжджає знизу зліва з легким відскоком, фон затемнюється плавно, кнопки по черзі «спливають» */
 @keyframes sdScrimIn{from{opacity:0}to{opacity:1}}
-@keyframes sdpPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:none;opacity:1}}
+@keyframes sdpPop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @keyframes sdpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn{animation:sdpPop .62s cubic-bezier(.32,.72,0,1.15) both;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(1){animation-delay:.24s;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(2){animation-delay:.32s;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(3){animation-delay:.40s;}
-html.sd-pl-open #sdPlayer .sdp-txt, html.sd-pl-open #sdPlayer .sdp-art{animation:sdpFade .55s cubic-bezier(.32,.72,0,1) .16s both;}
-html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .55s cubic-bezier(.32,.72,0,1) .34s both;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn{animation:sdpPop .8s cubic-bezier(.25,.85,.25,1) both;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(1){animation-delay:.34s;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(2){animation-delay:.44s;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(3){animation-delay:.54s;}
+html.sd-pl-open #sdPlayer .sdp-txt, html.sd-pl-open #sdPlayer .sdp-art{animation:sdpFade .8s cubic-bezier(.25,.85,.25,1) .2s both;}
+html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .8s cubic-bezier(.25,.85,.25,1) .45s both;}
 /* 24.12.2026: перехід між столами (View Transitions): новий стіл наїжджає з боку й проявляється, старий лишається й розчиняється; верхня панель не рухається */
 html.vt-go #gi, html.vt-go #sportDash{view-transition-name:wsview;}
 html.vt-go.sport-on #gi{view-transition-name:none;}
-::view-transition-group(wsview){animation-duration:.62s;animation-timing-function:cubic-bezier(.32,.72,0,1);}
+::view-transition-group(wsview){animation-duration:.9s;animation-timing-function:cubic-bezier(.22,.8,.25,1);}
 ::view-transition-old(wsview),::view-transition-new(wsview){mix-blend-mode:normal;animation-fill-mode:both;}
-html.vt-l::view-transition-old(wsview){animation:wsOldOut .62s cubic-bezier(.4,0,.2,1) both;}
-html.vt-r::view-transition-old(wsview){animation:wsOldOut .62s cubic-bezier(.4,0,.2,1) both;}
-html.vt-l::view-transition-new(wsview){animation:wsNewFromR .62s cubic-bezier(.32,.72,0,1) both;}
-html.vt-r::view-transition-new(wsview){animation:wsNewFromL .62s cubic-bezier(.32,.72,0,1) both;}
-@keyframes wsOldOut{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
-@keyframes wsNewFromR{0%{opacity:0;transform:translateX(42%)}35%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes wsNewFromL{0%{opacity:0;transform:translateX(-42%)}35%{opacity:1}100%{opacity:1;transform:none}}
+html.vt-l::view-transition-old(wsview){animation:wsOldOut .9s ease-in-out both;}
+html.vt-r::view-transition-old(wsview){animation:wsOldOut .9s ease-in-out both;}
+html.vt-l::view-transition-new(wsview){animation:wsNewFromR .9s cubic-bezier(.22,.8,.25,1) both;}
+html.vt-r::view-transition-new(wsview){animation:wsNewFromL .9s cubic-bezier(.22,.8,.25,1) both;}
+@keyframes wsOldOut{0%{opacity:1}100%{opacity:0}}
+@keyframes wsNewFromR{0%{opacity:0;transform:translateX(30%)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes wsNewFromL{0%{opacity:0;transform:translateX(-30%)}55%{opacity:1}100%{opacity:1;transform:none}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
@@ -1778,7 +1778,7 @@ html.vt-r::view-transition-new(wsview){animation:wsNewFromL .62s cubic-bezier(.3
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 18:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 19:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -8189,6 +8189,14 @@ function ug(id,k){
 
 let prevV={};
 function _sportActive(){ try{ return !!SPORT.on; }catch(e){ return false; } } // SPORT оголошено нижче (let) — захист від TDZ
+// 24.12.2026: «тиша» під час анімацій (перехід між столами, плеєр спорт-столу): важка робота основного потоку (оновлення плиток, спорт-тик, малювання кадру PiP)
+// відкладається на час анімації, щоб вона йшла без ривків; після неї все оновлюється одразу.
+var _animUntil=0, _animT=null;
+function _animBusy(){ return performance.now()<_animUntil; }
+function _animHold(ms){
+  _animUntil=performance.now()+ms; clearTimeout(_animT);
+  _animT=setTimeout(function(){ _animUntil=0; try{ prevV={}; ud(); }catch(e){} try{ SPORT.last=0; sportTick(); }catch(e){} }, ms+40);
+}
 function ud(){
   if(_dashMask){ // 30.09.2026: під час маски — лише прочерки, реальні V не чіпаємо
     document.querySelectorAll('[data-lid]').forEach(el=>{ if(el.textContent!=='--') el.textContent='--'; });
@@ -8197,6 +8205,7 @@ function ud(){
     updateEngineOffIndicator();
     return;
   }
+  if(_animBusy()){ updateEngineOffIndicator(); return; } // 24.12.2026: йде анімація — плитки оновимо одразу після неї
   if(_fsOpen || _sportActive()){ // 24.12.2026: і спорт-стіл закриває дашборд — гілка та сама
     // 01.10.2026: fullscreen-карта закриває дашборд — пишемо в DOM лише те, що поза сіткою плиток або всередині карти
     // (HUD). Повне оновлення плиток відбудеться при виході: exitMapFullscreen → startBootMask → prevV={} + ud().
@@ -21797,7 +21806,7 @@ function syncPipActiveClass(tick){
 
   dashTile.classList.toggle('pip-active', !!inPip);
   if(!inPip) stopPipWorkerTimer();
-  if(typeof drawPipFrame === 'function' && !(tick===true && !PIPLIVE)) drawPipFrame(); // 23.12.2026: щосекундний тік не малює, коли постійне оновлення вимкнене
+  if(typeof drawPipFrame === 'function' && !(tick===true && (!PIPLIVE || _animBusy()))) drawPipFrame(); // 23.12.2026: щосекундний тік не малює, коли постійне оновлення вимкнене
   if(!inPip && typeof pipEnsurePlaying === 'function') pipEnsurePlaying();
   // 01.10.2026: щосекундна перевірка Wake Lock прибрана (її робить 20-секундний fsAwakeNudge) — тут лише дешевий прапорець
   if(_vidIdleOn() && !inPip && !_pipFrozen && !document.hidden && _wakeLock!==null) pipFreeze();
@@ -22797,7 +22806,7 @@ function sportSet(on){
   }
 }
 function sportSetTile(i,k){ if(SPORT_OPTS.indexOf(k)<0) return; SPORT.tiles[i]=k; ls('sport_tiles',SPORT.tiles); sportTick(); }
-setInterval(sportTick,125);
+setInterval(function(){ if(!_animBusy()) sportTick(); },125);
 setInterval(function(){ if(SPORT.on) sportLayout(); },1000);
 window.addEventListener('resize',function(){ if(SPORT.on) setTimeout(sportLayout,60); });
 window.addEventListener('orientationchange',function(){ if(SPORT.on) setTimeout(sportLayout,300); });
@@ -22850,8 +22859,8 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   document.body.appendChild(scrim); document.body.appendChild(zone); document.body.appendChild(pl);
   function isLand(){ return window.innerWidth>window.innerHeight; }
   function arm(){ clearTimeout(tmr); tmr=setTimeout(close,10000); }
-  function open(){ if(!isLand()||!SPORT.on) return; root.classList.add('sd-pl-open'); sdpUpd(); arm(); }
-  function close(){ clearTimeout(tmr); root.classList.remove('sd-pl-open'); }
+  function open(){ if(!isLand()||!SPORT.on) return; root.classList.add('sd-pl-open'); sdpUpd(); arm(); _animHold(1150); }
+  function close(){ clearTimeout(tmr); root.classList.remove('sd-pl-open'); _animHold(750); }
   window.sportPlayerOpen=open; window.sportPlayerClose=close;
   // жест відкриття
   let g=null;
@@ -23063,6 +23072,7 @@ function _wsApply(id){
       sht('Стіл: '+activeWs().name);
     }
   }catch(err){ console.warn('[ws-step]',err); }
+  _animHold(1250);
 }
 function stepWorkspace(dir){
   if(_wsBusy) return;
