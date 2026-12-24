@@ -1718,15 +1718,17 @@ html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .8s cubic-bezier(.25,.85,.25
 /* 24.12.2026: перехід між столами (View Transitions): новий стіл наїжджає з боку й проявляється, старий лишається й розчиняється; верхня панель не рухається */
 html.vt-go #gi, html.vt-go #sportDash{view-transition-name:wsview;}
 html.vt-go.sport-on #gi{view-transition-name:none;}
-::view-transition-group(wsview){animation-duration:.9s;animation-timing-function:cubic-bezier(.22,.8,.25,1);}
+::view-transition-group(wsview){animation-duration:.6s;}
 ::view-transition-old(wsview),::view-transition-new(wsview){mix-blend-mode:normal;animation-fill-mode:both;}
-html.vt-l::view-transition-old(wsview){animation:wsOldOut .9s ease-in-out both;}
-html.vt-r::view-transition-old(wsview){animation:wsOldOut .9s ease-in-out both;}
-html.vt-l::view-transition-new(wsview){animation:wsNewFromR .9s cubic-bezier(.22,.8,.25,1) both;}
-html.vt-r::view-transition-new(wsview){animation:wsNewFromL .9s cubic-bezier(.22,.8,.25,1) both;}
-@keyframes wsOldOut{0%{opacity:1}100%{opacity:0}}
-@keyframes wsNewFromR{0%{opacity:0;transform:translateX(30%)}55%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes wsNewFromL{0%{opacity:0;transform:translateX(-30%)}55%{opacity:1}100%{opacity:1;transform:none}}
+html.vt-l::view-transition-old(wsview){animation:wsPushOutL .6s cubic-bezier(.3,.8,.25,1) both;}
+html.vt-r::view-transition-old(wsview){animation:wsPushOutR .6s cubic-bezier(.3,.8,.25,1) both;}
+html.vt-l::view-transition-new(wsview){animation:wsPushInR .6s cubic-bezier(.3,.8,.25,1) both;}
+html.vt-r::view-transition-new(wsview){animation:wsPushInL .6s cubic-bezier(.3,.8,.25,1) both;}
+/* 24.12.2026: без прозорості — як гортання сторінок: новий екран виштовхує старий */
+@keyframes wsPushOutL{from{transform:none}to{transform:translateX(-100%)}}
+@keyframes wsPushOutR{from{transform:none}to{transform:translateX(100%)}}
+@keyframes wsPushInR{from{transform:translateX(100%)}to{transform:none}}
+@keyframes wsPushInL{from{transform:translateX(-100%)}to{transform:none}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
@@ -1778,7 +1780,7 @@ html.vt-r::view-transition-new(wsview){animation:wsNewFromL .9s cubic-bezier(.22
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 19:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 20:15)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -20704,11 +20706,6 @@ function renderMusicSettingsTab(body){
     <div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">
       <label class="tsw"><input type="checkbox" id="ai_audio_cover" ${AUDIO_COVER_ON?'checked':''} onchange="setAudioCover(this.checked)"><span class="sldr"></span></label>
       <span style="font-size:14px;font-weight:600;min-width:0;">Картинка треку на фоні плеєра (з тегів файлу; якщо картинки в файлі немає — фон як раніше)</span></div>
-    <div class="gt">🎧 Гарнітура</div>
-    <div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">
-      <label class="tsw"><input type="checkbox" id="ai_hs_pause" ${HS_PAUSE?'checked':''} onchange="setHsPause(this.checked)"><span class="sldr"></span></label>
-      <span style="font-size:14px;font-weight:600;min-width:0;">Пауза, коли відключилась Bluetooth-гарнітура чи навушники</span>
-    </div>
     <div class="gt">Плейлист (${tracks.length})</div>
     <div style="display:flex;gap:7px;">
       <label class="ab" style="background:#222;color:#fff;flex:1;text-align:center;">
@@ -23072,7 +23069,7 @@ function _wsApply(id){
       sht('Стіл: '+activeWs().name);
     }
   }catch(err){ console.warn('[ws-step]',err); }
-  _animHold(1250);
+  _animHold(800);
 }
 function stepWorkspace(dir){
   if(_wsBusy) return;
@@ -23133,33 +23130,6 @@ function stepWorkspace(dir){
   document.addEventListener('touchcancel', function(){ a=false; }, {passive:true});
 })();
 
-/* ===== 24.12.2026: АВТОПАУЗА ПЛЕЄРА, КОЛИ ВІДКЛЮЧИЛАСЬ BLUETOOTH-ГАРНІТУРА / НАВУШНИКИ ============================================
-   Safari/Bluefy не дає сторінці прямої події «навушники вийняли». Тому: (1) слухаємо mediaDevices.devicechange і рахуємо аудіопристрої
-   (audiooutput + audioinput): якщо їх стало МЕНШЕ, а плеєр грає — пауза; (2) додатково — якщо система сама поставила audio на паузу
-   (подія pause не від нас), нічого не робимо — вона вже на паузі. Перемикач — Налаштування → Музика → Гарнітура. */
-var HS_PAUSE=(function(){ try{ return localStorage.getItem('ar_hs_pause')!=='0'; }catch(e){ return true; } })();
-function setHsPause(on){ HS_PAUSE=!!on; try{ localStorage.setItem('ar_hs_pause', HS_PAUSE?'1':'0'); }catch(e){} try{ sht('Автопауза при відключенні гарнітури: '+(HS_PAUSE?'увімкнено':'вимкнено')); }catch(e){} }
-(function(){
-  var md=null; try{ md=navigator.mediaDevices; }catch(e){}
-  if(!md || !md.addEventListener || !md.enumerateDevices) return;
-  var prev=null;
-  function snap(){
-    return md.enumerateDevices().then(function(l){ return l.filter(function(d){ return d.kind==='audiooutput' || d.kind==='audioinput'; }).length; }).catch(function(){ return null; });
-  }
-  snap().then(function(c){ prev=c; });
-  md.addEventListener('devicechange', function(){
-    snap().then(function(c){
-      if(c===null) return;
-      var was=prev; prev=c;
-      var dropped=(was!==null && c<was);
-      try{ if(typeof dbgEv==='function') dbgEv('devicechange: аудіопристроїв '+was+' → '+c+(dropped?' (менше)':'')); }catch(e){}
-      if(!dropped || !HS_PAUSE) return;
-      try{
-        if(vAudio && vAudio.audio && !vAudio.audio.paused){ vAudio.pause(); try{ sht('Гарнітуру відключено — пауза'); }catch(e){} }
-      }catch(e){}
-    });
-  });
-})();
 </script>
 </body>
 </html>
