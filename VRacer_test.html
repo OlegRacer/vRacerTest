@@ -1606,9 +1606,10 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdZone{display:block;position:fixed;left:0;bottom:0;width:38vw;height:46vh;z-index:21;touch-action:none;background:transparent;-webkit-tap-highlight-color:transparent;}
   html.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{display:block;position:fixed;left:10px;right:10px;bottom:4px;height:clamp(64px,20vh,100px);z-index:41;border-radius:18px;overflow:hidden;
     background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-    transform:translate(-48px,120%) scale(.94);transform-origin:0 100%;opacity:0;pointer-events:none;transition:transform .46s cubic-bezier(.18,.9,.28,1.1),opacity .26s ease;touch-action:none;}
-  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;}
-  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);}
+    transform:translate(-48px,120%) scale(.94);transform-origin:0 100%;opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .32s ease .04s;touch-action:none;}
+  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;transition:transform .72s cubic-bezier(.32,.72,0,1),opacity .5s ease;}
+  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:1;pointer-events:auto;transition:opacity .5s ease;}
+  html.sport-on:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .4s ease;}
   html.sport-on.sd-pl-open #sdZone{display:none!important;}
 }
 html.sd-pl-open #sportDash .sd-bot{visibility:hidden;}
@@ -1708,13 +1709,25 @@ html.ws-go-r #gi, html.ws-go-r #sportDash{animation:wsInR .3s cubic-bezier(.2,.8
 @keyframes sdScrimIn{from{opacity:0}to{opacity:1}}
 @keyframes sdpPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:none;opacity:1}}
 @keyframes sdpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-html.sd-pl-open #sdScrim{animation:sdScrimIn .3s ease-out both;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn{animation:sdpPop .42s cubic-bezier(.2,.9,.3,1.2) both;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(1){animation-delay:.12s;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(2){animation-delay:.18s;}
-html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(3){animation-delay:.24s;}
-html.sd-pl-open #sdPlayer .sdp-txt, html.sd-pl-open #sdPlayer .sdp-art{animation:sdpFade .34s ease-out .08s both;}
-html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .34s ease-out .2s both;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn{animation:sdpPop .62s cubic-bezier(.32,.72,0,1.15) both;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(1){animation-delay:.24s;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(2){animation-delay:.32s;}
+html.sd-pl-open #sdPlayer .sdp-btns .at-btn:nth-child(3){animation-delay:.40s;}
+html.sd-pl-open #sdPlayer .sdp-txt, html.sd-pl-open #sdPlayer .sdp-art{animation:sdpFade .55s cubic-bezier(.32,.72,0,1) .16s both;}
+html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .55s cubic-bezier(.32,.72,0,1) .34s both;}
+/* 24.12.2026: перехід між столами (View Transitions): новий стіл наїжджає з боку й проявляється, старий лишається й розчиняється; верхня панель не рухається */
+html.vt-go #gi, html.vt-go #sportDash{view-transition-name:wsview;}
+html.vt-go.sport-on #gi{view-transition-name:none;}
+::view-transition-group(wsview){animation-duration:.62s;animation-timing-function:cubic-bezier(.32,.72,0,1);}
+::view-transition-old(wsview),::view-transition-new(wsview){mix-blend-mode:normal;animation-fill-mode:both;}
+html.vt-l::view-transition-old(wsview){animation:wsOldOut .62s cubic-bezier(.4,0,.2,1) both;}
+html.vt-r::view-transition-old(wsview){animation:wsOldOut .62s cubic-bezier(.4,0,.2,1) both;}
+html.vt-l::view-transition-new(wsview){animation:wsNewFromR .62s cubic-bezier(.32,.72,0,1) both;}
+html.vt-r::view-transition-new(wsview){animation:wsNewFromL .62s cubic-bezier(.32,.72,0,1) both;}
+@keyframes wsOldOut{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
+@keyframes wsNewFromR{0%{opacity:0;transform:translateX(42%)}35%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes wsNewFromL{0%{opacity:0;transform:translateX(-42%)}35%{opacity:1}100%{opacity:1;transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1765,7 +1778,7 @@ html.sd-pl-open #sdPlayer .sdp-pr{animation:sdpFade .34s ease-out .2s both;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 12:40)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 18:30)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -23041,25 +23054,42 @@ setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getEleme
 function wsOrderIds(){ return workspaces.map(function(w){ return w.id; }).concat(['__sport']); }
 function wsCurIndex(){ const ids=wsOrderIds(); if(typeof SPORT!=='undefined' && SPORT.on) return ids.length-1; const i=ids.indexOf(activeWsId); return i<0?0:i; }
 var _wsBusy=false;
+function _wsApply(id){
+  try{
+    if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); }
+    else {
+      if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
+      activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
+      sht('Стіл: '+activeWs().name);
+    }
+  }catch(err){ console.warn('[ws-step]',err); }
+}
 function stepWorkspace(dir){
   if(_wsBusy) return;
   const ids=wsOrderIds(), n=ids.length; if(n<2) return;
   const to=(wsCurIndex()+dir+n)%n, id=ids[to], R=document.documentElement;
   _wsBusy=true;
   R.classList.remove('ws-go-l','ws-go-r','ws-out-l','ws-out-r');
-  R.classList.add(dir>0?'ws-out-l':'ws-out-r');            // 24.12.2026: фаза 1 — поточний стіл виїжджає й гасне (150 мс)
+  // 24.12.2026: Apple-подібний перехід: НОВИЙ стіл наїжджає зверху й проявляється, СТАРИЙ лишається на місці й поступово розчиняється (View Transitions)
+  if(document.startViewTransition){
+    R.classList.add('vt-go', dir>0?'vt-l':'vt-r');
+    let vt=null;
+    try{ vt=document.startViewTransition(function(){ _wsApply(id); }); }catch(e){ vt=null; }
+    if(vt){
+      const done=function(){ R.classList.remove('vt-go','vt-l','vt-r'); _wsBusy=false; };
+      vt.finished.then(done,done);
+      setTimeout(function(){ if(_wsBusy) done(); }, 1500);
+      return;
+    }
+    R.classList.remove('vt-go','vt-l','vt-r');
+  }
+  // запасний варіант (без View Transitions): дві фази
+  R.classList.add(dir>0?'ws-out-l':'ws-out-r');
   setTimeout(function(){
     R.classList.remove('ws-out-l','ws-out-r');
-    try{
-      if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); }
-      else {
-        if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
-        activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
-        sht('Стіл: '+activeWs().name);
-      }
-    }catch(err){ console.warn('[ws-step]',err); }
+    _wsApply(id);
     void R.offsetWidth;
-    R.classList.add(dir>0?'ws-go-l':'ws-go-r');             // фаза 2 — новий стіл заїжджає з протилежного боку (300 мс)
+    R.classList.add(dir>0?'ws-go-l':'ws-go-r');
     setTimeout(function(){ R.classList.remove('ws-go-l','ws-go-r'); _wsBusy=false; }, 320);
   }, 150);
 }
