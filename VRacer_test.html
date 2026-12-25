@@ -1780,7 +1780,7 @@ html.vt-r::view-transition-new(wsview){animation:wsPushInL .6s cubic-bezier(.3,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 24.12.2026 20:15)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 25.12.2026 00:25)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -23123,8 +23123,8 @@ function stepWorkspace(dir){
   document.addEventListener('touchmove', function(e){
     if(!a || fired || e.touches.length!==1) return;
     const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
-    if(Math.abs(dy)>50 && Math.abs(dy)>Math.abs(dx)){ a=false; return; }
-    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*2){ fired=true; a=false; try{ stepWorkspace(dx<0?1:-1); }catch(err){ console.warn('[ws-swipe]',err); } }
+    if(Math.abs(dy)>70 && Math.abs(dy)>Math.abs(dx)){ a=false; return; }
+    if(Math.abs(dx)>window.innerWidth*0.25 && Math.abs(dx)>Math.abs(dy)*2){ /* 25.12.2026: довжина свайпу — чверть ширини екрана (було 70 px) */ fired=true; a=false; try{ stepWorkspace(dx<0?1:-1); }catch(err){ console.warn('[ws-swipe]',err); } }
   }, {passive:true});
   document.addEventListener('touchend', function(){ a=false; }, {passive:true});
   document.addEventListener('touchcancel', function(){ a=false; }, {passive:true});
