@@ -1603,14 +1603,14 @@ html.th-glass #sportDash .sd-t:not([data-s=lime]) .sd-tb i{background:rgb(var(--
 /* 18.12.2026: плеєр спорт-екрана — виїжджає жестом із лівого нижнього кута (лише ландшафт), без язичка */
 #sdZone,#sdScrim,#sdPlayer{display:none;}
 @media (orientation:landscape){
-  html.sport-on:not(:has(.tile.map-fullscreen)) #sdZone{display:block;position:fixed;left:0;bottom:0;width:38vw;height:46vh;z-index:21;touch-action:none;background:transparent;-webkit-tap-highlight-color:transparent;}
-  html.sport-on:not(:has(.tile.map-fullscreen)) #sdPlayer{display:block;position:fixed;left:10px;right:10px;bottom:4px;height:clamp(64px,20vh,100px);z-index:41;border-radius:18px;overflow:hidden;
+  html:not(:has(.tile.map-fullscreen)) #sdZone{display:block;position:fixed;left:0;bottom:0;width:38vw;height:46vh;z-index:21;touch-action:none;background:transparent;-webkit-tap-highlight-color:transparent;}
+  html:not(:has(.tile.map-fullscreen)) #sdPlayer{display:block;position:fixed;left:10px;right:10px;bottom:4px;height:clamp(64px,20vh,100px);z-index:41;border-radius:18px;overflow:hidden;
     background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
     transform:translate(-48px,120%) scale(.94);transform-origin:0 100%;opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .4s ease .05s;touch-action:none;will-change:transform,opacity;}
-  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;transition:transform .95s cubic-bezier(.25,.85,.25,1),opacity .65s ease;}
-  html.sport-on.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:1;pointer-events:auto;transition:opacity .7s ease;}
-  html.sport-on:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .5s ease;}
-  html.sport-on.sd-pl-open #sdZone{display:none!important;}
+  html.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdPlayer{transform:none;opacity:1;pointer-events:auto;transition:transform .95s cubic-bezier(.25,.85,.25,1),opacity .65s ease;}
+  html.sd-pl-open:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:1;pointer-events:auto;transition:opacity .7s ease;}
+  html:not(:has(.tile.map-fullscreen)) #sdScrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .5s ease;}
+  html.sd-pl-open #sdZone{display:none!important;}
 }
 html.sd-pl-open #sportDash .sd-bot{visibility:hidden;}
 html:not(.th-glass) #sdPlayer{border-radius:9px!important;background:#151517!important;box-shadow:none!important;}
@@ -1666,7 +1666,7 @@ html.th-glass #sportDash .sd-c{background-image:var(--sbg,none);background-color
 .gg-md button,.gg-dir button{font-size:12px;}
 .gg-tg button.on{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);}
 #sportDash .sd-t{position:relative;}
-html.sport-on.sd-edit #sdZone{display:none!important;}
+html.sd-edit #sdZone{display:none!important;}
 html.sport-on.sd-edit #sportDash .sd-t{outline:2px dashed rgba(255,255,255,.5);outline-offset:-4px;cursor:pointer;}
 html.sport-on #sportDash .sd-t.sd-pk{outline:2px solid #fff;outline-offset:-3px;}
 #sdPick{display:none;}
@@ -1801,7 +1801,7 @@ html:not(.th-glass) #dpPick .skc{border-radius:9px;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 12:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 14:20)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -7832,6 +7832,22 @@ try{
     ls('workspaces',workspaces); ls('activeWs',(lg('theme')==='glass'?'w_glass':'w_classic')); ls('screens3_mig',1);
   }
 }catch(e){ console.warn('[screens3]',e); }
+try{
+  if(!lg('screens3_stock')){
+    ls('workspaces_backup_271226', workspaces);   /* 27.12.2026: резервна копія розкладок перед заміною на «сток» */
+    const _mk=function(p){ return [
+      {id:p+'1',k:'GPS',st:'flat',sz:'s21',pair:true},
+      {id:p+'2',k:'MAP',st:'flat',sz:'s21'},{id:p+'3',k:'Inj_Rate',st:'flat',sz:'s21'},
+      {id:p+'4',k:'Lean',st:'flat',sz:'s21'},{id:p+'5',k:'Alt',st:'flat',sz:'s21'},
+      {id:p+'6',k:'TPS',st:'flat',sz:'s21'},{id:p+'7',k:'T_Air',st:'flat',sz:'s21'},
+      {id:p+'8',k:'RPM',st:'flat',sz:'s41'},{id:p+'9',k:'Volt',st:'flat',sz:'s21'},
+      {id:p+'10',k:'WeatherTile',st:'flat',sz:'s21'} ]; };
+    workspaces.forEach(function(w){ w.lay=_mk(w.theme==='glass'?'g_':'c_'); });
+    ls('workspaces',workspaces); ls('screens3_stock',1);
+  }
+  let _noAud=false; workspaces.forEach(function(w){ const n0=w.lay.length; w.lay=w.lay.filter(function(t){ return t.k!=='AudioTile'; }); if(w.lay.length!==n0) _noAud=true; });   /* плеєр — шторка жестом */
+  if(_noAud) ls('workspaces',workspaces);
+}catch(e){ console.warn('[stock]',e); }
 function applyThemeName(t){
   t=(t==='glass')?'glass':'classic'; ls('theme',t);
   document.documentElement.classList.toggle('th-glass',t==='glass');
@@ -22302,7 +22318,7 @@ function cpk(){
     if(ptile.k==='QuadTile'||ptile.k==='WeatherTile'){ q4Fields(pb); } else {
     const g=document.createElement('div');g.className='gt';g.textContent='Параметр';pb.appendChild(g);
     const pl=document.createElement('div');pl.className='pl';
-    Object.keys(P).filter(function(k){ return k!=='MapTile'; }).forEach(k=>{
+    Object.keys(P).filter(function(k){ return k!=='MapTile' && k!=='AudioTile'; }).forEach(k=>{
       const item=document.createElement('div');item.className='pi'+(ptile.k===k?' sel':'');
       item.innerHTML=`<div class="pn2">${P[k].n}<span class="pc">${P[k].u}</span></div><div class="ck">✓</div>`;
       item.addEventListener('click',()=>{selp(k);});pl.appendChild(item);
@@ -22335,7 +22351,7 @@ function cpk(){
   } else if(editMode && !ptile){
     document.getElementById('pt').textContent='Додати нову плитку';
     const pl=document.createElement('div');pl.className='pl';
-    Object.keys(P).filter(function(k){ return k!=='MapTile'; }).forEach(k=>{   // 21.11.2026: плитки «Карта» (мала) і «Секундомір» прибрано
+    Object.keys(P).filter(function(k){ return k!=='MapTile' && k!=='AudioTile'; }).forEach(k=>{   // 21.11.2026: плитки «Карта» (мала) і «Секундомір» прибрано
       const item=document.createElement('div');item.className='pi';
       item.innerHTML=`<div class="pn2">${P[k].n}</div>`;
       item.addEventListener('click',()=>{
@@ -22831,7 +22847,7 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   document.body.appendChild(scrim); document.body.appendChild(zone); document.body.appendChild(pl);
   function isLand(){ return window.innerWidth>window.innerHeight; }
   function arm(){ clearTimeout(tmr); tmr=setTimeout(close,10000); }
-  function open(){ if(!isLand()||!SPORT.on) return; root.classList.add('sd-pl-open'); sdpUpd(); arm(); _animHold(1150); }
+  function open(){ if(!isLand()) return; root.classList.add('sd-pl-open'); sdpUpd(); arm(); _animHold(1150); }
   function close(){ clearTimeout(tmr); root.classList.remove('sd-pl-open'); _animHold(750); }
   window.sportPlayerOpen=open; window.sportPlayerClose=close;
   // жест відкриття
@@ -22845,7 +22861,7 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   // 23.12.2026: зона жесту лежить поверх нижньої лівої частини екрана і «ковтала» тапи по плитках «Поїздка / Час / Макс» — короткий тап (без руху) передаємо плитці, що під зоною
   const end=function(e){ if(g&&e.pointerId===g.id){
     if(e.type==='pointerup' && !g.done && Math.hypot(e.clientX-g.x,e.clientY-g.y)<12){
-      try{ zone.style.pointerEvents='none'; const u=document.elementFromPoint(e.clientX,e.clientY); zone.style.pointerEvents=''; const c=u&&u.closest&&u.closest('.sd-c[data-rs]'); if(c) sportResetTap(c); }catch(err){ zone.style.pointerEvents=''; }
+      try{ zone.style.pointerEvents='none'; const u=document.elementFromPoint(e.clientX,e.clientY); zone.style.pointerEvents=''; const c=u&&u.closest&&u.closest('.sd-c[data-rs]'); if(c) sportResetTap(c); else if(u && !SPORT.on){ u.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY,view:window})); } }catch(err){ zone.style.pointerEvents=''; }   /* 27.12.2026: на дашбордах тап під зоною іде плитці */
     }
     g=null; } };
   zone.addEventListener('pointerup',end); zone.addEventListener('pointercancel',end);
@@ -22862,7 +22878,7 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); setTimeout(spo
   pl.addEventListener('pointerup',endc); pl.addEventListener('pointercancel',function(){ c=null; });
   pl.addEventListener('click',arm,true);
   // зміна режиму/орієнтації/виходу зі спорту — ховаємо
-  setInterval(function(){ if(root.classList.contains('sd-pl-open') && (!SPORT.on||!isLand())) close(); },500);
+  setInterval(function(){ if(root.classList.contains('sd-pl-open') && !isLand()) close(); },500);
 })();
 
 /* ===== 19.12.2026: інструмент «Градієнт скла» (основний дашборд, тема «Скло»). Налаштування → Тест. Чернетка видна на шматку скла, на дашборд іде лише після «Застосувати» ===== */
@@ -23003,7 +23019,7 @@ setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getEleme
     place(); wh.scrollTop=idx*RH; mark(idx); updVals(); vt=setInterval(updVals,350);
   };
   setInterval(function(){
-    const on=!!(typeof editMode!=='undefined' && editMode && SPORT.on);
+    const on=!!(typeof editMode!=='undefined' && editMode);   /* 27.12.2026: і на дашбордах */
     document.documentElement.classList.toggle('sd-edit',on);
     if(!on && el && el.classList.contains('on')) close(false);
   },200);
@@ -23081,6 +23097,7 @@ function wsOrderIds(){ return workspaces.map(function(w){ return w.id; }).concat
 function wsCurIndex(){ const ids=wsOrderIds(); if(typeof SPORT!=='undefined' && SPORT.on) return ids.length-1; const i=ids.indexOf(activeWsId); return i<0?0:i; }
 var _wsBusy=false;
 function _wsApply(id){
+  try{ if(window.sportPlayerClose) window.sportPlayerClose(); }catch(e){}
   try{
     if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); }
     else {
@@ -23135,6 +23152,7 @@ function stepWorkspace(dir){
     return true;
   }
   function applyQuiet(id){
+    try{ if(window.sportPlayerClose) window.sportPlayerClose(); }catch(e){}
     try{
       if(id==='__sport'){ sportSet(true); }
       else {
