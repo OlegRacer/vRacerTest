@@ -1780,7 +1780,7 @@ html.vt-r::view-transition-new(wsview){animation:wsPushInL .6s cubic-bezier(.3,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 25.12.2026 00:25)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 26.12.2026 09:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -23101,34 +23101,123 @@ function stepWorkspace(dir){
   }, 150);
 }
 (function(){
-  let a=false, sx=0, sy=0, fired=false;
+  /* 26.12.2026: екрани їдуть ЗА ПАЛЬЦЕМ, як сторінки робочого столу iPhone. Старий екран (ghost, знімок-клон) їде разом з пальцем, новий (живий) наїжджає збоку. Відпустив після чверті ширини (або швидким помахом) — завершується, інакше повертається назад. */
+  let a=false, sx=0, sy=0, drag=false, dir=0, W=0, ghost=null, liveEl=null, oldId=null, newId=null, hist=[];
   const BLOCK='.tile.map-tile, .tile.map-fullscreen, .leaflet-container, .map-tile-viewport, .at-progress, .at-btn, input, select, textarea, #sdPlayer, #sdZone, #sdScrim, #sdPick, .mb, .dbgc, #camMarkFab, .tb';
+  const R=document.documentElement;
   function ok(e){
     if(!document.body.classList.contains('no-scroll')) return false;
     if(typeof editMode!=='undefined' && editMode) return false;
     if(document.body.classList.contains('rain-mode-active')) return false;
     if(document.querySelector('.mb.sh, .dbgc.sh, .tile.map-fullscreen')) return false;
-    if(document.documentElement.classList.contains('sd-edit')) return false;
+    if(R.classList.contains('sd-edit')) return false;
+    if(typeof _wsBusy!=='undefined' && _wsBusy) return false;
     return true;
   }
+  function applyQuiet(id){
+    try{
+      if(id==='__sport'){ sportSet(true); }
+      else {
+        if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
+        activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
+        try{ prevV={}; ud(); }catch(e){}
+      }
+    }catch(err){ console.warn('[ws-drag]',err); }
+  }
+  function makeGhost(src){
+    const r=src.getBoundingClientRect(), cs=getComputedStyle(src);
+    const g=src.cloneNode(true);
+    g.classList.add('ws-ghost');
+    g.querySelectorAll('video').forEach(function(v){
+      try{ const pc=document.getElementById('pip-canvas'); const c=document.createElement('canvas');
+        c.width=pc.width; c.height=pc.height; c.getContext('2d').drawImage(pc,0,0);
+        c.style.cssText='width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;';
+        v.parentNode.replaceChild(c,v);
+      }catch(e){}
+    });
+    const s=g.style;
+    s.setProperty('position','fixed','important'); s.setProperty('left',r.left+'px','important'); s.setProperty('top',r.top+'px','important');
+    s.setProperty('width',r.width+'px','important'); s.setProperty('height',r.height+'px','important'); s.setProperty('margin','0','important');
+    s.setProperty('right','auto','important'); s.setProperty('bottom','auto','important');
+    s.setProperty('display',cs.display==='none'?'block':cs.display,'important'); s.setProperty('visibility','visible','important');
+    s.setProperty('z-index','22','important'); s.setProperty('pointer-events','none','important'); s.setProperty('opacity','1','important');
+    s.setProperty('transform','translateX(0)','important'); s.setProperty('will-change','transform','important');
+    document.body.appendChild(g);
+    return g;
+  }
+  function setPos(prog){
+    if(!ghost||!liveEl) return;
+    ghost.style.setProperty('transform','translateX('+(-dir*prog)+'px)','important');
+    liveEl.style.transform='translateX('+(dir*(W-prog))+'px)';
+  }
+  function begin(dx){
+    const ids=wsOrderIds(), n=ids.length; if(n<2) return false;
+    const cur=wsCurIndex(); dir=dx<0?1:-1; W=window.innerWidth;
+    oldId=ids[cur]; newId=ids[(cur+dir+n)%n];
+    const src=(typeof SPORT!=='undefined' && SPORT.on)?document.getElementById('sportDash'):document.getElementById('gi');
+    if(!src) return false;
+    _wsBusy=true;
+    ghost=makeGhost(src);
+    applyQuiet(newId);
+    _animHold(120000);
+    liveEl=(newId==='__sport')?document.getElementById('sportDash'):document.getElementById('gi');
+    liveEl.style.willChange='transform';
+    R.classList.add('ws-dragging');
+    setPos(0);
+    return true;
+  }
+  function finish(done){
+    const T='transform .3s cubic-bezier(.2,.8,.25,1)';
+    ghost.style.setProperty('transition',T,'important'); liveEl.style.transition=T;
+    void ghost.offsetWidth;
+    setPos(done?W:0);
+    let fin=false;
+    const end=function(){
+      if(fin) return; fin=true;
+      if(!done){ applyQuiet(oldId); }
+      try{ ghost.remove(); }catch(e){}
+      const el=(done?newId:oldId)==='__sport'?document.getElementById('sportDash'):document.getElementById('gi');
+      [liveEl,el].forEach(function(x){ if(x){ x.style.transform=''; x.style.transition=''; x.style.willChange=''; } });
+      R.classList.remove('ws-dragging');
+      ghost=null; liveEl=null; drag=false; _wsBusy=false;
+      _animHold(60);
+      if(done){ try{ sht('Стіл: '+(newId==='__sport'?'Спорт':activeWs().name)); }catch(e){} }
+    };
+    setTimeout(end, 340);
+  }
   document.addEventListener('touchstart', function(e){
-    a=false; fired=false;
+    a=false; if(drag) return;
     if(e.touches.length!==1 || !ok(e)) return;
-    const t=e.touches[0], W=window.innerWidth, H=window.innerHeight;
-    if(t.clientX<W*0.12 || t.clientX>W*0.88) return;       // від центру, не від країв (системний жест «назад»)
+    const t=e.touches[0], Wd=window.innerWidth, H=window.innerHeight;
+    if(t.clientX<Wd*0.12 || t.clientX>Wd*0.88) return;       // від центру, не від країв (системний жест «назад»)
     if(t.clientY>H-150) return;                              // нижня смуга — свайп яскравості
     if(e.target && e.target.closest && e.target.closest(BLOCK)) return;
-    a=true; sx=t.clientX; sy=t.clientY;
+    a=true; sx=t.clientX; sy=t.clientY; hist=[[performance.now(),t.clientX]];
   }, {passive:true});
   document.addEventListener('touchmove', function(e){
-    if(!a || fired || e.touches.length!==1) return;
+    if(!a || e.touches.length!==1) return;
     const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
-    if(Math.abs(dy)>70 && Math.abs(dy)>Math.abs(dx)){ a=false; return; }
-    if(Math.abs(dx)>window.innerWidth*0.25 && Math.abs(dx)>Math.abs(dy)*2){ /* 25.12.2026: довжина свайпу — чверть ширини екрана (було 70 px) */ fired=true; a=false; try{ stepWorkspace(dx<0?1:-1); }catch(err){ console.warn('[ws-swipe]',err); } }
+    if(!drag){
+      if(Math.abs(dy)>40 && Math.abs(dy)>Math.abs(dx)){ a=false; return; }
+      if(Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.5){ if(!begin(dx)){ a=false; return; } drag=true; }
+      else return;
+    }
+    hist.push([performance.now(),t.clientX]); if(hist.length>6) hist.shift();
+    setPos(Math.max(0, Math.min(W, -dir*dx)));
   }, {passive:true});
-  document.addEventListener('touchend', function(){ a=false; }, {passive:true});
-  document.addEventListener('touchcancel', function(){ a=false; }, {passive:true});
+  function release(cancel){
+    if(!a) return; a=false;
+    if(!drag || !ghost) return;
+    const last=hist[hist.length-1]||[0,sx];
+    const prog=Math.max(0, Math.min(W, -dir*(last[1]-sx)));
+    let v=0; if(hist.length>1){ const f=hist[0]; const dt=last[0]-f[0]; if(dt>0) v=(-dir*(last[1]-f[1]))/dt; }
+    const done=!cancel && (prog>W*0.25 || (v>0.6 && prog>Math.max(50,W*0.1)));
+    finish(done);
+  }
+  document.addEventListener('touchend', function(){ release(false); }, {passive:true});
+  document.addEventListener('touchcancel', function(){ release(true); }, {passive:true});
 })();
+
 
 </script>
 </body>
