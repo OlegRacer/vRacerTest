@@ -1730,6 +1730,27 @@ html.vt-r::view-transition-new(wsview){animation:wsPushInL .6s cubic-bezier(.3,.
 @keyframes wsPushInR{from{transform:translateX(100%)}to{transform:none}}
 @keyframes wsPushInL{from{transform:translateX(-100%)}to{transform:none}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
+
+/* 27.12.2026: карусель параметра для плиток Класичної й Скла (копія стилів #sdPick) */
+#dpPick{display:none;}
+#dpPick.on{display:block;position:fixed;inset:0;z-index:60;}
+#dpPick .skb{position:absolute;inset:0;background:rgba(0,0,0,.4);}
+#dpPick .skp{position:absolute;left:50%;transform:translateX(-50%);width:min(300px,88vw);box-sizing:border-box;padding:12px;border-radius:22px;background:rgba(20,21,24,.86);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 40px -10px rgba(0,0,0,.8);color:#f2f4f0;font-family:-apple-system,system-ui,sans-serif;}
+#dpPick .skh{font-size:11px;letter-spacing:2px;font-weight:700;color:#9aa39a;text-transform:uppercase;text-align:center;padding:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#dpPick .skwrap{position:relative;}
+#dpPick .skc{position:absolute;left:0;right:0;top:50%;height:52px;margin-top:-26px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);pointer-events:none;}
+#dpPick .skw{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26%,#000 74%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 26%,#000 74%,transparent 100%);}
+#dpPick .skw::-webkit-scrollbar{display:none;}
+#dpPick .ski{height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;scroll-snap-align:center;font-size:17px;font-weight:600;opacity:.4;transform:scale(.94);transition:opacity .12s,transform .12s;cursor:pointer;}
+#dpPick .ski.sel{opacity:1;transform:none;}
+#dpPick .skv{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:500;color:#9aa39a;white-space:nowrap;}
+#dpPick .ski.sel .skv{color:#fff;}
+#dpPick .skf{display:flex;gap:8px;padding-top:10px;}
+#dpPick .skf button{flex:1;height:44px;border-radius:12px;border:none;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);}
+#dpPick .skf .sko{background:rgba(255,255,255,.22);}
+html:not(.th-glass) #dpPick .skp{background:#151517;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:9px;box-shadow:none;}
+html:not(.th-glass) #dpPick .skc{border-radius:9px;}
+#dpPick .skf button{font-size:13px;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1780,7 +1801,7 @@ html.vt-r::view-transition-new(wsview){animation:wsPushInL .6s cubic-bezier(.3,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 26.12.2026 13:55)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 12:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -7802,6 +7823,22 @@ try{
     ls('workspaces', workspaces); ls('gps_pair_mig',1);
   }
 }catch(e){}
+/* 27.12.2026: ТРИ ФІКСОВАНІ ЕКРАНИ — Класична, Скло, Спорт. Кожен звичайний екран має свою розкладку й свій стиль (w.theme). Поточний стіл копіюється в обидва, щоб нічого не загубити. */
+try{
+  if(!lg('screens3_mig')){
+    const _cur=(workspaces.find(function(w){ return w.id===lg('activeWs'); })||workspaces[0]).lay;
+    const _cp=function(){ return JSON.parse(JSON.stringify(_cur)); };
+    workspaces=[{id:'w_classic',name:'Класична',theme:'classic',lay:_cp()},{id:'w_glass',name:'Скло',theme:'glass',lay:_cp()}];
+    ls('workspaces',workspaces); ls('activeWs',(lg('theme')==='glass'?'w_glass':'w_classic')); ls('screens3_mig',1);
+  }
+}catch(e){ console.warn('[screens3]',e); }
+function applyThemeName(t){
+  t=(t==='glass')?'glass':'classic'; ls('theme',t);
+  document.documentElement.classList.toggle('th-glass',t==='glass');
+  try{ if(typeof drawPipFrame==='function') drawPipFrame(); }catch(e){}
+}
+function themeOfScreen(id){ if(id==='__sport') return 'glass'; const w=workspaces.find(function(x){ return x.id===id; }); return (w&&w.theme)||'classic'; }
+function applyScreenTheme(id){ applyThemeName(themeOfScreen(id)); }
 let activeWsId = lg('activeWs');
 if(!activeWsId || !workspaces.find(w=>w.id===activeWsId)) activeWsId = workspaces[0].id;
 
@@ -7817,15 +7854,16 @@ function cycleWorkspace(){
   // 18.12.2026: «Спорт» — окремий стіл наприкінці циклу: ... → останній стіл → Спорт → перший стіл
   if(typeof SPORT!=='undefined' && SPORT.on){
     sportSet(false);
-    activeWsId = workspaces[0].id; ls('activeWs', activeWsId); lay = activeWs().lay; render();
+    activeWsId = workspaces[0].id; ls('activeWs', activeWsId); lay = activeWs().lay; applyScreenTheme(activeWsId); render();
     sht('Стіл: '+workspaces[0].name); return;
   }
   const idx = workspaces.findIndex(w=>w.id===activeWsId);
-  if(typeof SPORT!=='undefined' && idx===workspaces.length-1){ sportSet(true); sht('Стіл: Спорт'); return; }
+  if(typeof SPORT!=='undefined' && idx===workspaces.length-1){ sportSet(true); sht('Стіл: Спорт'); return; }  /* sportSet(true) ставить тему «Скло» */
   const next = workspaces[(idx+1) % workspaces.length];
   activeWsId = next.id;
   ls('activeWs', activeWsId);
   lay = activeWs().lay;
+  applyScreenTheme(activeWsId);
   render();
   sht('Стіл: '+next.name);
 }
@@ -8141,7 +8179,8 @@ function mkTile(tile){
     }
     if(dragTile.id===tile.id){
       clearDragVisuals(); dragTile=null; dragEl=null;
-      ptile=tile; _q4Idx=null; cpk();
+      ptile=tile; _q4Idx=null;
+      if(window.dashPickOpen && SPORT_OPTS.indexOf(tile.k)>=0){ window.dashPickOpen(tile,el); } else { cpk(); }   /* 27.12.2026: карусель параметрів */
       return;
     }
     const i=lay.findIndex(t=>t.id===dragTile.id);
@@ -21973,74 +22012,10 @@ function bmain(){
   if(curTab===0){
     const d=document.createElement('div');d.style.cssText='display:flex;gap:7px;flex-direction:column;';
 
-    // 30.11.2026: вибір теми — Класична / Вода·скло
-    const thTitle=document.createElement('div');thTitle.className='gt';thTitle.textContent='Тема';d.appendChild(thTitle);
-    const thRow=document.createElement('div');thRow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 4px;';
-    [['classic','Класична'],['glass','Скло']].forEach(function(t){
-      const on=(lg('theme')==='glass2'?'glass':(lg('theme')||'classic'))===t[0], chip=document.createElement('div'); chip.textContent=t[1];
-      chip.style.cssText='padding:6px 14px;border-radius:14px;font-size:12px;cursor:pointer;border:none;background:'+(on?'var(--cyan)':'#161616')+';color:'+(on?'#000':'#ccc')+';font-weight:'+(on?'700':'400')+';';
-      chip.addEventListener('click',function(){ ls('theme',t[0]); document.documentElement.classList.toggle('th-glass',t[0]==='glass'); try{ drawPipFrame(); }catch(e){} bmain(); });
-      thRow.appendChild(chip);
-    });
-    d.appendChild(thRow);
-
-    const wsTitle=document.createElement('div');wsTitle.className='gt';wsTitle.textContent='Робочі столи';
-    d.appendChild(wsTitle);
-
-    const wsRow=document.createElement('div');wsRow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 4px;';
-    workspaces.forEach(w=>{
-      const chip=document.createElement('div');
-      chip.textContent=w.name;
-      const isActive=w.id===activeWsId;
-      chip.style.cssText='padding:6px 12px;border-radius:14px;font-size:12px;cursor:pointer;border:none;background:'+(isActive?'var(--cyan)':'#161616')
-        +';color:'+(isActive?'#000':'#ccc')+';font-weight:'+(isActive?'700':'400')+';';
-      chip.addEventListener('click',()=>{
-        if(w.id===activeWsId)return;
-        activeWsId=w.id;ls('activeWs',activeWsId);
-        lay=activeWs().lay;
-        editMode=false;document.getElementById('eb').className='';
-        setCamFabHidden('editmode', false);
-        render();bmain();
-      });
-      wsRow.appendChild(chip);
-    });
-    const addWs=document.createElement('div');addWs.textContent='➕ Новий стіл';
-    addWs.style.cssText='padding:6px 12px;border-radius:14px;font-size:12px;cursor:pointer;border:none;background:#161616;color:var(--muted);';
-    addWs.addEventListener('click',()=>{
-      const name=prompt('Назва нового робочого столу:','Стіл '+(workspaces.length+1));
-      if(!name)return;
-      const nw={id:'w'+Date.now(),name:name,lay:dl()};
-      workspaces.push(nw);ls('workspaces',workspaces);
-      activeWsId=nw.id;ls('activeWs',activeWsId);
-      lay=activeWs().lay;
-      render();bmain();
-    });
-    wsRow.appendChild(addWs);
-    d.appendChild(wsRow);
-
-    const wsActions=document.createElement('div');wsActions.style.cssText='display:flex;gap:7px;margin-bottom:6px;';
-    const renameBtn=document.createElement('button');renameBtn.className='ab';renameBtn.style.cssText='background:#222;color:#fff;flex:1;';
-    renameBtn.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> Перейменувати';
-    renameBtn.addEventListener('click',()=>{
-      const nn=prompt('Нова назва столу:',activeWs().name);
-      if(!nn)return;
-      activeWs().name=nn;ls('workspaces',workspaces);bmain();
-    });
-    wsActions.appendChild(renameBtn);
-    if(workspaces.length>1){
-      const delBtn=document.createElement('button');delBtn.className='ab dn';delBtn.style.flex='1';
-      delBtn.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;" fill="currentColor"><path d="M9.5 3h5l.8 1.5H19v1.7H5V4.5h3.7L9.5 3zM6.3 8h11.4l-.9 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6.3 8zm3.2 2v8h1.4v-8H9.5zm3 0v8h1.4v-8H12.5zm3 0v8h1.4v-8H15.5z"/></svg> Видалити стіл';
-      delBtn.addEventListener('click',()=>{
-        if(!confirm('Видалити стіл "'+activeWs().name+'"? Це незворотньо.'))return;
-        workspaces=workspaces.filter(w=>w.id!==activeWsId);
-        activeWsId=workspaces[0].id;ls('activeWs',activeWsId);
-        ls('workspaces',workspaces);
-        lay=activeWs().lay;
-        render();bmain();
-      });
-      wsActions.appendChild(delBtn);
-    }
-    d.appendChild(wsActions);
+    /* 27.12.2026: три фіксовані екрани — Класична · Скло · Спорт; перемикач теми й список столів прибрано */
+    const scInfo=document.createElement('div'); scInfo.style.cssText='font-size:12px;line-height:1.5;color:var(--muted);padding:2px 0 8px;';
+    scInfo.innerHTML='<b style="color:#ddd">Екрани:</b> Класична → Скло → Спорт. Перемикаються свайпом (коли скрол заблоковано) або кнопкою «Екрани». Розкладка в Класичної і Скла окрема.';
+    d.appendChild(scInfo);
 
     const btn=document.createElement('button');
     btn.className='ab'+(editMode?' pr':' dn');
@@ -22794,7 +22769,7 @@ function sportWxSync(){
 function sportSet(on){
   SPORT.on=!!on; ls('sport_on',SPORT.on);
   document.documentElement.classList.toggle('sport-on',SPORT.on);
-  if(SPORT.on){ SPORT.last=0; sportLayout(); sportTick();
+  if(SPORT.on){ try{ applyThemeName('glass'); }catch(e){} SPORT.last=0; sportLayout(); sportTick();
     // 23.12.2026: у спорт-столі відео-плитку не видно — заморожуємо відео (Wake Lock тримає екран), 20-с поштовх як під картою
     try{ fsAwakeStart(); requestWakeLock().then(function(){ if(_vidIdleOn()) pipFreeze(); }); }catch(e){}
   } else {
@@ -23034,6 +23009,51 @@ setInterval(function(){ if(document.getElementById('ggPrev')&&!document.getEleme
   },200);
 })();
 
+
+/* ===== 27.12.2026: карусель вибору параметра для плиток Класичної й Скла. Режим «Змінити розташування» → друге тап по плитці → вертикальне колесо; зміна застосовується наживо; «Ще…» відкриває старе меню (стиль, розмір, видалення) ===== */
+(function(){
+  const RH=52; let el=null,wh=null,hd=null,tl=null,orig=null,ap=-1,tm=0,vt=0,rf=0,rect=null;
+  const lab=function(k){ const p=P[k]; return (p&&p.n)||k; };
+  function build(){
+    el=document.createElement('div'); el.id='dpPick';
+    el.innerHTML='<div class="skb"></div><div class="skp"><div class="skh"></div><div class="skwrap"><div class="skc"></div><div class="skw"></div></div><div class="skf"><button type="button" class="skx">Скасувати</button><button type="button" class="skm">Ще…</button><button type="button" class="sko">Готово</button></div></div>';
+    document.body.appendChild(el); wh=el.querySelector('.skw'); hd=el.querySelector('.skh');
+    el.querySelector('.skb').addEventListener('click',function(){ close(false); });
+    el.querySelector('.sko').addEventListener('click',function(){ close(false); });
+    el.querySelector('.skx').addEventListener('click',function(){ close(true); });
+    el.querySelector('.skm').addEventListener('click',function(){ const t=tl; close(false); if(t){ ptile=t; _q4Idx=null; cpk(); } });
+    wh.addEventListener('scroll',onScroll,{passive:true});
+    wh.addEventListener('click',function(e){ const it=e.target.closest&&e.target.closest('.ski'); if(it) wh.scrollTo({top:(+it.dataset.j)*RH,behavior:'smooth'}); });
+  }
+  function curIdx(){ return Math.max(0,Math.min(SPORT_OPTS.length-1,Math.round(wh.scrollTop/RH))); }
+  function mark(j){ [].forEach.call(wh.querySelectorAll('.ski'),function(e,x){ e.classList.toggle('sel',x===j); }); hd.textContent=lab(SPORT_OPTS[j]); }
+  function setK(k){ tl.k=k; try{ normalizeTileSizes([tl]); }catch(e){} saveLay(); render(); }
+  function apply(j){ if(j===ap||!tl) return; ap=j; setK(SPORT_OPTS[j]); }
+  function onScroll(){ if(rf) return; rf=requestAnimationFrame(function(){ rf=0; const j=curIdx(); mark(j); clearTimeout(tm); tm=setTimeout(function(){ apply(j); },150); }); }
+  function updVals(){ [].forEach.call(wh.querySelectorAll('.ski'),function(e,x){ const k=SPORT_OPTS[x], p=P[k]||{}, v=parseFloat(V[k]); e.querySelector('.skv').textContent=sportFmt(k,v)+(isNaN(v)||!p.u?'':' '+p.u); }); }
+  function place(){
+    const pn=el.querySelector('.skp'), ph=pn.offsetHeight;
+    if(window.innerWidth>window.innerHeight){ pn.style.bottom='auto'; pn.style.top=Math.max(52,Math.round((window.innerHeight-ph)/2))+'px'; }
+    else if(rect && rect.top+rect.height/2<window.innerHeight/2){ pn.style.top='auto'; pn.style.bottom='12px'; }
+    else { pn.style.bottom='auto'; pn.style.top='56px'; }
+  }
+  function close(cancel){
+    if(!el||!tl){ if(el) el.classList.remove('on'); return; }
+    clearTimeout(tm); clearInterval(vt);
+    if(cancel){ if(tl.k!==orig) setK(orig); } else apply(curIdx());
+    el.classList.remove('on'); tl=null;
+  }
+  window.dashPickOpen=function(tile,tileEl){
+    if(!el) build(); if(tl) close(false);
+    tl=tile; orig=tile.k; rect=tileEl?tileEl.getBoundingClientRect():null;
+    const n=(window.innerHeight<560)?3:5, pad=(n-1)/2, idx=Math.max(0,SPORT_OPTS.indexOf(orig)); ap=idx;
+    wh.style.height=(n*RH)+'px';
+    wh.innerHTML='<div class="sks" style="height:'+(pad*RH)+'px"></div>'+SPORT_OPTS.map(function(k,j){ return '<div class="ski" data-j="'+j+'"><span>'+lab(k)+'</span><span class="skv"></span></div>'; }).join('')+'<div class="sks" style="height:'+(pad*RH)+'px"></div>';
+    el.classList.add('on'); place(); wh.scrollTop=idx*RH; mark(idx); updVals(); vt=setInterval(updVals,350);
+  };
+  setInterval(function(){ if(el && el.classList.contains('on') && !(typeof editMode!=='undefined' && editMode)) close(false); },250);
+})();
+
 /* ===== 19.12.2026: довге утримання Play (плитка «Музика», плеєр на карті, плеєр спорт-екрана) = повтор поточного треку по колу; значок на кнопці Play ===== */
 (function(){
   let tm=0,sx=0,sy=0,btn=null;
@@ -23065,7 +23085,7 @@ function _wsApply(id){
     if(id==='__sport'){ sportSet(true); sht('Стіл: Спорт'); }
     else {
       if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
-      activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
+      activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; applyScreenTheme(id); render();
       sht('Стіл: '+activeWs().name);
     }
   }catch(err){ console.warn('[ws-step]',err); }
@@ -23102,7 +23122,7 @@ function stepWorkspace(dir){
 }
 (function(){
   /* 26.12.2026: екрани їдуть ЗА ПАЛЬЦЕМ, як сторінки робочого столу iPhone. Старий екран (ghost, знімок-клон) їде разом з пальцем, новий (живий) наїжджає збоку. Відпустив після чверті ширини (або швидким помахом) — завершується, інакше повертається назад. */
-  let a=false, sx=0, sy=0, drag=false, dir=0, W=0, ghost=null, liveEl=null, oldId=null, newId=null, hist=[];
+  let a=false, sx=0, sy=0, drag=false, vtMode=false, dir=0, W=0, ghost=null, liveEl=null, oldId=null, newId=null, hist=[];
   const BLOCK='.tile.map-tile, .tile.map-fullscreen, .leaflet-container, .map-tile-viewport, .at-progress, .at-btn, input, select, textarea, #sdPlayer, #sdZone, #sdScrim, #sdPick, .mb, .dbgc, #camMarkFab, .tb';
   const R=document.documentElement;
   function ok(e){
@@ -23119,7 +23139,7 @@ function stepWorkspace(dir){
       if(id==='__sport'){ sportSet(true); }
       else {
         if(typeof SPORT!=='undefined' && SPORT.on) sportSet(false);
-        activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; render();
+        activeWsId=id; ls('activeWs', activeWsId); lay=activeWs().lay; applyScreenTheme(id); render();
         try{ prevV={}; ud(); }catch(e){}
       }
     }catch(err){ console.warn('[ws-drag]',err); }
@@ -23154,6 +23174,7 @@ function stepWorkspace(dir){
     const ids=wsOrderIds(), n=ids.length; if(n<2) return false;
     const cur=wsCurIndex(); dir=dx<0?1:-1; W=window.innerWidth;
     oldId=ids[cur]; newId=ids[(cur+dir+n)%n];
+    if(themeOfScreen(oldId)!==themeOfScreen(newId)){ vtMode=true; return true; }   /* різний стиль: наживо не намалювати обидва — після жесту піде перехід «екран виштовхує екран» */
     const src=(typeof SPORT!=='undefined' && SPORT.on)?document.getElementById('sportDash'):document.getElementById('gi');
     if(!src) return false;
     _wsBusy=true;
@@ -23220,6 +23241,7 @@ function stepWorkspace(dir){
   }
   function release(cancel){
     if(!a) return; a=false;
+    if(vtMode){ vtMode=false; drag=false; unbind(); const l2=hist[hist.length-1]||[0,sx]; const pr=Math.max(0,Math.min(W,-dir*(l2[1]-sx))); let v2=0; if(hist.length>1){ const f2=hist[0], d2=l2[0]-f2[0]; if(d2>0) v2=(-dir*(l2[1]-f2[1]))/d2; } if(!cancel && (pr>W*0.25 || (v2>0.6 && pr>Math.max(50,W*0.1)))){ try{ stepWorkspace(dir); }catch(e){} } return; }
     if(!drag || !ghost){ unbind(); return; }
     const last=hist[hist.length-1]||[0,sx];
     const prog=Math.max(0, Math.min(W, -dir*(last[1]-sx)));
