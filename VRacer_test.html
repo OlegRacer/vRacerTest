@@ -1801,7 +1801,7 @@ html:not(.th-glass) #dpPick .skc{border-radius:9px;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 14:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 17:30)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -19837,6 +19837,43 @@ updateMapInversionUI(); // 26.09.2026: 🌗 інверсія карти — си
 if(MapCfg.mapAutoInvert) recalcMapAutoInvert(true); // одразу спробувати (по "Дому", якщо GPS ще не зловився) — щоб після перезавантаження сторінки не лишався застарілий стан з минулої сесії до першого GPS-тіку
 
 // ── Вкладка "КАРТА" у Налаштування ──
+/* 27.12.2026: «Підкладка Carto» і «Скутер» перенесено з вкладки Тест у вкладку Карта (скутер — розгортне підменю параметрів) */
+function mapExtrasHtml(){
+  return ''
+    +'<div class="gt" style="margin-top:16px;">🗺 Підкладка Carto</div>'
+    +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
+    +'<label class="tsw"><input type="checkbox" id="ai_carto_on" '+(CARTO_ON?'checked':'')+' onchange="setCartoOn(this.checked)"><span class="sldr"></span></label>'
+    +'<span style="font-size:14px;font-weight:600;min-width:0;">Підкладка Carto (низькі зуми). Вимкнено — лише NLSC з будь-якого зуму</span></div>'
+    +'<div class="gt" style="margin-top:16px;">🛵 Скутер</div>'
+    +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 8px;">'
+    +'<label class="tsw"><input type="checkbox" id="ai_scooter_on" '+(SCOOTER_ON?'checked':'')+' onchange="toggleScooterIcon()"><span class="sldr"></span></label>'
+    +'<span style="flex:1;font-size:14px;font-weight:600;min-width:0;cursor:pointer;" onclick="toggleScooterPanel()">Скутер замість червоної крапки (центр скутера = позиція GPS)</span>'
+    +'<button type="button" class="ab" id="scooterPanelBtn" style="width:auto;margin:0;padding:6px 10px;font-size:12px;background:#222;color:#fff;flex-shrink:0;" onclick="toggleScooterPanel()">Параметри ▼</button></div>'
+    +'<div id="scooterPanel" style="display:none;background:#161616;border-radius:10px;margin:0 5px 12px;padding:10px 8px 6px;">'
+    +'<div style="padding:0 5px 12px;">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin-bottom:2px;"><span>Масштаб скутера: <span id="scScaleVal" style="color:var(--cyan);">'+scooterScaleLabel(SCOOTER_SCALE)+'</span></span>'
+    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setScooterScale(100)">100%</button></div>'
+    +'<input type="range" id="ai_scooter_scale" min="50" max="250" step="5" value="'+Math.round(SCOOTER_SCALE*100)+'" style="width:100%;--p:'+((Math.round(SCOOTER_SCALE*100)-50)/200*100)+'%;" oninput="setScooterScale(this.value)">'
+    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>менший</span><span>більший</span></div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin:10px 0 2px;"><span>Довжина під нахилом: <span id="scStretchVal" style="color:var(--cyan);">'+Math.round(SCOOTER_STRETCH*100)+'%</span></span>'
+    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setScooterStretch(130)">130%</button></div>'
+    +'<input type="range" id="ai_scooter_stretch" min="100" max="150" step="5" value="'+Math.round(SCOOTER_STRETCH*100)+'" style="width:100%;--p:'+((Math.round(SCOOTER_STRETCH*100)-100)/50*100)+'%;" oninput="setScooterStretch(this.value)">'
+    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>коротший</span><span>довший (141% = як без нахилу)</span></div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin:10px 0 2px;"><span>Стоп-сигнал, гальмування від: <span id="brkThrVal" style="color:var(--cyan);">'+BRAKE_THR+' км/год за с</span></span>'
+    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setBrakeThr(8)">8</button></div>'
+    +'<input type="range" id="ai_brake_thr" min="3" max="25" step="1" value="'+BRAKE_THR+'" style="width:100%;--p:'+((BRAKE_THR-3)/22*100)+'%;" oninput="setBrakeThr(this.value)">'
+    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>горить частіше</span><span>лише при різкому гальмуванні</span></div>'
+    +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Червоний вогонь скутера горить, лише коли швидкість колеса падає швидше за це значення. Плавне падіння (скинув газ) не вмикає його. Падіння зараз: <b id="brkNow" style="color:var(--cyan);">0.0</b> км/год за с.</div>'
+    +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Скутер видно лише при ввімкненому нахилі 45°; без нахилу — червона крапка.</div>'
+    +'</div></div>'
+    +'';
+}
+function toggleScooterPanel(){
+  const el=document.getElementById('scooterPanel'); if(!el) return;
+  const show=(el.style.display==='none');
+  el.style.display=show?'block':'none';
+  const b=document.getElementById('scooterPanelBtn'); if(b) b.textContent=show?'Параметри ▲':'Параметри ▼';
+}
 function renderMapSettingsTab(body){
   body.innerHTML=`
     <div class="gt" style="margin-top:16px;">Масштаб карти</div>
@@ -19850,6 +19887,7 @@ function renderMapSettingsTab(body){
       <input type="range" id="ai_mz2" min="10" max="19" step="1" value="${MapCfg.detail}" style="flex:1;">
       <span id="ai_mz2_v" style="font-family:'JetBrains Mono',monospace;min-width:28px;text-align:right;">${MapCfg.detail}</span>
     </div>
+    ${mapExtrasHtml()}
     <div class="gt" style="margin-top:16px;">🛣 POI вздовж маршруту</div>
     <div style="font-size:12px;color:var(--muted);padding:2px 5px 6px;line-height:1.45;">Коли на карті є маршрут, увімкнені магазини/туалети показуються не в радіусі 3 км, а в смузі вздовж лінії маршруту (праворуч і ліворуч по стільки метрів).</div>
     <button class="ab ${POI_CORR.on?'pr':''}" id="poiCorrBtn" style="${POI_CORR.on?'':'background:#222;color:#fff;'}" onclick="poiCorrToggle()">${POI_CORR.on?'✅ Увімкнено':'⛔ Вимкнено'}</button>
@@ -21303,13 +21341,7 @@ function renderTestSettingsTab(body){
     '<div class="gt">🖥 Консоль</div>'
     +'<div style="padding:0 5px 12px;"><button type="button" class="ab" style="margin:0;background:#222;color:#fff;" onclick="toggleConsolePanel()">Відкрити консоль</button></div>'
     +'<div class="gt">🗺 Карта</div>'
-    +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
-    +'<label class="tsw"><input type="checkbox" id="ai_carto_on" '+(CARTO_ON?'checked':'')+' onchange="setCartoOn(this.checked)"><span class="sldr"></span></label>'
-    +'<span style="font-size:14px;font-weight:600;min-width:0;">Підкладка Carto (низькі зуми). Вимкнено — лише NLSC з будь-якого зуму</span></div>'
     +'<div style="padding:0 5px 12px;">'
-    +'<div style="display:flex;gap:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="tileDiagDump()">🔍 Діагностика тайлів</button>'
-    +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="tileDiagCopy()">📋 Копіювати</button>'
-    +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="toggleTileSrcDebug()">🎨 Підсвітка джерела</button></div>'
     +'<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="resetMapCache()">🧹 Скинути кеш карти</button>'
     +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="buildReportV()">📋 Звіт (все в одному)</button></div>'
     +'<pre id="repOutV" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
@@ -21319,32 +21351,6 @@ function renderTestSettingsTab(body){
     +'<div style="padding:6px 5px 0;"><button type="button" class="ab" style="margin:0;" onclick="saveTdxKeysUI()">Зберегти ключі TDX</button></div>'
     +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Ключі спільні з vTrip і потрапляють у резервну копію (файл vracer_keys_*.json). Кнопки 🚲 🚌 🚆 🚇 🚄 — у меню «Маршрут», 🗑 — під «Повітря» на великій карті.</div>'
     +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Повітря: без ключа — грубий модельний AQI (Open-Meteo); з ключем data.moenv.gov.tw — реальні станції МОЕ.</div>'
-    +'<pre id="tileDiagOut" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
-    +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Відкрий карту там, де видно проблему, потім у «Тест» натисни «Діагностика тайлів» і «Копіювати» → надішли мені. «Підсвітка джерела»: колір рамки = зум тайла (z16 фіолетова, z17 червона, z18 помаранчева, z19 зелена, інші сірі), пунктир = тайл з офлайн-бази.</div></div>'
-    +'<div class="gt">📺 PiP-відео</div>'
-    +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 4px;">'
-    +'<label class="tsw"><input type="checkbox" id="ai_pip_live" '+(PIPLIVE?'checked':'')+' onchange="setPipLive(this.checked)"><span class="sldr"></span></label>'
-    +'<span style="font-size:14px;font-weight:600;min-width:0;">Постійне оновлення PiP</span></div>'
-    +'<div id="pipLiveSt" style="font-size:11px;color:var(--muted);padding:0 5px 12px;">'+(PIPLIVE?'Увімкнено: кадр малюється щосекунди (PiP живий)':'Вимкнено: кадр малюється лише при подіях (PiP може завмерти)')+'</div>'
-    +'<div class="gt">🛵 Скутер на карті</div>'
-    +'<div style="display:flex;align-items:center;gap:12px;padding:3px 5px 12px;">'
-    +'<label class="tsw"><input type="checkbox" id="ai_scooter_on" '+(SCOOTER_ON?'checked':'')+' onchange="toggleScooterIcon()"><span class="sldr"></span></label>'
-    +'<span style="font-size:14px;font-weight:600;min-width:0;">Скутер замість червоної крапки (центр скутера = позиція GPS)</span></div>'
-    +'<div style="padding:0 5px 12px;">'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin-bottom:2px;"><span>Масштаб скутера: <span id="scScaleVal" style="color:var(--cyan);">'+scooterScaleLabel(SCOOTER_SCALE)+'</span></span>'
-    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setScooterScale(100)">100%</button></div>'
-    +'<input type="range" id="ai_scooter_scale" min="50" max="250" step="5" value="'+Math.round(SCOOTER_SCALE*100)+'" style="width:100%;--p:'+((Math.round(SCOOTER_SCALE*100)-50)/200*100)+'%;" oninput="setScooterScale(this.value)">'
-    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>менший</span><span>більший</span></div>'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin:10px 0 2px;"><span>Довжина під нахилом: <span id="scStretchVal" style="color:var(--cyan);">'+Math.round(SCOOTER_STRETCH*100)+'%</span></span>'
-    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setScooterStretch(130)">130%</button></div>'
-    +'<input type="range" id="ai_scooter_stretch" min="100" max="150" step="5" value="'+Math.round(SCOOTER_STRETCH*100)+'" style="width:100%;--p:'+((Math.round(SCOOTER_STRETCH*100)-100)/50*100)+'%;" oninput="setScooterStretch(this.value)">'
-    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>коротший</span><span>довший (141% = як без нахилу)</span></div>'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin:10px 0 2px;"><span>Стоп-сигнал, гальмування від: <span id="brkThrVal" style="color:var(--cyan);">'+BRAKE_THR+' км/год за с</span></span>'
-    +'<button class="ab" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:#222;color:#fff;" onclick="setBrakeThr(8)">8</button></div>'
-    +'<input type="range" id="ai_brake_thr" min="3" max="25" step="1" value="'+BRAKE_THR+'" style="width:100%;--p:'+((BRAKE_THR-3)/22*100)+'%;" oninput="setBrakeThr(this.value)">'
-    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>горить частіше</span><span>лише при різкому гальмуванні</span></div>'
-    +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Червоний вогонь скутера горить, лише коли швидкість колеса падає швидше за це значення. Плавне падіння (скинув газ) не вмикає його. Падіння зараз: <b id="brkNow" style="color:var(--cyan);">0.0</b> км/год за с.</div>'
-    +'<div style="font-size:11px;color:var(--muted);padding-top:4px;">Скутер видно лише при ввімкненому нахилі 45°; без нахилу — червона крапка.</div>'
     +'<div class="gt" style="margin-top:16px;">🚦 Затори (TDX) — тест API</div>'
     +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Одноразова перевірка: чи віддає TDX живі дані про затори (швидкісні, провінційні, Таоюань, Тайбей) і опис ділянок/форму ліній. ~10 запитів з паузами (ліміт 429), ≈15 с. Нічого не змінює в програмі; результат — у журнал і сюди, можна скопіювати.</div>'
     +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" id="trfProbeBtn" style="flex:1;margin:0;background:#222;color:#fff;" onclick="trafficProbe()">🚦 Перевірити API заторів</button>'
@@ -21685,16 +21691,8 @@ function drawPipFrame(){
 // НЕ гальмується і НЕ призупиняється iOS Safari, коли вкладка йде у фон
 // (а саме це відбувається під час активного PiP — сторінка вважається "прихованою").
 let _pipWorker=null;
-// 23.12.2026: перемикач «Постійне оновлення PiP» (Налаштування → Тест). Вимкнено — ні воркер, ні щосекундна синхронізація кадр не малюють
-var PIPLIVE = (function(){ try{ return localStorage.getItem('ar_pip_live')!=='0'; }catch(e){ return true; } })();
-function setPipLive(on){
-  PIPLIVE=!!on; try{ localStorage.setItem('ar_pip_live', PIPLIVE?'1':'0'); }catch(e){}
-  if(PIPLIVE){ if(pipInitialized && !_pipFrozen){ try{ startPipWorkerTimer(); }catch(e){ if(!pipDrawInterval) pipDrawInterval=setInterval(drawPipFrame,1000); } } }
-  else stopPipWorkerTimer();
-  try{ drawPipFrame(); }catch(e){}
-  var t=document.getElementById('pipLiveSt'); if(t) t.textContent=PIPLIVE?'Увімкнено: кадр малюється щосекунди (PiP живий)':'Вимкнено: кадр малюється лише при подіях (PiP може завмерти)';
-  try{ sht(PIPLIVE?'Постійне оновлення PiP: увімкнено':'Постійне оновлення PiP: вимкнено'); }catch(e){}
-}
+// 27.12.2026: постійне оновлення PiP зафіксовано — завжди увімкнено (перемикач із Налаштувань прибрано)
+var PIPLIVE = true;
 function startPipWorkerTimer(){
   if(_pipWorker)return;
   if(!PIPLIVE) return;
