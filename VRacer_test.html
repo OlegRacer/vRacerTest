@@ -1801,7 +1801,7 @@ html:not(.th-glass) #dpPick .skc{border-radius:9px;}
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 17:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 27.12.2026 18:10)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -19874,6 +19874,18 @@ function toggleScooterPanel(){
   el.style.display=show?'block':'none';
   const b=document.getElementById('scooterPanelBtn'); if(b) b.textContent=show?'Параметри ▲':'Параметри ▼';
 }
+/* 27.12.2026: ключі TDX / проксі та MOENV перенесено з вкладки Тест у Карта → 🔑 API ключі */
+function mapExtraKeysHtml(){
+  return ''
+    +'<div class="gt" style="margin-top:16px;">Якість повітря — MOENV (необов.)</div>'
+    +'<div style="display:flex;gap:6px;margin-top:6px;align-items:center;"><input type="password" id="ai_moenv" placeholder="Ключ MOENV (якість повітря, необов.)" value="'+String(lg('moenvKey')||'').replace(/[^A-Za-z0-9._-]/g,'')+'" style="flex:1;background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;"><button type="button" class="ab" style="width:90px;margin:0;" onclick="saveMoenvKeyUI()">Зберегти</button></div>'
+    +'<div class="gt" style="margin-top:16px;">Затори й транспорт — TDX / проксі</div>'
+    +[['ai_tdxid','TDX Client ID','tdxId'],['ai_tdxsec','TDX Client Secret','tdxSecret'],['ai_tdxid2','TDX Client ID №2 (запасний)','tdxId2'],['ai_tdxsec2','TDX Client Secret №2 (запасний)','tdxSecret2'],['ai_apibase','Проксі URL (off = без проксі)','apiBase']].map(function(f){ return '<div class="key-row" style="display:flex;gap:8px;align-items:center;margin-top:6px;"><input type="'+(f[2]==='apiBase'?'text':'password')+'" id="'+f[0]+'" placeholder="'+f[1]+'" value="'+String(lg(f[2])||'').replace(/[^A-Za-z0-9._:\/-]/g,'')+'" style="flex:1;min-width:0;background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;"></div>'; }).join('')
+    +'<div style="padding:6px 5px 0;"><button type="button" class="ab" style="margin:0;" onclick="saveTdxKeysUI()">Зберегти ключі TDX</button></div>'
+    +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Ключі спільні з vTrip і потрапляють у резервну копію (файл vracer_keys_*.json). Кнопки 🚲 🚌 🚆 🚇 🚄 — у меню «Маршрут», 🗑 — під «Повітря» на великій карті.</div>'
+    +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Повітря: без ключа — грубий модельний AQI (Open-Meteo); з ключем data.moenv.gov.tw — реальні станції МОЕ.</div>'
+    +'';
+}
 function renderMapSettingsTab(body){
   body.innerHTML=`
     <div class="gt" style="margin-top:16px;">Масштаб карти</div>
@@ -20230,6 +20242,8 @@ function renderMapSettingsTab(body){
       <button class="ab pr" style="flex:1;" onclick="saveUnshortenKeyUI()"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;" fill="currentColor"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zM12 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM6 5h8v4H6V5z"/></svg> Зберегти</button>
     </div>
 
+    ${mapExtraKeysHtml()}
+
     <!-- 11.09.2026: блок ключа OpenWeatherMap видалено разом зі старим
          шаром погоди — Open-Meteo (нинішній прогноз опадів) публічний,
          ключа не потребує. -->
@@ -20550,7 +20564,7 @@ async function trafficProbe(){
   const btn=document.getElementById('trfProbeBtn'), lines=[];
   const show=function(extra){ _trfTxt=lines.join('\n')+(extra?'\n'+extra:''); const o=document.getElementById('trfOut'); if(o){ o.style.display='block'; o.textContent=_trfTxt; } };
   const sleep=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
-  if(!getKey('tdxId')||!getKey('tdxSecret')){ show('Немає ключів TDX (Тест → 🔑 Ключі TDX / проксі).'); return; }
+  if(!getKey('tdxId')||!getKey('tdxSecret')){ show('Немає ключів TDX (Карта → 🔑 API ключі).'); return; }
   if(btn) btn.disabled=true;
   const B='basic/v2/Road/Traffic/';
   const probes=[
@@ -20594,7 +20608,7 @@ async function trafficCalib(){
   const btn=document.getElementById('trfCalBtn'), lines=[];
   const show=function(extra){ _trfTxt=lines.join('\n')+(extra?'\n'+extra:''); const o=document.getElementById('trfOut'); if(o){ o.style.display='block'; o.textContent=_trfTxt; } };
   const sleep=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
-  if(!getKey('tdxId')||!getKey('tdxSecret')){ show('Немає ключів TDX (Тест → 🔑 Ключі TDX / проксі).'); return; }
+  if(!getKey('tdxId')||!getKey('tdxSecret')){ show('Немає ключів TDX (Карта → 🔑 API ключі).'); return; }
   if(btn) btn.disabled=true;
   const B='basic/v2/Road/Traffic/', c=aqCenter();
   lines.push('ЧАС '+new Date().toLocaleTimeString('uk-UA')+' · позиція '+c.lat.toFixed(4)+', '+c.lng.toFixed(4)+' · (скрін Google Карт робіть у цей самий момент)');
@@ -21345,12 +21359,6 @@ function renderTestSettingsTab(body){
     +'<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="resetMapCache()">🧹 Скинути кеш карти</button>'
     +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="buildReportV()">📋 Звіт (все в одному)</button></div>'
     +'<pre id="repOutV" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
-    +'<div style="display:flex;gap:6px;margin-top:8px;align-items:center;"><input type="password" id="ai_moenv" placeholder="Ключ MOENV (якість повітря, необов.)" value="'+String(lg('moenvKey')||'').replace(/[^A-Za-z0-9._-]/g,'')+'" style="flex:1;background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;"><button type="button" class="ab" style="width:90px;margin:0;" onclick="saveMoenvKeyUI()">Зберегти</button></div>'
-    +'<div class="gt" style="margin-top:12px;">🔑 Ключі TDX / проксі</div>'
-    +[['ai_tdxid','TDX Client ID','tdxId'],['ai_tdxsec','TDX Client Secret','tdxSecret'],['ai_tdxid2','TDX Client ID №2 (запасний)','tdxId2'],['ai_tdxsec2','TDX Client Secret №2 (запасний)','tdxSecret2'],['ai_apibase','Проксі URL (off = без проксі)','apiBase']].map(function(f){ return '<div class="key-row" style="display:flex;gap:8px;align-items:center;margin-top:6px;"><input type="'+(f[2]==='apiBase'?'text':'password')+'" id="'+f[0]+'" placeholder="'+f[1]+'" value="'+String(lg(f[2])||'').replace(/[^A-Za-z0-9._:\/-]/g,'')+'" style="flex:1;min-width:0;background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;"></div>'; }).join('')
-    +'<div style="padding:6px 5px 0;"><button type="button" class="ab" style="margin:0;" onclick="saveTdxKeysUI()">Зберегти ключі TDX</button></div>'
-    +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Ключі спільні з vTrip і потрапляють у резервну копію (файл vracer_keys_*.json). Кнопки 🚲 🚌 🚆 🚇 🚄 — у меню «Маршрут», 🗑 — під «Повітря» на великій карті.</div>'
-    +'<div style="font-size:11px;color:var(--muted);padding:4px 5px 0;">Повітря: без ключа — грубий модельний AQI (Open-Meteo); з ключем data.moenv.gov.tw — реальні станції МОЕ.</div>'
     +'<div class="gt" style="margin-top:16px;">🚦 Затори (TDX) — тест API</div>'
     +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Одноразова перевірка: чи віддає TDX живі дані про затори (швидкісні, провінційні, Таоюань, Тайбей) і опис ділянок/форму ліній. ~10 запитів з паузами (ліміт 429), ≈15 с. Нічого не змінює в програмі; результат — у журнал і сюди, можна скопіювати.</div>'
     +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" id="trfProbeBtn" style="flex:1;margin:0;background:#222;color:#fff;" onclick="trafficProbe()">🚦 Перевірити API заторів</button>'
