@@ -1771,7 +1771,7 @@ html.cluster-on #sportDash{display:none !important;}
 #clusterDash .cl-mid{width:284px;flex:none;display:flex;flex-direction:column;gap:8px;}
 #clusterDash .cl-clock{height:34px;flex:none;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:2px;line-height:1;color:#fff;}
 #clusterDash .cl-stats{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;}
-#clusterDash .cl-t,#clusterDash .cl-r,#clusterDash .cl-nav,#clusterDash .cl-cam{--c:185,228,122;box-sizing:border-box;border-radius:18px;background-color:rgba(255,255,255,.05);background-image:var(--sbg,none);box-shadow:var(--ssh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);}
+#clusterDash .cl-t,#clusterDash .cl-r,#clusterDash .cl-nav,#clusterDash .cl-cam,#clusterDash .cl-eta,#clusterDash .cl-wx{--c:185,228,122;box-sizing:border-box;border-radius:18px;background-color:rgba(255,255,255,.05);background-image:var(--sbg,none);box-shadow:var(--ssh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);}
 #clusterDash .cl-t[data-s=amber]{--c:255,183,77;} #clusterDash .cl-t[data-s=red]{--c:255,77,77;} #clusterDash .cl-t[data-s=blue]{--c:59,130,246;} #clusterDash .cl-cam{--c:255,211,63;}
 #clusterDash .cl-t[data-s=amber],#clusterDash .cl-t[data-s=red],#clusterDash .cl-t[data-s=blue],#clusterDash .cl-cam{background-image:none;background:linear-gradient(to top,rgba(var(--c),.34) 0%,rgba(var(--c),.2) 16%,rgba(var(--c),.09) 38%,rgba(var(--c),.025) 58%,rgba(var(--c),0) 76%),rgba(255,255,255,.05);box-shadow:inset 0 -1px 0 rgba(var(--c),.85),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
 #clusterDash .cl-r{flex:1;min-height:0;padding:0 18px;display:flex;align-items:center;justify-content:space-between;}
@@ -1832,14 +1832,14 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 #clusterDash.cl-route .cl-mdots{display:flex;}
 #clusterDash .cl-mdots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);}
 #clusterDash .cl-mdots i.on{width:18px;background:#fff;}
-#clusterDash .cl-chip{position:absolute;left:-34px;top:0;display:none;align-items:center;gap:6px;height:34px;padding:0 10px 0 8px;border-radius:12px;background:rgba(12,15,19,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07);}
-#clusterDash .cl-chip svg{width:18px;height:17px;}
-#clusterDash .cl-chip b{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:700;color:#fff;white-space:nowrap;}
-#clusterDash .cl-chip b s{text-decoration:none;font-size:11px;font-weight:600;color:#e1e7e0;margin-left:4px;}
+#clusterDash .cl-chip{position:absolute;left:-52px;top:0;display:none;align-items:center;gap:7px;height:34px;padding:0 10px 0 8px;border-radius:14px;background:rgba(12,15,19,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07);}
+#clusterDash .cl-chip svg{width:26px;height:24px;}
+#clusterDash .cl-chip b{font-family:ui-monospace,Menlo,monospace;font-size:28px;letter-spacing:1px;line-height:1;font-weight:700;color:#fff;white-space:nowrap;}
+#clusterDash .cl-chip b s{text-decoration:none;font-size:15px;font-weight:600;color:#e1e7e0;margin-left:4px;}
 #clusterDash .cl-slot{position:relative;width:284px;flex:none;}
 #clusterDash .cl-slot .cl-cam,#clusterDash .cl-slot .cl-eta{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;}
 #clusterDash.cl-mapon .cl-cam{background:linear-gradient(to top,rgba(var(--c),.34) 0%,rgba(var(--c),.2) 16%,rgba(var(--c),.09) 38%,rgba(var(--c),.025) 58%,rgba(var(--c),0) 76%),rgba(9,11,14,.72);}
-#clusterDash .cl-eta{display:none;box-sizing:border-box;border-radius:18px;padding:0 18px;align-items:center;justify-content:space-between;background-color:rgba(12,14,18,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);text-shadow:0 1px 6px rgba(0,0,0,.55);}
+#clusterDash .cl-eta{display:none;box-sizing:border-box;border-radius:18px;padding:0 18px;align-items:center;justify-content:space-between;text-shadow:0 1px 6px rgba(0,0,0,.5);}
 #clusterDash .cl-eta.on{display:flex;}
 #clusterDash .cl-eta u{display:block;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:2px;color:#e1e7e0;white-space:nowrap;}
 #clusterDash .cl-eta b{display:block;font-family:ui-monospace,Menlo,monospace;font-weight:700;line-height:1.1;white-space:nowrap;}
@@ -1852,11 +1852,12 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 #clusterDash .cl-t .cl-tx{flex:1;}
 #clusterDash .cl-t .cl-tv{font-size:32px;line-height:1.05;}
 #clusterDash .cl-t .cl-tv s{font-size:14px;}
-#clusterDash .cl-t[data-c="0"] .cl-tv{text-align:right;padding-right:14px;}
+#clusterDash .cl-dots{display:none;}
+#clusterDash .cl-t[data-c="0"] .cl-tv{text-align:right;}
 #clusterDash .cl-t[data-c="1"]{flex-direction:row-reverse;}
 #clusterDash .cl-t[data-c="1"] .cl-tn{text-align:right;}
-#clusterDash .cl-t[data-c="1"] .cl-tv{text-align:left;padding-left:14px;}
-#clusterDash .cl-slot .cl-wx{position:absolute;left:0;top:0;right:0;bottom:0;display:none;box-sizing:border-box;border-radius:18px;padding:3px 4px;flex-direction:row;align-items:stretch;gap:2px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);}
+#clusterDash .cl-t[data-c="1"] .cl-tv{text-align:left;}
+#clusterDash .cl-slot .cl-wx{position:absolute;left:0;top:0;right:0;bottom:0;display:none;box-sizing:border-box;border-radius:18px;padding:3px 4px;flex-direction:row;align-items:stretch;gap:2px;}
 #clusterDash .cl-slot .cl-wx.on{display:flex;}
 #clusterDash .cl-wx .sd-wb{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation;font:inherit;--wc:#6b7280;--wu:#6b7280;}
 #clusterDash .cl-wx .sd-wb .wl{font-size:9px;font-weight:700;letter-spacing:.04em;color:#c9d0c9;padding-bottom:2px;border-bottom:2px solid var(--wc);text-transform:uppercase;white-space:nowrap;}
@@ -1914,7 +1915,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 08:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 09:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -23072,7 +23073,7 @@ function clusterTick(){
   if(mapOn){ clMapEnsure(); if(!CLUSTER.mapShown){ clMapResize(); } }
   CLUSTER.mapShown=mapOn;
   const chip=q('.cl-chip'); chip.style.display=(mapOn&&navData)?'flex':'none';
-  if(mapOn&&navData){ const m0=CLN.m, d0=CLN.d; q('.cc-ar').setAttribute('d',navArrowPath(m0.type)); const cd=q('.cc-d'); cd.innerHTML=(d0==null?'--':(d0>=1000?(d0/1000).toFixed(1)+'<s>км</s>':Math.round(d0)+'<s>м</s>')); }
+  if(mapOn&&navData){ const m0=CLN.m, d0=CLN.d; q('.cc-ar').setAttribute('d',navArrowPath(m0.type)); const cd=q('.cc-d'); cd.innerHTML=(d0==null?'--':(d0>=1000?(d0/1000).toFixed(1)+'<s>км</s>':Math.round(d0)+'<s>м</s>')); cd.style.fontSize=(d0!=null&&(d0>=10000||(d0>=1000?4:String(Math.round(d0)).length+1)>=4&&d0>=1000))?'22px':''; }
   const eta=q('.cl-eta'); eta.classList.toggle('on',(mapOn||navOn)&&!camOn);
   q('.cl-wx').classList.toggle('on',!mapOn&&!navOn&&!camOn);
   if(((CLUSTER.n=(CLUSTER.n||0)+1)%8)===0){ try{ sportWxSync(); }catch(e){} }
