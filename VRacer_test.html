@@ -1828,7 +1828,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 #clusterDash .cl-map .map-nav-fab,#clusterDash .cl-map .map-nav-hud,#clusterDash .cl-map .map-nav-zoom-btn,#clusterDash .cl-map .map-route-mini-badge,#clusterDash .cl-map .map-radar-panel,#clusterDash .cl-map .map-tile-badge,#clusterDash .cl-map [class*="-switch"],#clusterDash .cl-map .place-search-bar,#clusterDash .cl-map .place-search-cards,#clusterDash .cl-map .poi-editor-bar,#clusterDash .cl-map .poi-edit-form-bar,#clusterDash .cl-map .nav-hud-lanes,#clusterDash .cl-map .nav-hud-offroute,#clusterDash .cl-map .nav-off-btns{display:none !important;}
 #clusterDash .cl-clock{position:relative;cursor:pointer;}
 #clusterDash .cl-clock::after{content:'';position:absolute;left:0;right:0;top:-6px;bottom:-24px;}
-#clusterDash .cl-mdots{position:absolute;left:0;right:0;top:35px;display:none;justify-content:center;gap:6px;pointer-events:none;}
+#clusterDash .cl-mdots{position:absolute;left:0;right:0;top:35px;display:flex;justify-content:center;gap:6px;pointer-events:none;}
 #clusterDash.cl-route .cl-mdots{display:flex;}
 #clusterDash .cl-mdots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);}
 #clusterDash .cl-mdots i.on{width:18px;background:#fff;}
@@ -1915,7 +1915,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 09:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 09:40)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22992,7 +22992,7 @@ function clusterFit(){
 window.addEventListener('resize',function(){ try{ clusterFit(); }catch(e){} });
 function clCycleMode(){
   const routeOn=!!(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length && typeof routeVisible!=='undefined' && routeVisible);
-  if(!routeOn){ sht('Маршруту немає'); return; }
+  if(!routeOn){ CLUSTER.nrMap=!CLUSTER.nrMap; sht('Центр: '+(CLUSTER.nrMap?'Карта':'Поїздка')); try{ clusterTick(); }catch(e){} return; }
   const o=['map','nav','trip']; CLUSTER.mode=o[(o.indexOf(CLUSTER.mode)+1)%3]; ls('cl_mode',CLUSTER.mode);
   sht('Центр: '+({map:'Карта',nav:'Навігація',trip:'Поїздка'})[CLUSTER.mode]);
   try{ clusterTick(); }catch(e){}
@@ -23064,20 +23064,20 @@ function clusterTick(){
   /* центр: маршрут активний → режим карта / навігація / поїздка (тап по годиннику); без маршруту — плитки поїздки */
   const routeOn=!!(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length && typeof routeVisible!=='undefined' && routeVisible);
   const navData=!!(routeOn && CLN.m && now-CLN.t<30000);
-  const mode=routeOn?CLUSTER.mode:'trip';
+  const mode=routeOn?CLUSTER.mode:(CLUSTER.nrMap?'map':'trip'); /* 29.12.2026: без маршруту тап по годиннику вмикає карту (тільки в цій сесії) */
   const navOn=(mode==='nav' && navData);
   const mapOn=(mode==='map') && !document.querySelector('.tile.map-fullscreen');
   el.classList.toggle('cl-route',routeOn); el.classList.toggle('cl-mapon',mapOn);
   q('.cl-nav').style.display=navOn?'flex':'none'; q('.cl-stats').style.display=(navOn||mapOn)?'none':'flex';
-  [].forEach.call(el.querySelectorAll('.cl-mdots i'),function(d,i){ d.classList.toggle('on',['map','nav','trip'][i]===mode); });
+  [].forEach.call(el.querySelectorAll('.cl-mdots i'),function(d,i){ d.classList.toggle('on',['map','nav','trip'][i]===mode); if(i===1) d.style.display=routeOn?'':'none'; });
   if(mapOn){ clMapEnsure(); if(!CLUSTER.mapShown){ clMapResize(); } }
   CLUSTER.mapShown=mapOn;
   const chip=q('.cl-chip'); chip.style.display=(mapOn&&navData)?'flex':'none';
   if(mapOn&&navData){ const m0=CLN.m, d0=CLN.d; q('.cc-ar').setAttribute('d',navArrowPath(m0.type)); const cd=q('.cc-d'); cd.innerHTML=(d0==null?'--':(d0>=1000?(d0/1000).toFixed(1)+'<s>км</s>':Math.round(d0)+'<s>м</s>')); cd.style.fontSize=(d0!=null&&(d0>=10000||(d0>=1000?4:String(Math.round(d0)).length+1)>=4&&d0>=1000))?'22px':''; }
-  const eta=q('.cl-eta'); eta.classList.toggle('on',(mapOn||navOn)&&!camOn);
-  q('.cl-wx').classList.toggle('on',!mapOn&&!navOn&&!camOn);
+  const eta=q('.cl-eta'); const etaOn=(mapOn||navOn)&&routeOn&&!camOn; eta.classList.toggle('on',etaOn);
+  q('.cl-wx').classList.toggle('on',!etaOn&&!camOn);
   if(((CLUSTER.n=(CLUSTER.n||0)+1)%8)===0){ try{ sportWxSync(); }catch(e){} }
-  if((mapOn||navOn)&&!camOn){ const rs0=CLN.remS, rm0=CLN.remM; q('.ce-a').textContent=(rs0==null)?'--:--':(function(){ const e=new Date(now+rs0*1000); return ('0'+e.getHours()).slice(-2)+':'+('0'+e.getMinutes()).slice(-2); })(); q('.ce-d').firstChild.textContent=(rm0==null)?'--':(rm0/1000).toFixed(1); }
+  if(etaOn){ const rs0=CLN.remS, rm0=CLN.remM; q('.ce-a').textContent=(rs0==null)?'--:--':(function(){ const e=new Date(now+rs0*1000); return ('0'+e.getHours()).slice(-2)+':'+('0'+e.getMinutes()).slice(-2); })(); q('.ce-d').firstChild.textContent=(rm0==null)?'--':(rm0/1000).toFixed(1); }
   if(navOn){
     const m=CLN.m, d=CLN.d;
     q('.cn-ar').setAttribute('d',navArrowPath(m.type));
