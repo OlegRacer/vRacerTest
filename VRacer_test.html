@@ -1821,7 +1821,9 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 /* 28.12.2026: карта 45° у центрі «Кластера» (віньєтка без рамки, займає й бічні смуги), режими центру: карта → навігація → поїздка (тап по годиннику) */
 #clusterDash .cl-main,#clusterDash .cl-bot{position:relative;z-index:1;}
 #clusterDash .cl-mid{position:relative;}
-#clusterDash .cl-map{position:absolute;left:254px;top:0;width:396px;height:364px;overflow:hidden;display:none;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 58% at 50% 69%,#000 46%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 50% 58% at 50% 69%,#000 46%,rgba(0,0,0,0) 100%);}
+#clusterDash .cl-map{position:absolute;left:283px;top:20px;width:374px;height:344px;overflow:hidden;display:none;pointer-events:none;border-radius:16px;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,rgba(0,0,0,.18) 6%,rgba(0,0,0,.55) 13%,rgba(0,0,0,.88) 20%,#000 27%,#000 73%,rgba(0,0,0,.88) 80%,rgba(0,0,0,.55) 87%,rgba(0,0,0,.18) 94%,rgba(0,0,0,0) 100%),linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 8%,rgba(0,0,0,.6) 18%,rgba(0,0,0,.9) 28%,#000 36%,#000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,rgba(0,0,0,.18) 6%,rgba(0,0,0,.55) 13%,rgba(0,0,0,.88) 20%,#000 27%,#000 73%,rgba(0,0,0,.88) 80%,rgba(0,0,0,.55) 87%,rgba(0,0,0,.18) 94%,rgba(0,0,0,0) 100%),linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 8%,rgba(0,0,0,.6) 18%,rgba(0,0,0,.9) 28%,#000 36%,#000 100%);mask-composite:intersect;}
+/* 28.12.2026: карта вища за видиме вікно (низ збігається) — під нахилом 45° скутер стоїть вище, біля червоного кружечка; --cl-mh = висота карти в px сцени */
+#clusterDash .cl-mi{position:absolute;left:0;bottom:0;width:100%;height:546px;}
 #clusterDash.cl-mapon .cl-map{display:block;}
 #clusterDash .cl-map .map-nav-fab,#clusterDash .cl-map .map-nav-hud,#clusterDash .cl-map .map-nav-zoom-btn,#clusterDash .cl-map .map-route-mini-badge,#clusterDash .cl-map .map-radar-panel,#clusterDash .cl-map .map-tile-badge,#clusterDash .cl-map [class*="-switch"],#clusterDash .cl-map .place-search-bar,#clusterDash .cl-map .place-search-cards,#clusterDash .cl-map .poi-editor-bar,#clusterDash .cl-map .poi-edit-form-bar,#clusterDash .cl-map .nav-hud-lanes,#clusterDash .cl-map .nav-hud-offroute,#clusterDash .cl-map .nav-off-btns{display:none !important;}
 #clusterDash .cl-clock{position:relative;cursor:pointer;}
@@ -1894,7 +1896,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 28.12.2026 17:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 28.12.2026 21:45)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22923,7 +22925,7 @@ function clBuild(){
   const D=' stroke-width="12" stroke-dasharray="7 3" fill="none"';
   const AR0='<svg viewBox="0 0 24 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="%"/></svg>';
   const lab=function(side,v,g){ const p=clPt(side,g,116); return '<text class="'+(side==='t'?'ck ck'+v:'')+'" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+v+'</text>'; };
-  let h='<div class="cl-st"><div class="cl-map" id="clMap"></div><div class="cl-main">';
+  let h='<div class="cl-st"><div class="cl-map"><div class="cl-mi" id="clMap"></div></div><div class="cl-main">';
   h+='<div class="cl-g"><svg viewBox="0 0 310 300" aria-hidden="true"><path class="cs-sd" d="'+clArc('s',0,1)+'" stroke="rgba(255,255,255,.14)"'+D+'/><path class="cs-s" stroke="#fff"'+D+'/><g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
   [0,20,40,60,80,100,120,130].forEach(function(v){ h+=lab('s',v,v/CL_SPD); });
   h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-sp">--</b></div><span class="cl-ln"></span><u>КМ/ГОД</u></div></div>';
