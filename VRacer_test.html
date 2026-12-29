@@ -1768,6 +1768,11 @@ html.cluster-on #sportDash{display:none !important;}
 #clusterDash .cl-big s{text-decoration:none;font-size:30px;font-weight:700;color:#9aa39a;}
 #clusterDash .cl-ln{display:block;width:190px;height:2px;margin-top:10px;background:rgba(255,255,255,.28);}
 #clusterDash .cl-ro u{text-decoration:none;margin-top:8px;font-size:16px;font-weight:700;letter-spacing:5px;padding-left:5px;color:#9aa39a;white-space:nowrap;}
+/* 29.12.2026: цифри (температура зліва, швидкість справа) притиснуті до зовнішніх країв екрана */
+#clusterDash .cl-main>.cl-g:first-child .cl-ro{left:9px;}
+#clusterDash .cl-main>.cl-g:last-child .cl-ro{left:81px;}
+#clusterDash .cl-main>.cl-g:first-child svg{left:-36px;}
+#clusterDash .cl-main>.cl-g:last-child svg{left:36px;}
 #clusterDash .cl-mid{width:284px;flex:none;display:flex;flex-direction:column;gap:8px;}
 #clusterDash .cl-clock{height:34px;flex:none;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:2px;line-height:1;color:#fff;}
 #clusterDash .cl-stats{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;}
@@ -1915,7 +1920,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 15:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 17:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
