@@ -1915,7 +1915,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 10:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 29.12.2026 14:15)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -22933,11 +22933,11 @@ const CLUSTER={built:false,corners:['TPS','Volt'],fw:'',mode:'map',mapTry:0,mapS
 (function(){ try{ const m=lg('cl_mode'); if(m==='map'||m==='nav'||m==='trip') CLUSTER.mode=m; }catch(e){} })();
 (function(){ try{ const c=lg('cl_corners'); if(Array.isArray(c)&&c.length===2&&c.every(function(k){ return SPORT_OPTS.indexOf(k)>=0; })) CLUSTER.corners=c.slice(); }catch(e){} })();
 const CL_LEN=210/360*2*Math.PI*140, CL_SPD=130;
-function clPt(side,g,r){ const a=(side==='s'?100+210*g:80-210*g)*Math.PI/180; return [155+r*Math.cos(a),150+r*Math.sin(a)]; }
+function clPt(side,g,r){ const a=(side==='s'?80-210*g:100+210*g)*Math.PI/180; return [155+r*Math.cos(a),150+r*Math.sin(a)]; }
 function clArc(side,g0,g1){
   if(g1-g0<0.002) return 'M0 0';
   const p0=clPt(side,g0,140), p1=clPt(side,g1,140);
-  return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'A140 140 0 '+((g1-g0)*210>180?1:0)+' '+(side==='s'?1:0)+' '+p1[0].toFixed(1)+' '+p1[1].toFixed(1);
+  return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'A140 140 0 '+((g1-g0)*210>180?1:0)+' '+(side==='s'?0:1)+' '+p1[0].toFixed(1)+' '+p1[1].toFixed(1);
 }
 function clBuild(){
   const el=document.getElementById('clusterDash'); if(!el) return;
@@ -22945,19 +22945,19 @@ function clBuild(){
   const AR0='<svg viewBox="0 0 24 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="%"/></svg>';
   const lab=function(side,v,g){ const p=clPt(side,g,116); return '<text class="'+(side==='t'?'ck ck'+v:'')+'" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+v+'</text>'; };
   let h='<div class="cl-st"><div class="cl-map"><div class="cl-mi" id="clMap"></div></div><div class="cl-main">';
-  h+='<div class="cl-g"><svg viewBox="0 0 310 300" aria-hidden="true"><path class="cs-sd" d="'+clArc('s',0,1)+'" stroke="rgba(255,255,255,.14)"'+D+'/><path class="cs-s" stroke="#fff"'+D+'/><g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
-  [0,20,40,60,80,100,120,130].forEach(function(v){ h+=lab('s',v,v/CL_SPD); });
-  h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-sp">--</b></div><span class="cl-ln"></span><u>КМ/ГОД</u></div></div>';
+  h+='<div class="cl-g"><svg viewBox="0 0 310 300" aria-hidden="true">';
+  ['gl','ga','gr'].forEach(function(c){ h+='<path class="ct-'+c+'d"'+D+'/><path class="ct-'+c+'"'+D+'/>'; });
+  h+='<g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
+  for(let k=0;k<=10;k++) h+=lab('t',k,k/10);
+  h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-tp">--</b></div><span class="cl-ln"></span><u class="cl-tl">ДВИГУН °C</u></div></div>';
   h+='<div class="cl-mid"><div class="cl-clock">--:--</div><div class="cl-mdots"><i class="on"></i><i></i><i></i></div><div class="cl-chip">'+AR0.replace('%','cc-ar')+'<b class="cc-d">--</b></div><div class="cl-stats">';
   h+='<div class="cl-r" data-rs="d"><span>ПОЇЗДКА</span><b class="cl-d">0.0<s>км</s></b></div><div class="cl-r" data-rs="t"><span>ЧАС</span><b class="cl-tm">00:00</b></div><div class="cl-r" data-rs="m"><span>МАКС</span><b class="cl-mx">0<s>км/год</s></b></div><div class="cl-r"><span>ВИСОТА · GPS</span><b class="cl-al">--<s>м</s></b></div></div>';
   const AR='<svg viewBox="0 0 24 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="%"/></svg>';
   h+='<div class="cl-nav"><div class="cl-n1"><div class="cl-na">'+AR.replace('%','cn-ar')+'</div><div class="cl-nd"><div class="cl-ndv"><i class="cn-dv">--</i><s class="cn-du">м</s></div><u class="cn-dl"></u></div></div><div class="cl-nt cn-tx"></div><div class="cl-nx"><u>ПОТІМ</u>'+AR.replace('%','cn-ar2')+'<b class="cn-nd">--</b></div>';
   h+='<div class="cl-nf"><div class="cl-ns"><b class="cn-rk">--<s>км</s></b><u>ЗАЛИШИЛОСЬ</u></div><div class="cl-ns"><b class="cn-rt">--<s>хв</s></b><u>ЧАС</u></div><div class="cl-ns"><b class="cn-ea">--:--</b><u>ПРИБУТТЯ</u></div></div><div class="cl-npb"><i class="cn-pb"></i></div></div></div>';
-  h+='<div class="cl-g"><svg viewBox="0 0 310 300" aria-hidden="true">';
-  ['gl','ga','gr'].forEach(function(c){ h+='<path class="ct-'+c+'d"'+D+'/><path class="ct-'+c+'"'+D+'/>'; });
-  h+='<g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
-  for(let k=0;k<=10;k++) h+=lab('t',k,k/10);
-  h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-tp">--</b></div><span class="cl-ln"></span><u class="cl-tl">ДВИГУН °C</u></div></div></div>';
+  h+='<div class="cl-g"><svg viewBox="0 0 310 300" aria-hidden="true"><path class="cs-sd" d="'+clArc('s',0,1)+'" stroke="rgba(255,255,255,.14)"'+D+'/><path class="cs-s" stroke="#fff"'+D+'/><g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="500" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
+  [0,20,40,60,80,100,120,130].forEach(function(v){ h+=lab('s',v,v/CL_SPD); });
+  h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-sp">--</b></div><span class="cl-ln"></span><u>КМ/ГОД</u></div></div></div>';
   const corner=function(i){ return '<div class="cl-t" data-s="lime" data-c="'+i+'"><div class="cl-tx"><span class="cl-tn"></span><div class="cl-tv"><i></i><s></s></div></div><div class="cl-dots"><i></i><i class="on"></i><i></i></div></div>'; };
   h+='<div class="cl-bot">'+corner(0)+'<div class="cl-slot"><div class="cl-cam"><div class="cl-sign">--</div><div class="cl-cx"><u>КАМЕРА</u><b>-- м</b></div></div><div class="cl-eta"><div><u>ПРИБУТТЯ</u><b class="ce-a">--:--</b></div><div class="ce-r"><u>ЗАЛИШИЛОСЬ</u><b class="ce-d">--<s>км</s></b></div></div><div class="cl-wx">'+[['rain','Дощ','#3b82f6'],['wind','Вітер','#37e0e6'],['tmp','Темпер.','#ff9f43'],['air','Повітря','#4ade80']].map(function(w){ return '<button type="button" class="sd-wb" data-k="'+w[0]+'" data-c="'+w[2]+'"><span class="wl">'+w[1]+'</span><span class="wv"></span></button>'; }).join('')+'</div></div>'+corner(1)+'</div></div>';
   el.innerHTML=h;
