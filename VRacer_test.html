@@ -1922,7 +1922,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.12.2026 10:00)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 31.12.2026 08:30)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -3090,7 +3090,7 @@ class vRacerAudioPlayer{
   play(index){
     if(typeof index==='number' && index!==this.currentIndex){ this._loadAndPlay(index); return; }
     if(this.currentIndex<0){ if(this.tracks.length) this._loadAndPlay(0); return; }
-    const p=this.audio.play(); if(p&&p.catch) p.catch(()=>{});
+    this._cmdAt=Date.now(); const p=this.audio.play(); if(p&&p.catch) p.catch(()=>{});
   }
   _loadAndPlay(index){
     if(index<0||index>=this.tracks.length) return;
@@ -3102,16 +3102,16 @@ class vRacerAudioPlayer{
     this.currentIndex=index; this.trueDur=0; this._endFired=false; const _tt=this._tdTok=(this._tdTok||0)+1; const _self=this;
     audioTrueDur(blob).then(function(d){ if(_tt===_self._tdTok && d>0){ _self.trueDur=d; try{ updateAudioTilesUI(); _self._updatePositionState(); }catch(e){} } });
     this.audio.src=this._objectUrl;
-    const p=this.audio.play();
+    this._cmdAt=Date.now(); const p=this.audio.play();
     if(p&&p.catch) p.catch(err=>console.warn('[vRacerAudio] play() заблоковано (потрібен жест користувача):',err));
     this._updateMediaSessionMetadata();
     updateAudioTilesUI();
     if(AUDIO_COVER_ON){ const self=this; audioEnsureCover(track).then(function(){ if(self.tracks[self.currentIndex]===track){ updateAudioTilesUI(); self._updateMediaSessionMetadata(); } }); }
   }
-  pause(){ this.audio.pause(); }
+  pause(){ this._cmdAt=Date.now(); this.audio.pause(); }
   toggle(){ if(this._lpPending){ this._lpPending=false; return; } if(this.audio.paused) this.play(); else this.pause(); } // 19.12.2026: клік одразу після довгого утримання (повтор треку) не перемикає плей/паузу
   setRepeat(on){ this.repeat=!!on; this.audio.loop=this.repeat; ls('aud_repeat',this.repeat); document.documentElement.classList.toggle('aud-rep',this.repeat); }
-  _trackEnd(){ if(this.repeat){ this._endFired=false; try{ this.audio.currentTime=0; const pr=this.audio.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} } else this.next(); }
+  _trackEnd(){ if(this.repeat){ this._endFired=false; try{ this.audio.currentTime=0; this._cmdAt=Date.now(); const pr=this.audio.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} } else this.next(); }
   stop(){
     this.audio.pause();
     try{ this.audio.removeAttribute('src'); this.audio.load(); }catch(e){}
@@ -3143,16 +3143,16 @@ class vRacerAudioPlayer{
       if(t>0 && !this._endFired && isFinite(a) && a-t>1 && this.audio.currentTime>=t-0.15){ this._endFired=true; this._trackEnd(); return; }
       updateAudioTilesUI(); this._updatePositionState(); });
     this.audio.addEventListener('loadedmetadata',()=>{ updateAudioTilesUI(); this._updatePositionState(); });
-    this.audio.addEventListener('play',()=>{ setAudioSess('playback'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
-    this.audio.addEventListener('pause',()=>{ audSessApply('пауза плеєра'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
+    this.audio.addEventListener('play',()=>{ /* 31.12.2026: play без нашої команди (iOS сам «відновив» при відключенні гарнітури) — гасимо і пишемо в журнал */ const _own=(Date.now()-(this._cmdAt||0))<2500; try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' <audio> play '+(_own?'(наша команда)':'(СИСТЕМА — без команди)')+' hidden='+document.hidden); if(AUDLOG.length>120) AUDLOG.shift(); }catch(e){} if(!_own && this.currentIndex>=0){ try{ this.audio.pause(); }catch(e){} return; } setAudioSess('playback'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
+    this.audio.addEventListener('pause',()=>{ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' <audio> pause '+((Date.now()-(this._cmdAt||0))<2500?'(наша команда)':'(СИСТЕМА — без команди)')+' hidden='+document.hidden); if(AUDLOG.length>120) AUDLOG.shift(); }catch(e){} audSessApply('пауза плеєра'); updateAudioTilesUI(); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; });
     this.audio.addEventListener('ended',()=>{ this._trackEnd(); });
     this.audio.addEventListener('error',()=>{ if(this.audio.error) console.error('[vRacerAudio] Помилка відтворення:',this.audio.error); });
   }
   _wireMediaSession(){
     if(!('mediaSession' in navigator)) return;
     try{
-      navigator.mediaSession.setActionHandler('play',()=>this.play());
-      navigator.mediaSession.setActionHandler('pause',()=>this.pause());
+      navigator.mediaSession.setActionHandler('play',()=>{ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' mediaSession: play'); }catch(e){} this.play(); });
+      navigator.mediaSession.setActionHandler('pause',()=>{ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' mediaSession: pause'); }catch(e){} this.pause(); });
       navigator.mediaSession.setActionHandler('previoustrack',()=>this.prev());
       navigator.mediaSession.setActionHandler('nexttrack',()=>this.next());
       // 08.10.2026: на екрані блокування iOS показував «⟲10 / 10⟳» (перемотка) замість «⏮ / ⏭». Явно знімаємо обробники перемотки на ±N с —
@@ -3553,15 +3553,20 @@ function audIso(kind){
     audMixRefresh();
   },5000);
 }
-function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent=spVoiceInfo()+'\nРежим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-14).join('\n'); }
+function audMixRefresh(){ const o=document.getElementById('audOut'); if(!o) return; o.textContent=spVoiceInfo()+'\nРежим: '+audMode()+' · navigator.audioSession: '+(navigator.audioSession?'є (type='+navigator.audioSession.type+')':'НЕМАЄ — у цьому браузері змінити поведінку звуку неможливо')+'\n'+AUDLOG.slice(-30).join('\n'); }
 function setAudioSess(t){ /* 03.12.2026: НЕ чіпаємо navigator.audioSession — як у старій збірці 20.11 (там голос лише приглушував музику). Мої втручання в тип сесії ставили Apple Music на паузу. */ }
 // 02.12.2026: режим змішування вибирається в Сигналах: 'transient' (приглушити чужу музику), 'ambient' (просто змішати, без приглушення), 'auto' (як вирішить iOS).
 // Застосовуємо ПЕРЕД кожним сигналом/озвученням і при поверненні в додаток — WebKit сам перемикає тип, коли стартує відео/PiP, і вони скидали наш вибір.
 var AUDLOG=[];
 function audMode(){ return lg('aud_mix')||'transient'; }
-function audSessApply(why){ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' '+(why||'')+' → тип сесії не змінюю (type='+(navigator.audioSession?navigator.audioSession.type:'нема API')+')'); if(AUDLOG.length>40) AUDLOG.shift(); }catch(e){} }
+function audSessApply(why){ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' '+(why||'')+' → тип сесії не змінюю (type='+(navigator.audioSession?navigator.audioSession.type:'нема API')+')'); if(AUDLOG.length>120) AUDLOG.shift(); }catch(e){} }
+/* 31.12.2026: діагностика гарнітури — що відбувається при (від)'єднанні: зміна пристроїв, пауза/старт відео-PiP */
+try{ if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange',function(){ AUDLOG.push(new Date().toTimeString().slice(0,8)+' devicechange (змінились аудіопристрої)'); if(AUDLOG.length>120) AUDLOG.shift(); }); }catch(e){}
 audSessApply('старт');
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) audSessApply('повернення'); });
+/* 31.12.2026: журнал звуку для діагностики гарнітури (вкладка «Тест») */
+function audLogShow(){ const o=document.getElementById('audLogOut'); if(!o) return; o.style.display='block'; o.textContent=(AUDLOG.length?AUDLOG.join('\n'):'(порожньо)'); o.scrollTop=o.scrollHeight; }
+function audLogClear(){ AUDLOG.length=0; AUDLOG.push(new Date().toTimeString().slice(0,8)+' журнал очищено'); audLogShow(); }
 function gac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
 // Примітка: тут раніше було дві спроби зробити звук чутним і в PiP-режимі:
 // 1) тихий зациклений <audio> "keep-alive" — iOS сприйняв це як конкуруюче
@@ -21485,6 +21490,10 @@ function renderTestSettingsTab(body){
     +'<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="resetMapCache()">🧹 Скинути кеш карти</button>'
     +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="buildReportV()">📋 Звіт (все в одному)</button></div>'
     +'<pre id="repOutV" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
+    +'<div class="gt" style="margin-top:16px;">🎧 Журнал звуку (гарнітура)</div>'
+    +'<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="audLogShow()">Показати журнал</button>'
+    +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="audLogClear()">Очистити</button></div>'
+    +'<pre id="audLogOut" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
     +'<div class="gt" style="margin-top:16px;">🚦 Затори (TDX) — тест API</div>'
     +'<div style="font-size:12px;color:var(--muted);padding:2px 5px 8px;line-height:1.5;">Одноразова перевірка: чи віддає TDX живі дані про затори (швидкісні, провінційні, Таоюань, Тайбей) і опис ділянок/форму ліній. ~10 запитів з паузами (ліміт 429), ≈15 с. Нічого не змінює в програмі; результат — у журнал і сюди, можна скопіювати.</div>'
     +'<div style="display:flex;gap:6px;padding:0 0 6px;"><button type="button" class="ab" id="trfProbeBtn" style="flex:1;margin:0;background:#222;color:#fff;" onclick="trafficProbe()">🚦 Перевірити API заторів</button>'
@@ -22076,6 +22085,7 @@ pipVideo.addEventListener('resize', ()=>setTimeout(()=>{ syncPipActiveClass(); d
 // тут не робимо: даємо спрацювати перевірці в syncPipActiveClass() (кожну
 // секунду), яка саме через "paused" визначає застряглий вихід з PiP.
 pipVideo.addEventListener('pause', ()=>{
+  try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' відео-PiP: pause hidden='+document.hidden+' аудіо '+((typeof vAudio!=='undefined'&&vAudio&&vAudio.audio&&!vAudio.audio.paused)?'грає':'на паузі')); if(AUDLOG.length>120) AUDLOG.shift(); }catch(e){}
   const dashTile = document.getElementById('dash-video-tile');
   const believedInPip = !!(dashTile && dashTile.classList.contains('pip-active'));
   if(!believedInPip && !_pipFrozen && !document.hidden){ // 08.10.2026: у фоні/PiP не відновлюємо — не конкуруємо за аудіосесію з месенджерами
