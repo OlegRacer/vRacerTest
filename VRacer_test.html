@@ -1922,7 +1922,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.12.2026 09:10)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 30.12.2026 10:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -5718,6 +5718,8 @@ function gpsForcedWhy(){
   let c=false; try{ c=!!bConn; }catch(e){}
   if(!c) return 'немає ECU';
   if(document.querySelector('.tile.map-fullscreen, .tile.map-tile:not(.ghost-map)')) return 'карта';
+  // 30.12.2026: карта в центрі Кластера (екран Кластер активний і центр = карта) — теж зелений; вимкнув карту/зійшов з екрана — повертається вибраний режим
+  try{ const _cd=document.getElementById('clusterDash'), _h=document.documentElement.classList; if(_cd && _h.contains('sport-on') && _h.contains('cluster-on') && _cd.classList.contains('cl-mapon')) return 'карта кластера'; }catch(e){}
   // 23.12.2026: активний маршрут (навігація) = GPS зелений і на дашборді, інакше після виходу з карти режим падав у червоний/жовтий і навігація (прогрес по маршруту, голос) ставала на паузу, а при поверненні на карту «наздоганяла» позицію
   try{ if(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length>1 && (typeof routeVisible==='undefined' || routeVisible)) return 'маршрут'; }catch(e){}
   return '';
