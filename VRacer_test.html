@@ -1922,7 +1922,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 31.12.2026 08:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 31.12.2026 12:25)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -3151,8 +3151,8 @@ class vRacerAudioPlayer{
   _wireMediaSession(){
     if(!('mediaSession' in navigator)) return;
     try{
-      navigator.mediaSession.setActionHandler('play',()=>{ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' mediaSession: play'); }catch(e){} this.play(); });
-      navigator.mediaSession.setActionHandler('pause',()=>{ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+' mediaSession: pause'); }catch(e){} this.pause(); });
+      navigator.mediaSession.setActionHandler('play',()=>{ /* 31.12.2026: при відключенні гарнітури iOS шле pause і за мить play — ігноруємо play, що йде одразу після pause */ const _dt=Date.now()-(this._msPauseAt||0); if(_dt<1500){ try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+'.'+String(Date.now()%1000).padStart(3,'0')+' mediaSession: play — ІГНОРУЮ (через '+_dt+' мс після pause)'); }catch(e){} return; } try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+'.'+String(Date.now()%1000).padStart(3,'0')+' mediaSession: play'); }catch(e){} this.play(); });
+      navigator.mediaSession.setActionHandler('pause',()=>{ this._msPauseAt=Date.now(); try{ AUDLOG.push(new Date().toTimeString().slice(0,8)+'.'+String(Date.now()%1000).padStart(3,'0')+' mediaSession: pause'); }catch(e){} this.pause(); });
       navigator.mediaSession.setActionHandler('previoustrack',()=>this.prev());
       navigator.mediaSession.setActionHandler('nexttrack',()=>this.next());
       // 08.10.2026: на екрані блокування iOS показував «⟲10 / 10⟳» (перемотка) замість «⏮ / ⏭». Явно знімаємо обробники перемотки на ±N с —
