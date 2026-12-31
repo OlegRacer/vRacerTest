@@ -1872,6 +1872,31 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 #clusterDash .cl-wx .sd-wb.on .wv{color:#fff;}
 #clusterDash .cl-wx .sd-wb .wv svg{width:1em;height:1em;}
 #clusterDash .cl-wx .sd-wb .wv[data-t="1"]{font-size:15px;}
+
+/* ═══ 31.12.2026: ШИНИ (TPMS) — плитка Класичної/Скла і сторінки в блоці погоди Спорту/Кластера ═══ */
+.tp-c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;--wc:#38bdf8;}
+.tp-c .tpl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#fff;font-weight:700;line-height:1.1;white-space:nowrap;padding-bottom:2px;border-bottom:2px solid var(--wc);}
+.tp-c .tpv{font-family:'JetBrains Mono','Courier New',monospace;font-weight:700;line-height:1;margin-top:4px;white-space:nowrap;letter-spacing:-.02em;font-size:clamp(14px,4.4vw,19px);}
+.tp-dots{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none;}
+.tp-dots i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.28);}
+.tp-dots i.on{background:#fff;}
+.tp-tile{position:relative;}
+.tp-tile .tp-vw{display:none;grid-column:1/3;grid-row:1/3;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
+.tp-tile[data-v="0"] .tp-vw[data-p="1"],.tp-tile[data-v="1"] .tp-vw[data-p="2"],.tp-tile[data-v="2"] .tp-vw[data-p="3"]{display:grid;}
+.tp-tile .tp-vw[data-p="2"],.tp-tile .tp-vw[data-p="3"]{grid-template-rows:1fr;}
+.tp-tile .tp-vw[data-p="2"] .tpv,.tp-tile .tp-vw[data-p="3"] .tpv{font-size:clamp(16px,4.6vw,22px);}
+.tp-tile .tp-dots{bottom:3px;}
+.sd-wx,.cl-wx{position:relative;}
+.sd-wx .tp-pg,.cl-wx .tp-pg{display:none;flex:1;min-width:0;align-items:stretch;gap:2px;}
+.sd-wx[data-pg="1"] .tp-pg[data-p="1"],.cl-wx[data-pg="1"] .tp-pg[data-p="1"],.sd-wx[data-pg="2"] .tp-pg[data-p="2"],.cl-wx[data-pg="2"] .tp-pg[data-p="2"],.sd-wx[data-pg="3"] .tp-pg[data-p="3"],.cl-wx[data-pg="3"] .tp-pg[data-p="3"]{display:flex;}
+#sportDash .sd-wx[data-pg="1"] .sd-wb,#sportDash .sd-wx[data-pg="2"] .sd-wb,#sportDash .sd-wx[data-pg="3"] .sd-wb,#clusterDash .cl-wx[data-pg="1"] .sd-wb,#clusterDash .cl-wx[data-pg="2"] .sd-wb,#clusterDash .cl-wx[data-pg="3"] .sd-wb{display:none;}
+.sd-wx .tp-c,.cl-wx .tp-c{flex:1;}
+#sportDash .tp-c .tpl{font-size:clamp(10px,3vh,14px);letter-spacing:.05em;padding-bottom:3px;}
+#sportDash .tp-c .tpv{font-size:clamp(12px,5.4cqw,22px);margin-top:5px;}
+#sportDash .tp-pg[data-p="2"] .tpv,#sportDash .tp-pg[data-p="3"] .tpv{font-size:clamp(18px,9cqw,34px);}
+#clusterDash .tp-c .tpl{font-size:9px;letter-spacing:.04em;color:#c9d0c9;padding-bottom:2px;}
+#clusterDash .tp-c .tpv{font-size:19px;margin-top:3px;}
+#clusterDash .tp-pg[data-p="2"] .tpv,#clusterDash .tp-pg[data-p="3"] .tpv{font-size:30px;}
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1922,7 +1947,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 31.12.2026 12:25)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 31.12.2026 23:00)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -2794,7 +2819,74 @@ const P={
   // 03.11.2026: плитка «4 поля» 1×1 — чотири довільні параметри (вибираються в «Налаштувати плитку»). Рендер — mkQuadTile().
   QuadTile:   {n:'4 поля',    o:-1,s:0,sc:1,    b:0,  u:'',     mn:0, mx:0,   c:'#a29bfe',src:'local'},
   WeatherTile:{n:'Погода',    o:-1,s:0,sc:1,    b:0,  u:'',     mn:0, mx:0,   c:'#38bdf8',src:'local'},
+  TyreTile:   {n:'Шини',      o:-1,s:0,sc:1,    b:0,  u:'',     mn:0, mx:0,   c:'#38bdf8',src:'local'},   /* 31.12.2026: тиск і температура шин (TPMS), 3 вигляди */
 };
+/* ═══ 31.12.2026 · ШИНИ (TPMS): стан, пороги, імітація ═══
+   Тиск — psi, температура — °C. Значення: TPMS.f (переднє), TPMS.r (заднє): {p,t,ts}. Старіші за 15 хв (не імітація) вважаються відсутніми.
+   Пороги (psi нижче / °C вище): TPC.pw,pc — жовтий і червоний тиск; TPC.tw,tc — жовтий і червоний температура; 0 = вимкнено. */
+const TPMS={f:{p:null,t:null,ts:0},r:{p:null,t:null,ts:0},sim:false};
+const TPMS_DEF={pw:26,pc:20,tw:55,tc:70};
+let TPC=Object.assign({},TPMS_DEF,lg('tpms_cfg')||{});
+const TP_COL=['#ffffff','#ffc542','#ff5b4d'];
+const TP_PAGES=[ [['f','p'],['r','p'],['f','t'],['r','t']], [['f','p'],['r','p']], [['f','t'],['r','t']] ];
+function tpmsGet(w,k){ const o=TPMS[w]; if(!o) return null; const v=o[k]; if(v==null||isNaN(v)) return null; if(!TPMS.sim && Date.now()-o.ts>900000) return null; return v; }
+function tpmsLvl(k,v){ if(v==null) return -1;
+  if(k==='p'){ if(TPC.pc>0 && v<TPC.pc) return 2; if(TPC.pw>0 && v<TPC.pw) return 1; return 0; }
+  if(TPC.tc>0 && v>=TPC.tc) return 2; if(TPC.tw>0 && v>=TPC.tw) return 1; return 0; }
+function tpmsTxt(k,v){ return v==null?'—':(k==='p'?v.toFixed(1):String(Math.round(v))); }
+function tpHtml(page){   /* клітинки сторінки шин: 1 — усе, 2 — тиск, 3 — температура */
+  return (TP_PAGES[page-1]||[]).map(function(c){
+    return '<div class="tp-c" data-w="'+c[0]+'" data-k="'+c[1]+'"><span class="tpl">'+(c[0]==='f'?'ПЕР':'ЗАД')+' '+(c[1]==='p'?'PSI':'°C')+'</span><span class="tpv">—</span></div>'; }).join('');
+}
+function tpmsSync(){
+  [].forEach.call(document.querySelectorAll('.tp-c'),function(c){
+    const w=c.getAttribute('data-w'), k=c.getAttribute('data-k'), v=tpmsGet(w,k), l=tpmsLvl(k,v), tv=c.querySelector('.tpv'), t=tpmsTxt(k,v);
+    if(tv.textContent!==t) tv.textContent=t;
+    tv.style.color=(l<0)?'#6b7280':TP_COL[l];
+    c.style.setProperty('--wc',(l>0)?TP_COL[l]:(k==='p'?'#38bdf8':'#ff9f43'));
+  });
+}
+setInterval(function(){ try{ tpmsSync(); }catch(e){} },1000);
+function tpmsSimApply(o){ TPMS.f.p=o.fp; TPMS.r.p=o.rp; TPMS.f.t=o.ft; TPMS.r.t=o.rt; TPMS.f.ts=TPMS.r.ts=Date.now(); }
+function tpmsSimUi(){
+  const g=function(id){ return document.getElementById(id); }, n=function(id){ const v=parseFloat(g(id).value); return isNaN(v)?null:v; };
+  const o={on:g('tpsm_on').checked,fp:n('tpsm_fp'),rp:n('tpsm_rp'),ft:n('tpsm_ft'),rt:n('tpsm_rt')};
+  ls('tpms_sim',o); TPMS.sim=o.on;
+  if(o.on) tpmsSimApply(o); else { TPMS.f.p=TPMS.r.p=TPMS.f.t=TPMS.r.t=null; }
+  tpmsSync();
+}
+try{ const _ts=lg('tpms_sim'); if(_ts && _ts.on){ TPMS.sim=true; tpmsSimApply(_ts); } }catch(e){}
+/* Карусель у блоці погоди Спорту/Кластера: сторінка 0 — погода, 1 — шини (усе), 2 — тиск, 3 — температура. Горизонтальний свайп по блоку гортає; тап по сторінці шин — наступна. */
+let WXPG=(function(){ const v=lg('wx_page'); return (v>=0&&v<=3)?v:0; })();
+function wxPageApply(){
+  ['sportDash','clusterDash'].forEach(function(id){ const el=document.getElementById(id); if(!el) return;
+    const box=el.querySelector('.sd-wx,.cl-wx'); if(!box) return; box.setAttribute('data-pg',WXPG);
+    [].forEach.call(box.querySelectorAll('.tp-dots i'),function(d,i){ d.classList.toggle('on',i===WXPG); }); });
+  try{ tpmsSync(); }catch(e){}
+}
+function wxPageSet(n){ WXPG=((n%4)+4)%4; ls('wx_page',WXPG); wxPageApply(); }
+function wxCarouselInit(box){
+  if(!box || box.getAttribute('data-car')) return; box.setAttribute('data-car','1');
+  [1,2,3].forEach(function(pg){ const d=document.createElement('div'); d.className='tp-pg'; d.setAttribute('data-p',pg); d.innerHTML=tpHtml(pg); box.appendChild(d); });
+  const dots=document.createElement('div'); dots.className='tp-dots'; dots.innerHTML='<i></i><i></i><i></i><i></i>'; box.appendChild(dots);
+  let sx=0,sy=0,tr=false,mv=false;
+  box.addEventListener('touchstart',function(e){ if(e.touches.length!==1) return; e.stopPropagation(); sx=e.touches[0].clientX; sy=e.touches[0].clientY; tr=true; mv=false; },{passive:true});  /* stopPropagation — щоб не вмикався свайп яскравості */
+  box.addEventListener('touchmove',function(e){ if(!tr) return; const dx=e.touches[0].clientX-sx, dy=e.touches[0].clientY-sy; if(Math.abs(dx)>14 && Math.abs(dx)>Math.abs(dy)*1.3) mv=true; e.stopPropagation(); },{passive:true});
+  box.addEventListener('touchend',function(e){ if(!tr) return; tr=false; e.stopPropagation(); if(!mv) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>=28){ wxPageSet(WXPG+(dx<0?1:-1)); box._sw=Date.now(); } },{passive:true});
+  box.addEventListener('click',function(e){ if(Date.now()-(box._sw||0)<400){ e.stopPropagation(); e.preventDefault(); return; } if(e.target.closest && e.target.closest('.tp-pg')){ e.stopPropagation(); wxPageSet(WXPG+1); } },true);
+  wxPageApply();
+}
+/* Плитка «Шини» (Класична/Скло), 1×1: тап по плитці перемикає вигляд (усе → тиск → температура); вибір зберігається в tile.view */
+function mkTyreTile(tile){
+  const wrap=document.createElement('div'); wrap.className='wxt-inner tp-tile';
+  wrap.innerHTML=[1,2,3].map(function(pg){ return '<div class="tp-vw" data-p="'+pg+'">'+tpHtml(pg)+'</div>'; }).join('')+'<div class="tp-dots"><i></i><i></i><i></i></div>';
+  const set=function(){ const v=((tile.view|0)%3+3)%3; wrap.setAttribute('data-v',v); [].forEach.call(wrap.querySelectorAll('.tp-dots i'),function(d,i){ d.classList.toggle('on',i===v); }); };
+  set();
+  wrap.addEventListener('click',function(e){ if(typeof editMode!=='undefined' && editMode) return; e.stopPropagation(); tile.view=((tile.view|0)+1)%3; try{ saveLay(); }catch(e2){} set(); try{ tpmsSync(); }catch(e3){} });
+  setTimeout(function(){ try{ tpmsSync(); }catch(e){} },0);
+  return wrap;
+}
+
 const PG=[
   {t:'Всі параметри', k:['RPM','T_Eng','TPS','GPS','Volt','T_Air','Inj_Rate','MAP','Alt','Gforce','Lean']},
 ];
@@ -7905,6 +7997,7 @@ const TILE_SIZE_RULES = {
   MapTile:       {ok:['s22','s23'],       fallback:'s22'},
   AudioTile:     {ok:['s41','s22','s23'], fallback:'s41'},
   WeatherTile:   {ok:['s21'],             fallback:'s21'},
+  TyreTile:      {ok:['s21'],             fallback:'s21'},
   QuadTile:      {ok:['s21'],             fallback:'s21'}   // 03.11.2026   // 02.11.2026: «Погода» — лише 1×1
 };
 function normalizeTileSizes(list){
@@ -7976,6 +8069,17 @@ try{
   let _noAud=false; workspaces.forEach(function(w){ const n0=w.lay.length; w.lay=w.lay.filter(function(t){ return t.k!=='AudioTile'; }); if(w.lay.length!==n0) _noAud=true; });   /* плеєр — шторка жестом */
   if(_noAud) ls('workspaces',workspaces);
 }catch(e){ console.warn('[stock]',e); }
+try{
+  if(!lg('tyre_tile_mig')){
+    ls('workspaces_backup_311226', workspaces);   /* 31.12.2026: резервна копія розкладок перед додаванням плитки «Шини» */
+    workspaces.forEach(function(w){
+      if(w.lay.some(function(t){ return t.k==='TyreTile'; })) return;
+      const ta=w.lay.find(function(t){ return t.k==='T_Air' && t.sz==='s21'; });   /* сітка заповнена: «Шини» стають на місце «Впуск» (його можна повернути через «Додати плитку») */
+      if(ta){ ta.k='TyreTile'; ta.st='flat'; } else w.lay.push({id:'tyre_'+w.id,k:'TyreTile',st:'flat',sz:'s21'});
+    });
+    ls('workspaces',workspaces); ls('tyre_tile_mig',1);   /* 31.12.2026: плитка «Шини» у Класичній і Склі */
+  }
+}catch(e){ console.warn('[tyre mig]',e); }
 function applyThemeName(t){
   t=(t==='glass')?'glass':'classic'; ls('theme',t);
   document.documentElement.classList.toggle('th-glass',t==='glass');
@@ -8289,6 +8393,9 @@ function mkTile(tile){
   }else if(tile.k==='WeatherTile'){
     el.classList.add('weather-tile');
     el.appendChild(mkWeatherTile(tile));
+  }else if(tile.k==='TyreTile'){
+    el.classList.add('weather-tile','tyre-tile');
+    el.appendChild(mkTyreTile(tile));
   }else if(tile.k==='QuadTile'){
     el.classList.add('quad-tile');
     el.appendChild(mkQuadTile(tile));
@@ -21490,6 +21597,11 @@ function renderTestSettingsTab(body){
     +'<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="resetMapCache()">🧹 Скинути кеш карти</button>'
     +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="buildReportV()">📋 Звіт (все в одному)</button></div>'
     +'<pre id="repOutV" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.35;margin:8px 0 0;padding:8px;background:#111;border-radius:8px;max-height:40vh;overflow:auto;user-select:text;-webkit-user-select:text;"></pre>'
+    +'<div class="gt" style="margin-top:16px;">🛞 Шини (TPMS) — імітація</div>'
+    +(function(){ const o=lg('tpms_sim')||{on:false,fp:32.5,rp:34,ft:28,rt:31}; const inp=function(id,v,ph,st){ return '<input type="number" step="'+st+'" id="'+id+'" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="'+(v==null?'':v)+'" placeholder="'+ph+'" oninput="tpmsSimUi()">'; };
+      return '<div style="display:flex;align-items:center;gap:10px;padding:5px;"><label><input type="checkbox" id="tpsm_on" '+(o.on?'checked':'')+' onchange="tpmsSimUi()"> Імітація датчиків (поки немає справжніх)</label></div>'
+       +'<div style="display:flex;gap:5px;padding:3px 5px;">'+inp('tpsm_fp',o.fp,'Перед, psi','0.1')+inp('tpsm_rp',o.rp,'Зад, psi','0.1')+'</div>'
+       +'<div style="display:flex;gap:5px;padding:3px 5px;">'+inp('tpsm_ft',o.ft,'Перед, °C','1')+inp('tpsm_rt',o.rt,'Зад, °C','1')+'</div>'; })()
     +'<div class="gt" style="margin-top:16px;">🎧 Журнал звуку (гарнітура)</div>'
     +'<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="audLogShow()">Показати журнал</button>'
     +'<button type="button" class="ab" style="flex:1;margin:0;background:#222;color:#fff;" onclick="audLogClear()">Очистити</button></div>'
@@ -22253,6 +22365,16 @@ function bmain(){
         <input type="number" step="0.1" id="ai_vw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.Volt_warn}" placeholder="Warn">
         <input type="number" step="0.1" id="ai_vc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.Volt_crit}" placeholder="Crit">
       </div>
+      <div class="gt">Шини: тиск, psi — нижче (жовтий / червоний; 0 = вимкнено)</div>
+      <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
+        <input type="number" step="0.5" id="ai_tyw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${TPC.pw}" placeholder="Жовтий">
+        <input type="number" step="0.5" id="ai_tyc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${TPC.pc}" placeholder="Червоний">
+      </div>
+      <div class="gt">Шини: температура, °C — вище (жовтий / червоний; 0 = вимкнено)</div>
+      <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
+        <input type="number" id="ai_tytw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${TPC.tw}" placeholder="Жовтий">
+        <input type="number" id="ai_tytc" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${TPC.tc}" placeholder="Червоний">
+      </div>
       <div class="gt">Обороти двигуна RPM (0 = вимкнено)</div>
       <div class="pair-row" style="display:flex;gap:5px;padding:3px 5px;">
         <input type="number" id="ai_rw" class="sb" style="background:#111;color:#fff;border:1px solid var(--line);" value="${AL.RPM_warn||0}" placeholder="Жовта зона">
@@ -22378,6 +22500,8 @@ function svAl(){
   AL.CamFab_lock_fs=document.getElementById('ai_camfab_lock_fs').checked;
   AL.Sound_temp_enabled=document.getElementById('ai_snd_temp').checked;
   AL.Sound_cam_enabled=document.getElementById('ai_snd_cam').checked;
+  { const _f=function(id,d){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?d:v; };
+    TPC.pw=_f('ai_tyw',TPMS_DEF.pw); TPC.pc=_f('ai_tyc',TPMS_DEF.pc); TPC.tw=_f('ai_tytw',TPMS_DEF.tw); TPC.tc=_f('ai_tytc',TPMS_DEF.tc); ls('tpms_cfg',TPC); try{ tpmsSync(); }catch(e){} }
   ls('al',AL);ca();sht('Сигнали збережено');
   updateSoundBtnUI();
 }
@@ -22457,6 +22581,7 @@ function cpk(){
   if(editMode && ptile){
     document.getElementById('pt').textContent='Налаштувати плитку';
     if((ptile.k==='QuadTile'||ptile.k==='WeatherTile') && _q4Idx!==null){ q4Picker(pb); m.classList.add('sh'); return; } // 03.11.2026: вибір параметра для поля
+    if(ptile.k==='TyreTile'){ const hn=document.createElement('div'); hn.style.cssText='font-size:12px;color:var(--muted);padding:10px 6px;line-height:1.5;'; hn.textContent='Плитка «Шини» без налаштувань. У звичайному режимі тап по ній перемикає вигляд: тиск і температура разом, лише тиск, лише температура. Пороги кольорів — Налаштування → Сигнали.'; pb.appendChild(hn); } else
     if(ptile.k==='QuadTile'||ptile.k==='WeatherTile'){ q4Fields(pb); } else {
     const g=document.createElement('div');g.className='gt';g.textContent='Параметр';pb.appendChild(g);
     const pl=document.createElement('div');pl.className='pl';
@@ -22467,7 +22592,7 @@ function cpk(){
     });
     pb.appendChild(pl); }
     
-    if(ptile.k!=='WeatherTile' && ptile.k!=='QuadTile'){ const stg=document.createElement('div');stg.className='gt';stg.textContent='Стиль';pb.appendChild(stg);
+    if(ptile.k!=='WeatherTile' && ptile.k!=='QuadTile' && ptile.k!=='TyreTile'){ const stg=document.createElement('div');stg.className='gt';stg.textContent='Стиль';pb.appendChild(stg);
     const sr=document.createElement('div');sr.className='sr';
     [['flat','Цифри'],['gauge','Кільце']].forEach(([v,l])=>{
       const b=document.createElement('div');b.className='sb'+(((ptile&&ptile.st)||'flat')===v?' sel':'');
@@ -22497,7 +22622,7 @@ function cpk(){
       const item=document.createElement('div');item.className='pi';
       item.innerHTML=`<div class="pn2">${P[k].n}</div>`;
       item.addEventListener('click',()=>{
-        nid++;const nt={id:'t'+nid,k:k,st:'flat',sz:((k==='WeatherTile'||k==='QuadTile')?'s21':((k==='AudioTile')?'s41':'s1'))};
+        nid++;const nt={id:'t'+nid,k:k,st:'flat',sz:((k==='WeatherTile'||k==='QuadTile'||k==='TyreTile')?'s21':((k==='AudioTile')?'s41':'s1'))};
         lay.push(nt);saveLay();m.classList.remove('sh');render();
       });pl.appendChild(item);
     });
@@ -22831,6 +22956,7 @@ function sportBuild(){
   h+='</div></div>';
   el.innerHTML=h;
   SPORT.led=[];
+  try{ wxCarouselInit(el.querySelector('.sd-wx')); }catch(e){ console.warn('[wx car sport]',e); }
   [].slice.call(el.querySelectorAll('.sd-wb')).forEach(function(b){
     b.addEventListener('click',function(e){
       e.stopPropagation(); const k=b.getAttribute('data-k');
@@ -22980,6 +23106,7 @@ function clBuild(){
   const corner=function(i){ return '<div class="cl-t" data-s="lime" data-c="'+i+'"><div class="cl-tx"><span class="cl-tn"></span><div class="cl-tv"><i></i><s></s></div></div><div class="cl-dots"><i></i><i class="on"></i><i></i></div></div>'; };
   h+='<div class="cl-bot">'+corner(0)+'<div class="cl-slot"><div class="cl-cam"><div class="cl-sign">--</div><div class="cl-cx"><u>КАМЕРА</u><b>-- м</b></div></div><div class="cl-eta"><div><u>ПРИБУТТЯ</u><b class="ce-a">--:--</b></div><div class="ce-r"><u>ЗАЛИШИЛОСЬ</u><b class="ce-d">--<s>км</s></b></div></div><div class="cl-wx">'+[['rain','Дощ','#3b82f6'],['wind','Вітер','#37e0e6'],['tmp','Темпер.','#ff9f43'],['air','Повітря','#4ade80']].map(function(w){ return '<button type="button" class="sd-wb" data-k="'+w[0]+'" data-c="'+w[2]+'"><span class="wl">'+w[1]+'</span><span class="wv"></span></button>'; }).join('')+'</div></div>'+corner(1)+'</div></div>';
   el.innerHTML=h;
+  try{ wxCarouselInit(el.querySelector('.cl-wx')); }catch(e){ console.warn('[wx car cluster]',e); }
   [].forEach.call(el.querySelectorAll('.cl-wx .sd-wb'),function(b){
     b.addEventListener('click',function(e){
       e.stopPropagation(); const k=b.getAttribute('data-k');
