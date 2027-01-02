@@ -1839,10 +1839,10 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 #clusterDash.cl-route .cl-mdots{display:flex;}
 #clusterDash .cl-mdots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);}
 #clusterDash .cl-mdots i.on{width:18px;background:#fff;}
-#clusterDash .cl-chip{position:absolute;left:auto;right:174px;top:0;display:none;align-items:center;gap:6px;height:40px;padding:0 10px 0 6px;border-radius:16px;background:rgba(12,15,19,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07);}
-#clusterDash .cl-chip svg{width:30px;height:28px;flex:none;}
-#clusterDash .cl-chip b{font-family:ui-monospace,Menlo,monospace;font-size:34px;letter-spacing:1px;line-height:1;font-weight:700;color:#fff;white-space:nowrap;}
-#clusterDash .cl-chip b s{text-decoration:none;font-size:17px;font-weight:600;color:#e1e7e0;margin-left:4px;}
+#clusterDash .cl-chip{position:absolute;left:auto;right:214px;top:0;display:none;align-items:center;gap:8px;height:46px;padding:0 14px 0 10px;border-radius:18px;background:rgba(12,15,19,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07);}
+#clusterDash .cl-chip svg{width:36px;height:34px;flex:none;}
+#clusterDash .cl-chip b{font-family:ui-monospace,Menlo,monospace;font-size:40px;letter-spacing:1px;line-height:1;font-weight:700;color:#fff;white-space:nowrap;}
+#clusterDash .cl-chip b s{text-decoration:none;font-size:20px;font-weight:600;color:#e1e7e0;margin-left:5px;}
 #clusterDash .cl-slot{position:relative;width:284px;flex:none;}
 #clusterDash .cl-slot .cl-cam,#clusterDash .cl-slot .cl-eta{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;}
 #clusterDash.cl-mapon .cl-cam{background:linear-gradient(to top,rgba(var(--c),.34) 0%,rgba(var(--c),.2) 16%,rgba(var(--c),.09) 38%,rgba(var(--c),.025) 58%,rgba(var(--c),0) 76%),rgba(9,11,14,.72);}
@@ -1899,13 +1899,8 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 #clusterDash .tp-pg[data-p="2"] .tpv,#clusterDash .tp-pg[data-p="3"] .tpv{font-size:30px;}
 
 /* ═══ 02.01.2027: КАМЕРА у Кластері — знак обмеження (ліва зона) і відстань (права зона), розмір знака як у Спорті (58 px при 844×390) ═══ */
-#clusterDash .cl-csign{position:absolute;left:219px;top:10px;width:63px;height:63px;box-sizing:border-box;border-radius:50%;border:7px solid #e53935;background:#fff;color:#111;display:none;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.04em;z-index:3;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.55);}
+#clusterDash .cl-csign{position:absolute;left:644px;top:-6px;width:63px;height:63px;box-sizing:border-box;border-radius:50%;border:7px solid #e53935;background:#fff;color:#111;display:none;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.04em;z-index:3;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.55);}
 #clusterDash .cl-csign.on{display:flex;}
-#clusterDash .cl-cdist{position:absolute;left:688px;top:0;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;font-family:ui-monospace,Menlo,monospace;color:#ffc542;font-weight:800;line-height:1;text-shadow:0 0 4px #000,0 0 8px #000;z-index:3;pointer-events:none;}
-#clusterDash .cl-cdist.on{display:flex;}
-#clusterDash .cl-cdist b{font-size:32px;letter-spacing:-.02em;}
-#clusterDash .cl-cdist u{text-decoration:none;font-size:16px;margin-top:3px;}
-#clusterDash.cl-mapon .cl-clock,#clusterDash.cl-mapon .cl-mdots{transform:translateX(40px);}   /* місце для знака ліворуч від плашки повороту */
 </style>
 <!-- Leaflet — карта для нової плитки "Карта" (2x2). sql.js — читання локальних
      .mbtiles-файлів (це SQLite-бази) прямо в браузері, без бекенда.
@@ -1956,7 +1951,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 02.01.2027 09:30)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 02.01.2027 09:50)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -23113,7 +23108,7 @@ function clBuild(){
   [0,20,40,60,80,100,120,130].forEach(function(v){ h+=lab('s',v,v/CL_SPD); });
   h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-sp">--</b></div><span class="cl-ln"></span><u>КМ/ГОД</u></div></div></div>';
   const corner=function(i){ return '<div class="cl-t" data-s="lime" data-c="'+i+'"><div class="cl-tx"><span class="cl-tn"></span><div class="cl-tv"><i></i><s></s></div></div><div class="cl-dots"><i></i><i class="on"></i><i></i></div></div>'; };
-  h+='<div class="cl-bot">'+corner(0)+'<div class="cl-slot"><div class="cl-eta"><div><u>ПРИБУТТЯ</u><b class="ce-a">--:--</b></div><div class="ce-r"><u>ЗАЛИШИЛОСЬ</u><b class="ce-d">--<s>км</s></b></div></div><div class="cl-wx">'+[['rain','Дощ','#3b82f6'],['wind','Вітер','#37e0e6'],['tmp','Темпер.','#ff9f43'],['air','Повітря','#4ade80']].map(function(w){ return '<button type="button" class="sd-wb" data-k="'+w[0]+'" data-c="'+w[2]+'"><span class="wl">'+w[1]+'</span><span class="wv"></span></button>'; }).join('')+'</div></div>'+corner(1)+'</div><div class="cl-csign">--</div><div class="cl-cdist"><b>--</b><u>м</u></div></div>';
+  h+='<div class="cl-bot">'+corner(0)+'<div class="cl-slot"><div class="cl-eta"><div><u>ПРИБУТТЯ</u><b class="ce-a">--:--</b></div><div class="ce-r"><u>ЗАЛИШИЛОСЬ</u><b class="ce-d">--<s>км</s></b></div></div><div class="cl-wx">'+[['rain','Дощ','#3b82f6'],['wind','Вітер','#37e0e6'],['tmp','Темпер.','#ff9f43'],['air','Повітря','#4ade80']].map(function(w){ return '<button type="button" class="sd-wb" data-k="'+w[0]+'" data-c="'+w[2]+'"><span class="wl">'+w[1]+'</span><span class="wv"></span></button>'; }).join('')+'</div></div>'+corner(1)+'</div><div class="cl-csign">--</div></div>';
   el.innerHTML=h;
   try{ wxCarouselInit(el.querySelector('.cl-wx')); }catch(e){ console.warn('[wx car cluster]',e); }
   [].forEach.call(el.querySelectorAll('.cl-wx .sd-wb'),function(b){
@@ -23215,8 +23210,8 @@ function clusterTick(){
   const alt=parseFloat(V.Alt); q('.cl-al').firstChild.textContent=isNaN(alt)?'--':String(Math.round(alt));
   /* камера */
   /* 02.01.2027: знак обмеження і відстань до камери — у двох зонах угорі (як у Спорті); нижню плитку камери прибрано */
-  const csg=q('.cl-csign'), cdt=q('.cl-cdist'); csg.classList.toggle('on',camOn); cdt.classList.toggle('on',camOn&&_camDist!=null);
-  if(camOn){ const lm=String(_nearestCam.limit); if(csg.textContent!==lm) csg.textContent=lm; if(_camDist!=null){ const dv=String(Math.round(_camDist)), cb=cdt.firstChild; if(cb.textContent!==dv) cb.textContent=dv; cb.style.fontSize=dv.length>=4?'26px':''; } }
+  const csg=q('.cl-csign'); csg.classList.toggle('on',camOn);
+  if(camOn){ const lm=String(_nearestCam.limit); if(csg.textContent!==lm) csg.textContent=lm; }
   /* центр: маршрут активний → режим карта / навігація / поїздка (тап по годиннику); без маршруту — плитки поїздки */
   const routeOn=!!(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length && typeof routeVisible!=='undefined' && routeVisible);
   const navData=!!(routeOn && CLN.m && now-CLN.t<30000);
@@ -23229,7 +23224,7 @@ function clusterTick(){
   if(mapOn){ clMapEnsure(); if(!CLUSTER.mapShown){ clMapResize(); } }
   CLUSTER.mapShown=mapOn;
   const chip=q('.cl-chip'); chip.style.display=(mapOn&&navData)?'flex':'none';
-  if(mapOn&&navData){ const m0=CLN.m, d0=CLN.d; q('.cc-ar').setAttribute('d',navArrowPath(m0.type)); const cd=q('.cc-d'); cd.innerHTML=(d0==null?'--':(d0>=1000?(d0/1000).toFixed(1)+'<s>км</s>':Math.round(d0)+'<s>м</s>')); cd.style.fontSize=(d0==null)?'':(d0>=10000?'22px':(d0>=1000?'28px':'')); }
+  if(mapOn&&navData){ const m0=CLN.m, d0=CLN.d; q('.cc-ar').setAttribute('d',navArrowPath(m0.type)); const cd=q('.cc-d'); cd.innerHTML=(d0==null?'--':(d0>=1000?(d0/1000).toFixed(1)+'<s>км</s>':Math.round(d0)+'<s>м</s>')); cd.style.fontSize=(d0==null)?'':(d0>=10000?'28px':(d0>=1000?'34px':'')); }
   const eta=q('.cl-eta'); const etaOn=(mapOn||navOn)&&routeOn; eta.classList.toggle('on',etaOn);
   q('.cl-wx').classList.toggle('on',!etaOn);
   if(((CLUSTER.n=(CLUSTER.n||0)+1)%8)===0){ try{ sportWxSync(); }catch(e){} }
