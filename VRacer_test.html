@@ -1781,6 +1781,12 @@ html.cluster-on #sportDash{display:none !important;}
 #clusterDash .cl-t,#clusterDash .cl-r,#clusterDash .cl-nav,#clusterDash .cl-cam,#clusterDash .cl-eta,#clusterDash .cl-wx{--c:185,228,122;box-sizing:border-box;border-radius:18px;background-color:rgba(255,255,255,.05);background-image:var(--sbg,none);box-shadow:var(--ssh,inset 0 0 0 0 transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);}
 #clusterDash .cl-t[data-s=amber]{--c:255,183,77;} #clusterDash .cl-t[data-s=red]{--c:255,77,77;} #clusterDash .cl-t[data-s=blue]{--c:59,130,246;} #clusterDash .cl-cam{--c:255,211,63;}
 #clusterDash .cl-t[data-s=amber],#clusterDash .cl-t[data-s=red],#clusterDash .cl-t[data-s=blue],#clusterDash .cl-cam{background-image:none;background:linear-gradient(to top,rgba(var(--c),.34) 0%,rgba(var(--c),.2) 16%,rgba(var(--c),.09) 38%,rgba(var(--c),.025) 58%,rgba(var(--c),0) 76%),rgba(255,255,255,.05);box-shadow:inset 0 -1px 0 rgba(var(--c),.85),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -8px rgba(0,0,0,.7);}
+#clusterDash .cl-my{flex:1;min-height:0;display:none;flex-direction:column;gap:8px;}
+#clusterDash .cl-m i{font-style:normal;}
+#clusterDash .cl-m[data-s="blue"] b{color:#4da3ff;}
+#clusterDash .cl-m[data-s="amber"] b{color:#ffd33f;}
+#clusterDash .cl-m[data-s="red"] b{color:#ff4d4d;}
+html.sd-edit.cluster-on #clusterDash .cl-m{outline:2px dashed rgba(255,255,255,.5);outline-offset:-4px;cursor:pointer;}
 #clusterDash .cl-r{flex:1;min-height:0;padding:0 18px;display:flex;align-items:center;justify-content:space-between;}
 #clusterDash .cl-r span{font-size:13px;font-weight:600;letter-spacing:2px;color:#9aa39a;white-space:nowrap;}
 #clusterDash .cl-r b{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;line-height:1.1;white-space:nowrap;}
@@ -1951,7 +1957,7 @@ html.sd-edit.cluster-on #clusterDash .cl-t{outline:2px dashed rgba(255,255,255,.
 
 <div class="mb" id="em">
   <div class="ms">
-    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 02.01.2027 13:20)</span></h3><button class="mc2" id="emc">✕</button></div>
+    <div class="mh"><h3>Налаштувати <span style="font-size:11px;font-weight:400;color:var(--muted);">(збірка: 02.01.2027 20:29)</span></h3><button class="mc2" id="emc">✕</button></div>
     <div class="tbar">
       <div class="tab a" id="t0" onclick="st(0)">ЕКРАН</div>
       <div class="tab" id="t1" onclick="st(1)">СИГНАЛИ</div>
@@ -23078,8 +23084,10 @@ if(SPORT.on){ document.documentElement.classList.add('sport-on'); document.docum
 
 /* ===== 28.12.2026: екран «Кластер». 4-й екран карусель-столів (після Спорту): дуга швидкості 0–130, дуга обертів 0–10 тис. (жовта/червона зони з «Сигналів»), температура двигуна замість «P», два кути з каруселлю параметрів (тап у режимі «змінити розташування»), у центрі статистика або, коли маршрут активний, навігація. Використовує SPORT.on/kind як і спорт-екран. ===== */
 var CLN={m:null,d:null,t:0,remM:null,remS:null};
-const CLUSTER={built:false,corners:['TPS','Volt'],fw:'',mode:'map',mapTry:0,mapShown:false};
-(function(){ try{ const m=lg('cl_mode'); if(m==='map'||m==='nav'||m==='trip') CLUSTER.mode=m; }catch(e){} })();
+const CLUSTER={built:false,corners:['TPS','Volt'],fw:'',mode:'map',nr:'trip',mine:['T_Air','MAP','Inj_Rate','RPM'],mapTry:0,mapShown:false};
+(function(){ try{ const m=lg('cl_mode'); if(m==='map'||m==='nav'||m==='trip'||m==='my') CLUSTER.mode=m; }catch(e){} })();
+/* 02.01.2027: «Моя панель» — 4 параметри на вибір; без маршруту запамʼятовується Поїздка / Моя панель (карта — лише в сесії) */
+(function(){ try{ if(lg('cl_nr')==='my') CLUSTER.nr='my'; const a=lg('cl_mine'); if(Array.isArray(a)&&a.length===4&&a.every(function(k){ return SPORT_OPTS.indexOf(k)>=0; })) CLUSTER.mine=a.slice(); }catch(e){} })();
 (function(){ try{ const c=lg('cl_corners'); if(Array.isArray(c)&&c.length===2&&c.every(function(k){ return SPORT_OPTS.indexOf(k)>=0; })) CLUSTER.corners=c.slice(); }catch(e){} })();
 const CL_LEN=210/360*2*Math.PI*140, CL_SPD=130;
 function clPt(side,g,r){ const a=(side==='s'?100+210*g:80-210*g)*Math.PI/180; return [155+r*Math.cos(a),150+r*Math.sin(a)]; }
@@ -23099,8 +23107,9 @@ function clBuild(){
   h+='<g font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="600" fill="#9aa39a" text-anchor="middle" dominant-baseline="middle">';
   for(let k=0;k<=10;k++) h+=lab('t',k,k/10);
   h+='</g></svg><div class="cl-ro"><div class="cl-big"><b class="cl-tp">--</b></div><span class="cl-ln"></span><u class="cl-tl">ДВИГУН °C</u></div></div>';
-  h+='<div class="cl-mid"><div class="cl-clock">--:--</div><div class="cl-mdots"><i class="on"></i><i></i><i></i></div><div class="cl-chip">'+AR0.replace('%','cc-ar')+'<b class="cc-d">--</b></div><div class="cl-stats">';
+  h+='<div class="cl-mid"><div class="cl-clock">--:--</div><div class="cl-mdots"><i class="on"></i><i></i><i></i><i></i></div><div class="cl-chip">'+AR0.replace('%','cc-ar')+'<b class="cc-d">--</b></div><div class="cl-stats">';
   h+='<div class="cl-r" data-rs="d"><span>ПОЇЗДКА</span><b class="cl-d">0.0<s>км</s></b></div><div class="cl-r" data-rs="t"><span>ЧАС</span><b class="cl-tm">00:00</b></div><div class="cl-r" data-rs="m"><span>МАКС</span><b class="cl-mx">0<s>км/год</s></b></div><div class="cl-r"><span>ВИСОТА · GPS</span><b class="cl-al">--<s>м</s></b></div></div>';
+  h+='<div class="cl-my">'+[0,1,2,3].map(function(i){ return '<div class="cl-r cl-m" data-m="'+i+'"><span></span><b><i></i><s></s></b></div>'; }).join('')+'</div>';
   const AR='<svg viewBox="0 0 24 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="%"/></svg>';
   h+='<div class="cl-nav"><div class="cl-n1"><div class="cl-na">'+AR.replace('%','cn-ar')+'</div><div class="cl-nd"><div class="cl-ndv"><i class="cn-dv">--</i><s class="cn-du">м</s></div><u class="cn-dl"></u></div></div><div class="cl-nt cn-tx"></div><div class="cl-nx"><u>ПОТІМ</u>'+AR.replace('%','cn-ar2')+'<b class="cn-nd">--</b></div>';
   h+='<div class="cl-nf"><div class="cl-ns"><b class="cn-rk">--<s>км</s></b><u>ЗАЛИШИЛОСЬ</u></div><div class="cl-ns"><b class="cn-rt">--<s>хв</s></b><u>ЧАС</u></div><div class="cl-ns"><b class="cn-ea">--:--</b><u>ПРИБУТТЯ</u></div></div><div class="cl-npb"><i class="cn-pb"></i></div></div></div>';
@@ -23128,6 +23137,13 @@ function clBuild(){
       window.dashPickOpen({_cl:1,get k(){ return CLUSTER.corners[i]; },set k(v){ if(SPORT_OPTS.indexOf(v)<0) return; CLUSTER.corners[i]=v; ls('cl_corners',CLUSTER.corners); try{ clusterTick(); }catch(e){} }},t);
     });
   });
+  [].forEach.call(el.querySelectorAll('.cl-m'),function(t){
+    t.addEventListener('click',function(){
+      if(!(typeof editMode!=='undefined' && editMode && SPORT.on && window.dashPickOpen)) return;
+      const i=+t.dataset.m;
+      window.dashPickOpen({_cl:1,get k(){ return CLUSTER.mine[i]; },set k(v){ if(SPORT_OPTS.indexOf(v)<0) return; CLUSTER.mine[i]=v; ls('cl_mine',CLUSTER.mine); try{ clusterTick(); }catch(e){} }},t);
+    });
+  });
   el.querySelector('.cl-clock').addEventListener('click',function(){ try{ clCycleMode(); }catch(e){} });
   [].forEach.call(el.querySelectorAll('.cl-r[data-rs]'),function(c){ c.addEventListener('click',function(){ sportResetTap(c); }); });
   CLUSTER.built=true; clusterFit();
@@ -23142,9 +23158,12 @@ function clusterFit(){
 window.addEventListener('resize',function(){ try{ clusterFit(); }catch(e){} });
 function clCycleMode(){
   const routeOn=!!(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length && typeof routeVisible!=='undefined' && routeVisible);
-  if(!routeOn){ CLUSTER.nrMap=!CLUSTER.nrMap; sht('Центр: '+(CLUSTER.nrMap?'Карта':'Поїздка')); try{ clusterTick(); }catch(e){} return; }
-  const o=['map','nav','trip']; CLUSTER.mode=o[(o.indexOf(CLUSTER.mode)+1)%3]; ls('cl_mode',CLUSTER.mode);
-  sht('Центр: '+({map:'Карта',nav:'Навігація',trip:'Поїздка'})[CLUSTER.mode]);
+  const o=routeOn?['map','nav','trip','my']:['map','trip','my'];
+  const cur=routeOn?CLUSTER.mode:(CLUSTER.nrMap?'map':CLUSTER.nr);
+  const m=o[(o.indexOf(cur)+1)%o.length];
+  if(routeOn){ CLUSTER.mode=m; ls('cl_mode',m); }
+  else { CLUSTER.nrMap=(m==='map'); if(m!=='map'){ CLUSTER.nr=m; ls('cl_nr',m); } }
+  sht('Центр: '+({map:'Карта',nav:'Навігація',trip:'Поїздка',my:'Моя панель'})[m]);
   try{ clusterTick(); }catch(e){}
 }
 function clMapEnsure(){
@@ -23215,12 +23234,20 @@ function clusterTick(){
   /* центр: маршрут активний → режим карта / навігація / поїздка (тап по годиннику); без маршруту — плитки поїздки */
   const routeOn=!!(typeof mapRouteLatLngs!=='undefined' && mapRouteLatLngs && mapRouteLatLngs.length && typeof routeVisible!=='undefined' && routeVisible);
   const navData=!!(routeOn && CLN.m && now-CLN.t<30000);
-  const mode=routeOn?CLUSTER.mode:(CLUSTER.nrMap?'map':'trip'); /* 29.12.2026: без маршруту тап по годиннику вмикає карту (тільки в цій сесії) */
+  const mode=routeOn?CLUSTER.mode:(CLUSTER.nrMap?'map':CLUSTER.nr); /* 29.12.2026: без маршруту тап по годиннику вмикає карту (тільки в цій сесії) */
   const navOn=(mode==='nav' && navData);
   const mapOn=(mode==='map') && !document.querySelector('.tile.map-fullscreen');
   el.classList.toggle('cl-route',routeOn); el.classList.toggle('cl-mapon',mapOn);
-  q('.cl-nav').style.display=navOn?'flex':'none'; q('.cl-stats').style.display=(navOn||mapOn)?'none':'flex';
-  [].forEach.call(el.querySelectorAll('.cl-mdots i'),function(d,i){ d.classList.toggle('on',['map','nav','trip'][i]===mode); if(i===1) d.style.display=routeOn?'':'none'; });
+  q('.cl-nav').style.display=navOn?'flex':'none'; q('.cl-stats').style.display=(navOn||mapOn||mode==='my')?'none':'flex';
+  const myOn=(mode==='my'); q('.cl-my').style.display=myOn?'flex':'none';
+  if(myOn){ [].forEach.call(el.querySelectorAll('.cl-m'),function(t,i){
+    const k=CLUSTER.mine[i], p=P[k]; if(!p) return;
+    const v=parseFloat(V[k]), st=sportTileState(k,v);
+    const nm=((p.n||k)+(st[1]?' · '+st[1]:'')).toUpperCase(), lb=t.querySelector('span'); if(lb.textContent!==nm) lb.textContent=nm;
+    const b=t.querySelector('b'); b.firstChild.textContent=sportFmt(k,v); b.lastChild.textContent=p.u||'';
+    if(t.dataset.s!==st[0]) t.dataset.s=st[0];
+  }); }
+  [].forEach.call(el.querySelectorAll('.cl-mdots i'),function(d,i){ d.classList.toggle('on',['map','nav','trip','my'][i]===mode); if(i===1) d.style.display=routeOn?'':'none'; });
   if(mapOn){ clMapEnsure(); if(!CLUSTER.mapShown){ clMapResize(); } }
   CLUSTER.mapShown=mapOn;
   const chip=q('.cl-chip'); chip.style.display=(mapOn&&navData)?'flex':'none';
